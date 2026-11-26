@@ -5,16 +5,17 @@
 BLASTN-short (24 threads) & Non-param. & --- & 57.25 & 0.4055 & 2,466.3 & --- & --- & 24 CPU Threads \\
 Infernal \texttt{cmscan} ($E\le 0.01$) & 2,571 CMs & --- & 940.90 & 515.5631 & 1.9 & --- & --- & 24 CPU Threads \\
 TF-IDF Linear SVM ($k\in[3..8]$) & 35,000 & 3.2 & 0.81 & 0.1612 & 6,203.6 & --- & --- & CPU (i7-14700K) \\
-ncrna-deep (5-Layer CNN) & 867,853 & 18.6 & 2.05 & 0.2738 & 3,652.5 & 17.9 W & 0.000136 & RTX A2000 12GB \\
-Transformer (4-Layer Pre-LN) & 812,301 & 122.8 & 1.04 & 0.2166 & 4,616.9 & 34.7 W & 0.000209 & RTX A2000 12GB \\
-MMnc \citep{creux2025mmnc} & 2,046,378 & 139.1 & 9.77 & 20.4795 & 48.8 & 26.4 W & 0.015024 & RTX A2000 12GB (Fold+Graph) \\
+ncrna-deep (5-Layer CNN) & 867,853 & 16.4 & 2.05 & 0.2738 & 3,652.5 & 17.9 W & 0.000136 & RTX A2000 12GB \\
+Transformer (4-Layer Pre-LN) & 812,301 & 122.6 & 1.04 & 0.2166 & 4,616.9 & 34.7 W & 0.000209 & RTX A2000 12GB \\
+Unreduced Early-Fusion LightGBM (35,103D) & 400 Trees & 235.8 & 17.82 & 0.6831 & 1,463.9 & --- & --- & CPU (i7-14700K) \\
+MMnc-reimpl (ViennaRNA + GIN) \citep{creux2025mmnc} & 2,046,378 & 138.3 & 9.60 & 20.4171 & 49.0 & 27.1 W & 0.015368 & RTX A2000 12GB (Fold+Graph) \\
 RiNALMo-micro (End-to-End FT) & 33,482,412 & 382.0 & 5.56 & 2.8926 & 345.7 & 64.8 W & 0.005206 & RTX A2000 12GB \\
 RNA-FM (12-Layer Found. FT) & 99,521,920 & 377.8 & 5.70 & 3.3468 & 298.8 & 66.2 W & 0.006157 & RTX A2000 12GB \\
-\textbf{MV-MGB (Proposed CPU)} & 35k + 400 Trees & 88.4 & 94.27 & 0.7140 & 1,400.6 & RAPL 0400 blocked & Unmeasured (RAPL 0400) & CPU (i7-14700K) \\
+\textbf{MV-MGB (Proposed CPU)} & 35k + 400 Trees & 64.2 & 72.79 & 0.6848 & 1,460.3 & RAPL 0400 blocked & Unmeasured (RAPL 0400) & CPU (i7-14700K) \\
 \midrule
 \multicolumn{9}{l}{\footnotesize 4-Core Edge Constrained MV-MGB (\texttt{taskset -c 0-3}): 1,298.5 seq/s (0.770 ms/seq), peak RSS = 3.261 GB RAM.} \\
-\multicolumn{9}{l}{\footnotesize Train D1 (s): Seed-42 fit/fine-tune duration from raw FASTA (MMnc includes ViennaRNA folding + GNN training). All $B=1$ and batch timings include end-to-end FASTA preprocessing.} \\
-\multicolumn{9}{l}{\footnotesize MMnc $B=1$ ($9.77\,$ms) reports median single-read latency over short test queries (mean $L=119\,$nt), whereas batch ($20.48\,$ms/seq, $N=1{,}000$) reflects mean $\mathcal{O}(L^3)$ \texttt{RNA.fold} runtime ($19.34\,$ms/seq, mean $L=166\,$nt).} \\
+\multicolumn{9}{l}{\footnotesize Train D1 (s): Seed-42 fit/fine-tune duration from raw FASTA (MMnc-reimpl includes ViennaRNA folding + GIN training). All $B=1$ and batch timings include end-to-end FASTA preprocessing.} \\
+\multicolumn{9}{l}{\footnotesize MMnc-reimpl $B=1$ (9.60\,ms) reports median single-read latency over short test queries (mean $L=119$\,nt), whereas batch (20.42\,ms/seq, $N=1{,}000$) reflects $\mathcal{O}(L^3)$ \texttt{RNA.fold} runtime on D1 sequences (mean $L=166$\,nt).} \\
 \multicolumn{9}{l}{\footnotesize GPU power/energy sampled via PyNVML on RTX A2000 12GB; CPU Intel RAPL telemetry blocked (\texttt{mode 0400 root:root}) so reported transparently as Unmeasured.} \\
 \bottomrule
 \end{tabular}

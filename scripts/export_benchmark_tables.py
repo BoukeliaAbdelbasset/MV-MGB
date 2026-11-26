@@ -150,7 +150,7 @@ def main() -> None:
 
     # 6. Human-readable Markdown Summary
     md = [
-        "# MV-MGB Benchmark Summary (Verified R1 SSOT)",
+        "# MV-MGB Benchmark Summary (Verified SSOT)",
         "",
         f"Source: `artifacts/results_master.json` (Dataset 1 N_train = {M['datasets']['dataset1']['n_train']:,}, N_test = {M['datasets']['dataset1']['n_test']:,})",
         "",

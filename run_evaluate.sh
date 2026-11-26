@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # ==============================================================================
 # MV-MGB: Multi-View Meta-Gradient Boosting for Non-Coding RNA Classification
-# Step 3: Held-Out Benchmark Evaluation Script (R1)
+# Step 3: Held-Out Benchmark Evaluation Script
 # ==============================================================================
 set -euo pipefail
 
@@ -30,9 +30,9 @@ print_help() {
     echo "  -m, --model <path>        Path to serialized model (.joblib)"
     echo "  -n, --max-test <int>      Subsample max test sequences for fast checks"
     echo "  -o, --output <path>       Save evaluation predictions & triage to CSV"
-    echo "  --tau-accept <float>      Chow accept threshold tau_accept (default: 0.90)"
+    echo "  --tau-accept <float>      Chow accept threshold tau_accept = 1 - C_review/C_FP (default: 0.90)"
     echo "  --tau-review <float>      Deprecated alias for --tau-accept"
-    echo "  --tau-reject <float>      Chow reject threshold tau_reject (default: 0.50)"
+    echo "  --tau-reject <float>      Optional novelty threshold override (default: none)"
     echo "  -h, --help                Display help and exit"
 }
 
@@ -41,7 +41,7 @@ MODEL_PATH=""
 MAX_TEST=""
 OUTPUT_CSV=""
 TAU_ACCEPT="0.90"
-TAU_REJECT="0.50"
+TAU_REJECT=""
 
 while [[ $# -gt 0 ]]; do
     case "$1" in
@@ -75,7 +75,8 @@ if [[ ! -f "${MODEL_PATH}" ]]; then
     exit 1
 fi
 
-CMD=(python3 scripts/evaluate_benchmark.py --dataset "${DATASET}" --model "${MODEL_PATH}" --tau-accept "${TAU_ACCEPT}" --tau-reject "${TAU_REJECT}")
+CMD=(python3 scripts/evaluate_benchmark.py --dataset "${DATASET}" --model "${MODEL_PATH}" --tau-accept "${TAU_ACCEPT}")
+[[ -n "${TAU_REJECT}" ]] && CMD+=(--tau-reject "${TAU_REJECT}")
 [[ -n "${MAX_TEST}" ]] && CMD+=(--max-test "${MAX_TEST}")
 if [[ -n "${OUTPUT_CSV}" ]]; then
     mkdir -p "$(dirname "${OUTPUT_CSV}")"

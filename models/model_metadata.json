@@ -53,15 +53,14 @@
     "view1": "Sublinear TF-IDF 3-8 ngrams (35,000D) -> LogisticRegression",
     "view2": "Topological Natural Vector Moments (21D) -> HistGradientBoostingClassifier",
     "view3": "Biophysical Structural Fingerprints (22D) -> RandomForestClassifier",
-    "view4": "Turner Stacking B-Splines (60D) -> MLPClassifier [128, 64]"
+    "view4": "Positional/Stacking B-Splines (60D) -> MLPClassifier [128, 64]"
   },
   "meta_learner": "HistGradientBoostingClassifier (400 trees, lr=0.05, max_depth=8, l2=0.1; 52D OOF simplex)",
   "chow_triage_defaults": {
     "C_FP": 10.0,
-    "C_FN": 2.0,
     "C_review": 1.0,
     "tau_accept": 0.90,
-    "tau_reject": 0.50
+    "ood_gate_note": "Out-of-taxonomy novelty rejection handled upstream via split-conformal k-NN distance (tau_reject=None in closed-set two-way Bayes Chow rule)."
   },
-  "version": "1.2.0-R2"
+  "version": "1.2.0"
 }

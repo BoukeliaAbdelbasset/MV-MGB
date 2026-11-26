@@ -80,6 +80,48 @@ def main():
     train_s["tfidf_logistic_svm"] = float(time.perf_counter() - t0)
     print(f"  TF-IDF Linear SVM train: {train_s['tfidf_logistic_svm']:.2f}s")
 
+    # Unreduced 35,103D Early-Fusion LightGBM (Train D1 s + B=1 & Batch throughput)
+    import lightgbm as lgb
+    from scipy.sparse import csr_matrix, hstack
+    nv_u, bsf_u, bsp_u = NaturalVectorEncoder(), BSFEncoder(), StackingPropensityEncoder()
+    vec_u = make_tfidf_vectorizer()
+    t0_u = time.perf_counter()
+    X_u_tr = hstack([
+        vec_u.fit_transform(seq_tr).astype(np.float32),
+        csr_matrix(np.hstack([nv_u.encode_dataset(seq_tr), bsf_u.encode_dataset(seq_tr), bsp_u.encode_dataset(seq_tr)]).astype(np.float32)),
+    ], format="csr")
+    lgb_u = lgb.LGBMClassifier(
+        n_estimators=400, learning_rate=0.05, num_leaves=31,
+        subsample=0.8, colsample_bytree=0.5, random_state=42, n_jobs=20, verbose=-1,
+    )
+    lgb_u.fit(X_u_tr, y_tr_int)
+    train_s["unreduced_early_fusion_lgbm"] = float(time.perf_counter() - t0_u)
+    def _unred_pred(sq_list):
+        Xu = hstack([
+            vec_u.transform(sq_list).astype(np.float32),
+            csr_matrix(np.hstack([nv_u.encode_dataset(sq_list), bsf_u.encode_dataset(sq_list), bsp_u.encode_dataset(sq_list)]).astype(np.float32)),
+        ], format="csr")
+        return lgb_u.predict_proba(Xu)
+    _ = _unred_pred(seq_te[:8])
+    b1_u = []
+    for s in seq_te[:60]:
+        ts = time.perf_counter()
+        _ = _unred_pred([s])
+        b1_u.append((time.perf_counter() - ts) * 1000.0)
+    pool_u = (seq_te * 6)[:10000]
+    t_ub = time.perf_counter()
+    _ = _unred_pred(pool_u)
+    dt_ub = time.perf_counter() - t_ub
+    hw["models"]["unreduced_early_fusion_lgbm"] = {
+        "end_to_end_from_fasta": True,
+        "single_read_b1_ms": float(np.median(b1_u)),
+        "batch_ms_per_seq": float(dt_ub * 1000.0 / 10000.0),
+        "throughput_seq_per_s": float(10000.0 / dt_ub),
+        "device": "CPU (i7-14700K)",
+        "train_d1_s": train_s["unreduced_early_fusion_lgbm"],
+    }
+    print(f"  Unreduced 35,103D LightGBM: train={train_s['unreduced_early_fusion_lgbm']:.2f}s | B=1={hw['models']['unreduced_early_fusion_lgbm']['single_read_b1_ms']:.2f}ms | batch={hw['models']['unreduced_early_fusion_lgbm']['throughput_seq_per_s']:.1f} seq/s")
+
     # ncrna_deep & transformer (exact tuned Seed-42 config on RTX A2000)
     for m_key in ["ncrna_deep", "transformer"]:
         t0 = time.perf_counter()

@@ -22,16 +22,8 @@ MASTER_PATH = ROOT / "artifacts" / "results_master.json"
 RAW_DIR = ROOT / "artifacts" / "raw"
 GEN_DIR = ROOT / "generated"
 TABLES_DIR = GEN_DIR / "tables"
-MANUSCRIPT_DIR = (
-    ROOT.parent / "Manuscripts" / "Revision_R2" / "latex_source"
-    if (ROOT.parent / "Manuscripts" / "Revision_R2" / "latex_source").exists()
-    else (
-        ROOT.parent / "Manuscripts" / "Revision_R1" / "latex_source"
-        if (ROOT.parent / "Manuscripts" / "Revision_R1" / "latex_source").exists()
-        else ROOT / "Manuscript"
-    )
-)
-R2_GEN_DIR = ROOT.parent / "Manuscripts" / "Revision_R2" / "generated"
+MANUSCRIPT_DIR = ROOT.parent / "Manuscripts" / "Major_Revision" / "latex_source"
+REV_GEN_DIR = ROOT.parent / "Manuscripts" / "Major_Revision" / "generated"
 
 
 def fmt_float(val, decimals=4) -> str:
@@ -100,7 +92,13 @@ def _compute_ovr_auroc_from_npz(npz_name: str, probs_key: str = "probs", y_key: 
 
 def _load_extra_raw():
     extra = {}
-    for name in ["d1_13motifs_table10.json", "d2_per_class_metrics.json", "d1_batch_scaling.json", "d1_infernal_summary.json"]:
+    for name in [
+        "d1_13motifs_table10.json",
+        "d2_per_class_metrics.json",
+        "d1_batch_scaling.json",
+        "d1_infernal_summary.json",
+        "clustered_splits_edlib_audit.json",
+    ]:
         p = RAW_DIR / name
         if p.exists():
             extra[name] = json.loads(p.read_text())
@@ -358,9 +356,13 @@ def generate_macros(M: dict, extra: dict) -> list[str]:
         f"\\newcommand{{\\AUDelRandom}}{{{fmt_float(fc['au_del_random'])}}}",
         f"\\newcommand{{\\AUInsTreeSHAP}}{{{fmt_float(fc['au_ins_treeshap'])}}}",
         f"\\newcommand{{\\AUInsRandom}}{{{fmt_float(fc['au_ins_random'])}}}",
+        f"\\newcommand{{\\AUDelTreeSHAPInManifold}}{{{fmt_float(fc.get('au_del_treeshap_inmanifold'))}}}",
+        f"\\newcommand{{\\AUDelRandomInManifold}}{{{fmt_float(fc.get('au_del_random_inmanifold'))}}}",
+        f"\\newcommand{{\\AUInsTreeSHAPInManifold}}{{{fmt_float(fc.get('au_ins_treeshap_inmanifold'))}}}",
+        f"\\newcommand{{\\AUInsRandomInManifold}}{{{fmt_float(fc.get('au_ins_random_inmanifold'))}}}",
     ]
 
-    # Additional SSOT macros for 100% zero-hardcoded prose metrics across R1 manuscript & supplement
+    # Additional SSOT macros for 100% zero-hardcoded prose metrics across manuscript & supplement
     ds = M["datasets"]
     id_a = M["identity_audit"]["dataset1"]
     id_op = M["identity_audit"]["rfam177_open"]
@@ -369,7 +371,7 @@ def generate_macros(M: dict, extra: dict) -> list[str]:
     lv = arch["leave_one_view_out"]
     hm = hw["models"]
     t_rows = M["cost_triage"]["sensitivity_grid"]
-    def_t = next(r for r in t_rows if abs(r["C_FP"] - 10.0) < 1e-6 and abs(r["C_FN"] - 2.0) < 1e-6 and abs(r["C_review"] - 1.0) < 1e-6)
+    def_t = next(r for r in t_rows if abs(r["C_FP"] - 10.0) < 1e-6 and abs(r["C_review"] - 1.0) < 1e-6)
     d2_bs = M["dataset2"]["reproduced_baselines"]
     sh52_m = sh["mean_shares_52d"]
     sh52_s = sh["std_shares_52d"]
@@ -575,7 +577,6 @@ def generate_macros(M: dict, extra: dict) -> list[str]:
         f"\\newcommand{{\\CalibTopNinetyThreeAccPct}}{{{top903_acc*100:.2f}\\%}}",
         f"\\newcommand{{\\CalibTopEightyAccPct}}{{{top800_acc*100:.2f}\\%}}",
         f"\\newcommand{{\\TriageDefaultTauAccept}}{{{def_t['tau_accept']:.2f}}}",
-        f"\\newcommand{{\\TriageDefaultTauReject}}{{{def_t['tau_reject']:.2f}}}",
         f"\\newcommand{{\\TriageDefaultCovPct}}{{{def_t['accept_coverage']*100:.1f}\\%}}",
         f"\\newcommand{{\\TriageDefaultRevPct}}{{{def_t['review_rate']*100:.1f}\\%}}",
         f"\\newcommand{{\\TriageDefaultRejPct}}{{{def_t['reject_rate']*100:.1f}\\%}}",
@@ -672,10 +673,16 @@ def generate_macros(M: dict, extra: dict) -> list[str]:
     r41_w = w_cis.get("rfam41", {}).get("mv_mgb_refit", {})
     demo_u = r2u.get("demo_noncircular_triage_audit", {})
     tost_list = {r["comparator"]: r for r in r2u.get("dataset1_posthoc_tost_equivalence", [])}
+    wilc_list = {r["comparator"]: r for r in r2u.get("dataset1_10seed_wilcoxon", [])}
     prev_177 = (M.get("cost_triage", {}).get("single_model_open_world_prevalence", {}) or {}).get("rfam177", [])
     prev_177_70 = next((r for r in prev_177 if abs(r["known_prevalence"] - 0.70) < 1e-6), None)
-    def_rev = def_t.get("review_only_fallback", {})
+    prev_clan = (M.get("cost_triage", {}).get("single_model_open_world_prevalence", {}) or {}).get("rfam177_clan_held_out", [])
+    prev_clan_70 = next((r for r in prev_clan if abs(r["known_prevalence"] - 0.70) < 1e-6), None)
+    ow_rows = M.get("cost_triage", {}).get("open_world_cost_grid_rfam177_p70", [])
+    ow_ref = next((r for r in ow_rows if abs(r["C_FN"] - 2.0) < 1e-6 and abs(r["C_review"] - 1.0) < 1e-6), {})
     os_clan = os177.get("additional_splits", {}).get("rfam177_clan_held_out", {})
+    os_cdhit = os177.get("additional_splits", {}).get("rfam177_cdhit80", {})
+    os_clust70 = os177.get("additional_splits", {}).get("rfam177_clust70", {})
     def _ci_macro(arr, mult=1.0):
         if not arr:
             return "---"
@@ -689,7 +696,7 @@ def generate_macros(M: dict, extra: dict) -> list[str]:
         f"\\newcommand{{\\MMncPermP}}{{{_mp('mmnc')}}}",
         f"\\newcommand{{\\NcRDeepClusterCI}}{{\\ensuremath{{[{stat_map['ncrdeep']['cluster_block_bootstrap_ci95'][0]*100:+.2f}, {stat_map['ncrdeep']['cluster_block_bootstrap_ci95'][1]*100:+.2f}]\\%}}}}",
         "",
-        "%% --- Round-2 Uncertainty, TOST Equivalence, Conformal OOD & Corrected Triage ---",
+        "%% --- Uncertainty, TOST, Wilcoxon, Split-Conformal OOD & Option-A Triage ---",
         f"\\newcommand{{\\DTwoAccuracyCI}}{{{_ci_macro(d2_u.get('ci95_accuracy'), 100.0)}}}",
         f"\\newcommand{{\\DTwoMacroFOneCI}}{{{_ci_macro(d2_u.get('ci95_macro_f1'), 100.0)}}}",
         f"\\newcommand{{\\RfamFourOneWilsonCI}}{{{_ci_macro(r41_w.get('wilson_ci95'), 100.0)}}}",
@@ -700,20 +707,33 @@ def generate_macros(M: dict, extra: dict) -> list[str]:
         f"\\newcommand{{\\RfamOneSevenSevenMSPZeroFiveZeroRejPct}}{{{det['msp'].get('operating_point_tau050', {}).get('novel_rejection', 0.0)*100:.2f}\\%}}",
         f"\\newcommand{{\\RfamOneSevenSevenKNNConformalQNinetyRetainPct}}{{{det['knn_5_joint'].get('conformal_q90', {}).get('known_retention', 0.0)*100:.2f}\\%}}",
         f"\\newcommand{{\\RfamOneSevenSevenKNNConformalQNinetyRejPct}}{{{det['knn_5_joint'].get('conformal_q90', {}).get('novel_rejection', 0.0)*100:.2f}\\%}}",
+        f"\\newcommand{{\\RfamOneSevenSevenCdhitKNNQNinetyRetainPct}}{{{os_cdhit.get('detectors', {}).get('knn_5_joint', {}).get('conformal_q90', {}).get('known_retention', 0.0)*100:.2f}\\%}}",
+        f"\\newcommand{{\\RfamOneSevenSevenCdhitKNNQNinetyRejPct}}{{{os_cdhit.get('detectors', {}).get('knn_5_joint', {}).get('conformal_q90', {}).get('novel_rejection', 0.0)*100:.2f}\\%}}",
+        f"\\newcommand{{\\RfamOneSevenSevenClustSevenZeroKNNQNinetyRetainPct}}{{{os_clust70.get('detectors', {}).get('knn_5_joint', {}).get('conformal_q90', {}).get('known_retention', 0.0)*100:.2f}\\%}}",
+        f"\\newcommand{{\\RfamOneSevenSevenClustSevenZeroKNNQNinetyRejPct}}{{{os_clust70.get('detectors', {}).get('knn_5_joint', {}).get('conformal_q90', {}).get('novel_rejection', 0.0)*100:.2f}\\%}}",
         f"\\newcommand{{\\RfamOneSevenSevenClanKNNQNinetyRetainPct}}{{{os_clan.get('detectors', {}).get('knn_5_joint', {}).get('conformal_q90', {}).get('known_retention', 0.0)*100:.2f}\\%}}",
         f"\\newcommand{{\\RfamOneSevenSevenClanKNNQNinetyRejPct}}{{{os_clan.get('detectors', {}).get('knn_5_joint', {}).get('conformal_q90', {}).get('novel_rejection', 0.0)*100:.2f}\\%}}",
+        f"\\newcommand{{\\RfamOneSevenSevenClanKNNMSPPlusRejPct}}{{{os_clan.get('detectors', {}).get('knn_5_joint', {}).get('msp050_plus_conformal_q90', {}).get('novel_rejection', 0.0)*100:.2f}\\%}}",
+        f"\\newcommand{{\\RfamOneSevenSevenClanKNNQNinetyFiveRetainPct}}{{{os_clan.get('detectors', {}).get('knn_5_joint', {}).get('conformal_q95', {}).get('known_retention', 0.0)*100:.2f}\\%}}",
+        f"\\newcommand{{\\RfamOneSevenSevenClanKNNFPRNinetyFive}}{{{os_clan.get('detectors', {}).get('knn_5_joint', {}).get('fpr_at_95_tpr', 0.0):.4f}}}",
+        f"\\newcommand{{\\RfamOneSevenSevenClanMSPFPRNinetyFive}}{{{os_clan.get('detectors', {}).get('msp', {}).get('fpr_at_95_tpr', 0.0):.4f}}}",
         f"\\newcommand{{\\RfamOneSevenSevenClanMSPZeroFiveZeroRejPct}}{{{os_clan.get('detectors', {}).get('msp', {}).get('operating_point_tau050', {}).get('novel_rejection', 0.0)*100:.2f}\\%}}",
         f"\\newcommand{{\\TriageDefaultHybridEtoEMs}}{{\\ensuremath{{{def_t.get('hybrid_e2e_ms_per_read', 0.0):.2f}\\,\\text{{ms}}}}}}",
-        f"\\newcommand{{\\TriageReviewOnlyBandPct}}{{{def_rev.get('review_band_fraction', 0.0)*100:.2f}\\%}}",
-        f"\\newcommand{{\\TriageReviewOnlyAbstainPct}}{{{def_rev.get('reject_abstained_fraction', 0.0)*100:.2f}\\%}}",
-        f"\\newcommand{{\\TriageReviewOnlyOverallAccPct}}{{{def_rev.get('overall_acc_with_abstained_as_error', 0.0)*100:.2f}\\%}}",
-        f"\\newcommand{{\\TriageReviewOnlySelAccPct}}{{{def_rev.get('selective_acc_among_non_abstained', 0.0)*100:.2f}\\%}}",
-        f"\\newcommand{{\\TriageReviewOnlyCmscanMs}}{{\\ensuremath{{{def_rev.get('review_only_cmscan_ms_per_read', 0.0):.2f}\\,\\text{{ms}}}}}}",
-        f"\\newcommand{{\\TriageReviewOnlyEtoEMs}}{{\\ensuremath{{{def_rev.get('review_only_e2e_ms_per_read', 0.0):.2f}\\,\\text{{ms}}}}}}",
+        f"\\newcommand{{\\OpenWorldRefUntriagedCost}}{{\\${ow_ref.get('untriaged_cost_per_read', 0.0):.4f}}}",
+        f"\\newcommand{{\\OpenWorldRefCost}}{{\\${ow_ref.get('triaged_cost_per_read', 0.0):.4f}}}",
+        f"\\newcommand{{\\OpenWorldRefRedPct}}{{{ow_ref.get('cost_reduction_pct', 0.0):.1f}\\%}}",
+        f"\\newcommand{{\\OpenWorldRefAcceptCovPct}}{{{ow_ref.get('accept_coverage', 0.0)*100:.1f}\\%}}",
+        f"\\newcommand{{\\OpenWorldRefReviewPct}}{{{ow_ref.get('review_rate', 0.0)*100:.1f}\\%}}",
+        f"\\newcommand{{\\OpenWorldRefRejPct}}{{{ow_ref.get('reject_rate', 0.0)*100:.1f}\\%}}",
+        f"\\newcommand{{\\OpenWorldRefSelPrecPct}}{{{ow_ref.get('accepted_selective_precision', 0.0)*100:.2f}\\%}}",
+        f"\\newcommand{{\\OpenWorldMinRedPct}}{{{(min(r['cost_reduction_pct'] for r in ow_rows) if ow_rows else 0.0):.1f}\\%}}",
+        f"\\newcommand{{\\OpenWorldMaxRedPct}}{{{(max(r['cost_reduction_pct'] for r in ow_rows) if ow_rows else 0.0):.1f}\\%}}",
         f"\\newcommand{{\\PrevSeventyMSPRejPct}}{{{(prev_177_70['strategies']['msp_only_tau080']['novel_rejection_rate']*100 if prev_177_70 else 0.0):.2f}\\%}}",
         f"\\newcommand{{\\PrevSeventyMSPPrecPct}}{{{(prev_177_70['strategies']['msp_only_tau080']['selective_precision_overall']*100 if prev_177_70 else 0.0):.2f}\\%}}",
         f"\\newcommand{{\\PrevSeventyKNNRejPct}}{{{(prev_177_70['strategies']['conformal_knn_q90_plus_tau080']['novel_rejection_rate']*100 if prev_177_70 else 0.0):.2f}\\%}}",
         f"\\newcommand{{\\PrevSeventyKNNPrecPct}}{{{(prev_177_70['strategies']['conformal_knn_q90_plus_tau080']['selective_precision_overall']*100 if prev_177_70 else 0.0):.2f}\\%}}",
+        f"\\newcommand{{\\PrevClanSeventyMSPPrecPct}}{{{(prev_clan_70['strategies']['msp_only_tau080']['selective_precision_overall']*100 if prev_clan_70 else 0.0):.2f}\\%}}",
+        f"\\newcommand{{\\PrevClanSeventyKNNPrecPct}}{{{(prev_clan_70['strategies']['conformal_knn_q90_plus_tau080']['selective_precision_overall']*100 if prev_clan_70 else 0.0):.2f}\\%}}",
         f"\\newcommand{{\\DemoDecoyProbPct}}{{{decoy_rec.get('confidence', 0.0)*100:.2f}\\%}}",
         f"\\newcommand{{\\DemoDecoyKNNDist}}{{{decoy_rec.get('knn_d5', 0.0):.4f}}}",
         f"\\newcommand{{\\DemoDecoyConformalP}}{{{decoy_rec.get('conformal_p', 0.0):.4f}}}",
@@ -725,6 +745,11 @@ def generate_macros(M: dict, extra: dict) -> list[str]:
         f"\\newcommand{{\\HybridSVDOneClusterCINinety}}{{\\ensuremath{{[{tost_list.get('hybrid_svd', {}).get('cluster_ci90_pp', [0, 0])[0]:+.2f}, {tost_list.get('hybrid_svd', {}).get('cluster_ci90_pp', [0, 0])[1]:+.2f}]\\%}}}}",
         f"\\newcommand{{\\HybridSVDTOSTTwoP}}{{{tost_list.get('hybrid_svd', {}).get('tost_pm_2_0_pp', {}).get('tost_p', 1.0):.4f}}}",
         f"\\newcommand{{\\VFourNoDGTOSTTwoP}}{{{tost_list.get('v4_no_dG', {}).get('tost_pm_2_0_pp', {}).get('tost_p', 1.0):.4f}}}",
+        f"\\newcommand{{\\WilcoxonRiNALMoFTHolmP}}{{{fmt_sci_p(wilc_list.get('rinalmo_micro_finetuned', {}).get('wilcoxon_holm_p'))}}}",
+        f"\\newcommand{{\\WilcoxonMMncHolmP}}{{{fmt_sci_p(wilc_list.get('mmnc', {}).get('wilcoxon_holm_p'))}}}",
+        f"\\newcommand{{\\WilcoxonSVMRawP}}{{{fmt_sci_p(wilc_list.get('tfidf_linear_svm', {}).get('wilcoxon_p'))}}}",
+        f"\\newcommand{{\\WilcoxonSVMPairedTP}}{{{fmt_sci_p(wilc_list.get('tfidf_linear_svm', {}).get('paired_t_p'))}}}",
+        f"\\newcommand{{\\UnreducedLightGBMTrainDOneS}}{{{hm.get('unreduced_early_fusion_lgbm', {}).get('train_d1_s', 0.0):.1f}\\,s}}" if hm.get("unreduced_early_fusion_lgbm", {}).get("train_d1_s") else r"\newcommand{\UnreducedLightGBMTrainDOneS}{---}",
     ])
 
     OUT_MACROS = GEN_DIR / "metrics_macros.tex"
@@ -735,9 +760,9 @@ def generate_macros(M: dict, extra: dict) -> list[str]:
         print(f"Wrote {OUT_MACROS} and synced {MANUSCRIPT_DIR / 'generated_macros.tex'}")
     else:
         print(f"Wrote {OUT_MACROS}")
-    if R2_GEN_DIR.exists():
-        (R2_GEN_DIR / "macros").mkdir(parents=True, exist_ok=True)
-        shutil.copy2(OUT_MACROS, R2_GEN_DIR / "macros" / "metrics_macros.tex")
+    if REV_GEN_DIR.parent.exists():
+        (REV_GEN_DIR / "macros").mkdir(parents=True, exist_ok=True)
+        shutil.copy2(OUT_MACROS, REV_GEN_DIR / "macros" / "metrics_macros.tex")
     return lines
 
 
@@ -747,9 +772,9 @@ def _write_table(name: str, tex_lines: list[str], alias: str | None = None):
     p.write_text(txt)
     if MANUSCRIPT_DIR.exists():
         shutil.copy2(p, MANUSCRIPT_DIR / name)
-    if R2_GEN_DIR.exists():
-        (R2_GEN_DIR / "tables").mkdir(parents=True, exist_ok=True)
-        shutil.copy2(p, R2_GEN_DIR / "tables" / name)
+    if REV_GEN_DIR.parent.exists():
+        (REV_GEN_DIR / "tables").mkdir(parents=True, exist_ok=True)
+        shutil.copy2(p, REV_GEN_DIR / "tables" / name)
     if alias:
         (TABLES_DIR / alias).write_text(txt)
 
@@ -826,7 +851,7 @@ def generate_table_sota_accuracy(M: dict):
         row_stoch("Bidirectional LSTM (Tuned)", "Recurrent Network", "Tokenized Full Sequence", f"{bs['bilstm']['n_params']:,}", bs["bilstm"]),
         row_stoch("CNN-BiLSTM-Attention (Tuned)", "Hybrid Conv-Recurrent-Attn", "Tokenized Full Sequence", f"{bs['cnn_bilstm_attn']['n_params']:,}", bs["cnn_bilstm_attn"]),
         row_stoch("Transformer Encoder (4-Layer, Tuned)", "Pre-LN Self-Attention", "Tokenized Full Sequence", f"{bs['transformer']['n_params']:,}", bs["transformer"]),
-        row_stoch("MMnc \\citep{creux2025mmnc}", "Multimodal CNN + GIN GNN", "Seq + Predicted Struct", f"{bs['mmnc']['n_params']:,}", bs["mmnc"]),
+        row_stoch("MMnc-reimpl (ViennaRNA + GIN) \\citep{creux2025mmnc}", "Multimodal CNN + GIN GNN", "Seq + MFE Struct", f"{bs['mmnc']['n_params']:,}", bs["mmnc"]),
         row_det("RiNALMo-micro (Frozen Probe, $\\le 1020$ nt)", "RNA Foundation Probe", "480D Mean Embeddings", "33.5M (frozen)", bs["rinalmo_micro_frozen"]),
         row_stoch("RiNALMo-micro (End-to-End Fine-Tuned)", "RNA Foundation Fine-Tune", "Full Seq ($\\le 1020$ tokens)", "33.5M (33.2M enc.)", bs["rinalmo_micro_finetuned"]),
         row_det("RNA-FM (Frozen Probe, $\\le 1020$ nt)", "RNA Foundation Probe", "640D Mean Embeddings", "99.5M (frozen)", bs["rnafm_frozen"]),
@@ -840,7 +865,7 @@ def generate_table_sota_accuracy(M: dict):
         r"RNAGCN \citep{rossi2019rnagcn} & Graph Convolutional Net & Published Literature & 0.4M & 0.8520$^*$ & 0.8500$^*$ & 0.8490$^*$ & 0.8380$^*$ \\",
         r"nRC \citep{fiannaca2017nrc} & 2-Layer CNN (CPU) & Published Literature & 0.1M & 0.7840$^*$ & 0.7810$^*$ & 0.7790$^*$ & 0.7650$^*$ \\",
         r"\bottomrule",
-        r"\multicolumn{8}{l}{\footnotesize Note: Nested inner-CV Tier-1/Tier-2 selection variant achieves 0.9667 test accuracy (reported transparently as exploratory).} \\",
+        r"\multicolumn{8}{p{17.5cm}}{\footnotesize Note: Nested inner-CV Tier-1/Tier-2 selection variant achieves 0.9667 test accuracy (reported transparently as exploratory). Local \texttt{MMnc-reimpl (ViennaRNA + GIN)} substitutes ViennaRNA MFE + GIN for \citet{creux2025mmnc}'s GraphSAGE + MXfold2 architecture (published Dataset 1-ND accuracy 0.953).} \\",
         r"\multicolumn{8}{l}{\footnotesize $^*$Published external literature metrics from prior partitions; not directly comparable to Tier 1 identical-split runs.} \\",
         r"\end{tabular}",
     ]
@@ -882,16 +907,22 @@ def generate_table_sota_resources(M: dict):
         gpu_row("ncrna-deep (5-Layer CNN)", f"{par['ncrna_deep']:,}", _tr_s("ncrna_deep"), "ncrna_deep"),
         gpu_row("Transformer (4-Layer Pre-LN)", f"{par['transformer']:,}", _tr_s("transformer"), "transformer"),
     ]
+    if "unreduced_early_fusion_lgbm" in hm:
+        tex.append(cpu_row("Unreduced Early-Fusion LightGBM (35,103D)", "400 Trees", _tr_s("unreduced_early_fusion_lgbm"), "unreduced_early_fusion_lgbm", "---", "---"))
     if "mmnc" in hm:
-        tex.append(gpu_row("MMnc \\citep{creux2025mmnc}", f"{par['mmnc_total']:,}", _tr_s("mmnc"), "mmnc"))
+        tex.append(gpu_row("MMnc-reimpl (ViennaRNA + GIN) \\citep{creux2025mmnc}", f"{par['mmnc_total']:,}", _tr_s("mmnc"), "mmnc"))
     tex.extend([
         gpu_row("RiNALMo-micro (End-to-End FT)", f"{par['rinalmo_micro']['backbone_total']:,}", _tr_s("rinalmo_micro"), "rinalmo_micro"),
         gpu_row("RNA-FM (12-Layer Found. FT)", f"{par['rnafm']['backbone_total']:,}", _tr_s("rnafm"), "rnafm"),
         cpu_row("\\textbf{MV-MGB (Proposed CPU)}", "35k + 400 Trees", _tr_s("mv_mgb"), "mv_mgb", mv_w, mv_kwh),
         r"\midrule",
         f"\\multicolumn{{9}}{{l}}{{\\footnotesize 4-Core Edge Constrained MV-MGB (\\texttt{{taskset -c 0-3}}): {hw['edge_4core']['edge_throughput_seq_per_s']:,.1f} seq/s ({hw['edge_4core']['edge_ms_per_seq']:.3f} ms/seq), peak RSS = {hw['edge_4core']['peak_rss_gb']:.3f} GB RAM.}} \\\\",
-        r"\multicolumn{9}{l}{\footnotesize Train D1 (s): Seed-42 fit/fine-tune duration from raw FASTA (MMnc includes ViennaRNA folding + GNN training). All $B=1$ and batch timings include end-to-end FASTA preprocessing.} \\",
-        r"\multicolumn{9}{l}{\footnotesize MMnc $B=1$ ($9.77\,$ms) reports median single-read latency over short test queries (mean $L=119\,$nt), whereas batch ($20.48\,$ms/seq, $N=1{,}000$) reflects mean $\mathcal{O}(L^3)$ \texttt{RNA.fold} runtime ($19.34\,$ms/seq, mean $L=166\,$nt).} \\",
+        r"\multicolumn{9}{l}{\footnotesize Train D1 (s): Seed-42 fit/fine-tune duration from raw FASTA (MMnc-reimpl includes ViennaRNA folding + GIN training). All $B=1$ and batch timings include end-to-end FASTA preprocessing.} \\",
+        (
+            f"\\multicolumn{{9}}{{l}}{{\\footnotesize MMnc-reimpl $B=1$ ({hm['mmnc']['single_read_b1_ms']:.2f}\\,ms) reports median single-read latency over short test queries (mean $L=119$\\,nt), whereas batch ({hm['mmnc']['batch_ms_per_seq']:.2f}\\,ms/seq, $N=1{{,}}000$) reflects $\\mathcal{{O}}(L^3)$ \\texttt{{RNA.fold}} runtime on D1 sequences (mean $L=166$\\,nt).}} \\\\"
+            if "mmnc" in hm else
+            r"\multicolumn{9}{l}{\footnotesize Batch throughput measured at amortized streaming block size.}"
+        ),
         r"\multicolumn{9}{l}{\footnotesize GPU power/energy sampled via PyNVML on RTX A2000 12GB; CPU Intel RAPL telemetry blocked (\texttt{mode 0400 root:root}) so reported transparently as Unmeasured.} \\",
         r"\bottomrule",
         r"\end{tabular}",
@@ -908,7 +939,7 @@ def generate_table_sota_per_class(M: dict):
     b1 = pcf["baselines"]
     # Identify 3 strongest baselines by dataset1 seed42 accuracy/F1
     top3_keys = ["rnafm_frozen", "mmnc", "rinalmo_micro_finetuned"]
-    top3_labels = ["RNA-FM (Frozen)", "MMnc (Creux 2025)", "RiNALMo-micro (FT)"]
+    top3_labels = ["RNA-FM (Frozen)", "MMnc-reimpl (V.+GIN)", "RiNALMo-micro (FT)"]
 
     tex = [
         r"\begin{tabular}{lccccc}",
@@ -968,7 +999,7 @@ def generate_table_all_benchmarks(M: dict):
         r"\midrule",
         r"\multicolumn{10}{l}{\textit{Homology-Clustered \& Clan-Held-Out Controls (MV-MGB Refit)}} \\",
         f"Dataset 1 CD-HIT 80\\% & Non-redundant train/test & {hom['dataset1_cdhit80']['n_test_classes']} & {hom['dataset1_cdhit80']['n_train']:,} & {hom['dataset1_cdhit80']['n_test_closed']:,} & {fmt_float(hom['dataset1_cdhit80']['models']['mv_mgb_refit']['accuracy'])} & {fmt_float(hom['dataset1_cdhit80']['models']['mv_mgb_refit']['weighted_f1'])} & {fmt_float(hom['dataset1_cdhit80']['models']['mv_mgb_refit']['macro_f1'])} & {fmt_float(hom['dataset1_cdhit80']['models']['mv_mgb_refit']['mcc'])} & --- \\\\",
-        f"Dataset 1 Cluster 70\\% & 70\\% similarity split & {hom['dataset1_clust70']['n_test_classes']} & {hom['dataset1_clust70']['n_train']:,} & {hom['dataset1_clust70']['n_test_closed']:,} & {fmt_float(hom['dataset1_clust70']['models']['mv_mgb_refit']['accuracy'])} & {fmt_float(hom['dataset1_clust70']['models']['mv_mgb_refit']['weighted_f1'])} & {fmt_float(hom['dataset1_clust70']['models']['mv_mgb_refit']['macro_f1'])} & {fmt_float(hom['dataset1_clust70']['models']['mv_mgb_refit']['mcc'])} & --- \\\\",
+        f"Dataset 1 Cluster 70\\% & Exact Edlib $\\ge 70\\%$ CC & {hom['dataset1_clust70']['n_test_classes']} & {hom['dataset1_clust70']['n_train']:,} & {hom['dataset1_clust70']['n_test_closed']:,} & {fmt_float(hom['dataset1_clust70']['models']['mv_mgb_refit']['accuracy'])} & {fmt_float(hom['dataset1_clust70']['models']['mv_mgb_refit']['weighted_f1'])} & {fmt_float(hom['dataset1_clust70']['models']['mv_mgb_refit']['macro_f1'])} & {fmt_float(hom['dataset1_clust70']['models']['mv_mgb_refit']['mcc'])} & --- \\\\",
         f"Rfam 41 Clan Held-Out & Entire structural clans held out & {hom['rfam41_clan_held_out']['n_test_classes']} & {hom['rfam41_clan_held_out']['n_train']:,} & {hom['rfam41_clan_held_out']['n_test_closed']:,} & {fmt_float(hom['rfam41_clan_held_out']['models']['mv_mgb_refit']['accuracy'])} & {fmt_float(hom['rfam41_clan_held_out']['models']['mv_mgb_refit']['weighted_f1'])} & {fmt_float(hom['rfam41_clan_held_out']['models']['mv_mgb_refit']['macro_f1'])} & {fmt_float(hom['rfam41_clan_held_out']['models']['mv_mgb_refit']['mcc'])} & --- \\\\",
         r"\bottomrule",
         r"\end{tabular}",
@@ -983,7 +1014,7 @@ def generate_table_view_learner_matrix(M: dict):
         (f"View 1: TF-IDF ({dims['view1_tfidf']:,}D)", "view1_tfidf", ["LogisticRegression", "LinearSVC_Calibrated"]),
         (f"View 2: Natural Vectors ({dims['view2_nv']}D)", "view2_nv", ["LogisticRegression", "HistGradientBoostingClassifier", "RandomForestClassifier", "MLPClassifier"]),
         (f"View 3: Structural Fingerprints ({dims['view3_bsf']}D)", "view3_bsf", ["LogisticRegression", "HistGradientBoostingClassifier", "RandomForestClassifier", "MLPClassifier"]),
-        (f"View 4: Stacking Splines ({dims['view4_bsp']}D)", "view4_bsp", ["LogisticRegression", "HistGradientBoostingClassifier", "RandomForestClassifier", "MLPClassifier"]),
+        (f"View 4: Pos./Stacking B-Splines ({dims['view4_bsp']}D)", "view4_bsp", ["LogisticRegression", "HistGradientBoostingClassifier", "RandomForestClassifier", "MLPClassifier"]),
     ]
     disp = {
         "LogisticRegression": "Logistic Regression",
@@ -1040,13 +1071,13 @@ def generate_table2_ablation(M: dict):
         _r("View 1: TF-IDF Solo", "35,000D Logistic Reg.", sv["view1_tfidf"]["accuracy_mean"], sv["view1_tfidf"]["accuracy_std"], sv["view1_tfidf"]["weighted_f1_mean"], sv["view1_tfidf"]["macro_f1_mean"], sv["view1_tfidf"]["mcc_mean"]),
         _r("View 2: Natural Vectors Solo", "21D HistGBDT", sv["view2_nv"]["accuracy_mean"], sv["view2_nv"]["accuracy_std"], sv["view2_nv"]["weighted_f1_mean"], sv["view2_nv"]["macro_f1_mean"], sv["view2_nv"]["mcc_mean"]),
         _r("View 3: Structural Fingerprints Solo", "22D Random Forest", sv["view3_bsf"]["accuracy_mean"], sv["view3_bsf"]["accuracy_std"], sv["view3_bsf"]["weighted_f1_mean"], sv["view3_bsf"]["macro_f1_mean"], sv["view3_bsf"]["mcc_mean"]),
-        _r("View 4: Stacking Splines Solo", "60D MLP [128, 64]", sv["view4_bsp"]["accuracy_mean"], sv["view4_bsp"]["accuracy_std"], sv["view4_bsp"]["weighted_f1_mean"], sv["view4_bsp"]["macro_f1_mean"], sv["view4_bsp"]["mcc_mean"]),
+        _r("View 4: Pos./Stacking B-Splines Solo", "60D MLP [128, 64]", sv["view4_bsp"]["accuracy_mean"], sv["view4_bsp"]["accuracy_std"], sv["view4_bsp"]["weighted_f1_mean"], sv["view4_bsp"]["macro_f1_mean"], sv["view4_bsp"]["mcc_mean"]),
         r"\midrule",
         r"\multicolumn{6}{l}{\textit{Leave-One-View-Out Stacking \& Physical Sub-Ensemble}} \\",
         _r("Without View 1 (Physical Only, Stacked)", "V2+V3+V4 (103D $\\to$ 39D Simplex)", lv["without_view1_tfidf"]["accuracy_mean"], lv["without_view1_tfidf"]["accuracy_std"], lv["without_view1_tfidf"]["weighted_f1_mean"], lv["without_view1_tfidf"]["macro_f1_mean"], lv["without_view1_tfidf"]["mcc_mean"]),
         _r("Without View 2 (No Natural Vectors)", "V1+V3+V4 (39D Simplex)", lv["without_view2_nv"]["accuracy_mean"], lv["without_view2_nv"]["accuracy_std"], lv["without_view2_nv"]["weighted_f1_mean"], lv["without_view2_nv"]["macro_f1_mean"], lv["without_view2_nv"]["mcc_mean"]),
         _r("Without View 3 (No Structural BSF)", "V1+V2+V4 (39D Simplex)", lv["without_view3_bsf"]["accuracy_mean"], lv["without_view3_bsf"]["accuracy_std"], lv["without_view3_bsf"]["weighted_f1_mean"], lv["without_view3_bsf"]["macro_f1_mean"], lv["without_view3_bsf"]["mcc_mean"]),
-        _r("Without View 4 (No Turner Splines)", "V1+V2+V3 (39D Simplex)", lv["without_view4_bsp"]["accuracy_mean"], lv["without_view4_bsp"]["accuracy_std"], lv["without_view4_bsp"]["weighted_f1_mean"], lv["without_view4_bsp"]["macro_f1_mean"], lv["without_view4_bsp"]["mcc_mean"]),
+        _r("Without View 4 (No Pos./Stacking Splines)", "V1+V2+V3 (39D Simplex)", lv["without_view4_bsp"]["accuracy_mean"], lv["without_view4_bsp"]["accuracy_std"], lv["without_view4_bsp"]["weighted_f1_mean"], lv["without_view4_bsp"]["macro_f1_mean"], lv["without_view4_bsp"]["mcc_mean"]),
         _r("Disable snoRNA Regexes Only", "View 3 Regexes Zeroed (14D)", conf["disable_snoRNA_regexes"]["accuracy"], None, conf["disable_snoRNA_regexes"]["weighted_f1"], conf["disable_snoRNA_regexes"]["macro_f1"], conf["disable_snoRNA_regexes"]["mcc"]),
         r"\midrule",
         r"\multicolumn{6}{l}{\textit{Fusion Topologies \& Meta-Representation Controls}} \\",
@@ -1079,7 +1110,7 @@ def generate_table_pairwise_significance(M: dict):
         "bilstm": "Bidirectional LSTM",
         "cnn_bilstm_attn": "CNN-BiLSTM-Attention",
         "transformer": "Transformer Encoder (4-Layer)",
-        "mmnc": "MMnc (Creux et al., 2025)",
+        "mmnc": "MMnc-reimpl (ViennaRNA + GIN)",
         "rinalmo_micro_frozen": "RiNALMo-micro (Frozen Probe)",
         "rinalmo_micro_finetuned": "RiNALMo-micro (Fine-Tuned)",
         "rnafm_frozen": "RNA-FM (Frozen Probe)",
@@ -1122,9 +1153,19 @@ def generate_table_pairwise_significance(M: dict):
             f"[{r['cluster_block_bootstrap_ci95'][0]*100:+.2f}, {r['cluster_block_bootstrap_ci95'][1]*100:+.2f}]\\% & "
             f"{r['b_mv_only']} / {r['c_base_only']} & {fmt_sci_p(r['exact_p'])} & {fmt_sci_p(r['holm_p'])} & {fmt_sci_p(r['cluster_sign_perm_p'])} & {chp} \\\\"
         )
+    w_rows = (M.get("r2_uncertainty_and_triage") or {}).get("dataset1_10seed_wilcoxon", [])
+    w_note = ""
+    if w_rows:
+        w_map = {r["comparator"]: r for r in w_rows}
+        w_parts = []
+        for wk, wlbl in [("tfidf_linear_svm", "SVM"), ("ncrna_deep", "ncrna-deep"), ("mmnc", "MMnc-reimpl"), ("rinalmo_micro_finetuned", "RiNALMo FT")]:
+            if wk in w_map:
+                w_parts.append(f"{wlbl} (Holm $p$={fmt_sci_p(w_map[wk]['wilcoxon_holm_p'])})")
+        if w_parts:
+            w_note = " Multi-seed paired Wilcoxon tests over seeds [42..51] vs. MV-MGB Refit (0.9564): " + ", ".join(w_parts) + "."
     tex.extend([
         r"\bottomrule",
-        f"\\multicolumn{{9}}{{p{{18.4cm}}}}{{\\footnotesize Note: Paired comparisons evaluate canonical Seed~42 (0.9556) against each Seed-42 comparator across identical $N=2{{,}}253$ transcripts (differing slightly from 10-seed means in Tables~3 and~8). $b$: MV-MGB correct \\& comparator wrong; $c$: vice versa. Cluster CIs, sign-permutation $p$-values, and Holm-adjusted cluster $p$-values resample the {n_cl} CD-HIT-EST 80\\% test clusters intact via sequence-weighted sums (note \\textit{{Drop View 3}}: nominal cluster $p=0.0368$, Cluster Holm $p=0.1840$, non-significant after multiplicity control).}}",
+        f"\\multicolumn{{9}}{{p{{18.4cm}}}}{{\\footnotesize Note: Paired comparisons evaluate canonical Seed~42 (0.9556) against each Seed-42 comparator across identical $N=2{{,}}253$ transcripts (differing slightly from 10-seed means in Tables~3 and~8). $b$: MV-MGB correct \\& comparator wrong; $c$: vice versa. Cluster CIs, sign-permutation $p$-values, and Holm-adjusted cluster $p$-values resample the {n_cl} CD-HIT-EST 80\\% test clusters intact via sequence-weighted sums (note \\textit{{Drop View 3}}: nominal cluster $p=0.0368$, Cluster Holm $p=0.1840$, non-significant after multiplicity control).{w_note}}}",
         r"\end{tabular}",
     ])
     _write_table("table_pairwise_significance.tex", tex, alias="tab_pairwise_significance.tex")
@@ -1163,13 +1204,15 @@ def generate_supplementary_tables(M: dict, extra: dict):
     cost = M["cost_triage"]
     vp = extra.get("vienna", {})
 
-    # 1. Table S1: Identity Audit Quantiles
+    # 1. Table S1: Identity Audit Quantiles (Primary + Clustered/Clan Edlib Audits)
     id_aud = M["identity_audit"]
+    clust_aud = extra.get("clustered_splits_edlib_audit.json", {})
     tex_id = [
-        r"\begin{tabular}{llccccccc}",
+        r"\begin{tabular}{llcccccccc}",
         r"\toprule",
-        r"\textbf{Benchmark} & \textbf{Alignment Engine} & \textbf{Test $N$} & \textbf{Median} & \textbf{P75} & \textbf{P90} & \textbf{P95} & \textbf{Max} & \textbf{Mean $\pm$ SD} \\",
+        r"\textbf{Benchmark / Split} & \textbf{Alignment Engine} & \textbf{Test $N$} & \textbf{Median} & \textbf{P75} & \textbf{P90} & \textbf{P95} & \textbf{Max} & \textbf{Mean $\pm$ SD$^*$} & \textbf{Leaks ($\ge 70\%$)} \\",
         r"\midrule",
+        r"\multicolumn{10}{l}{\textit{Panel A: Primary Hash-Disjoint \& Random Stratified Benchmarks (100\% Test Query Coverage)}} \\",
     ]
     labels_id = [
         ("dataset1", "Dataset 1"),
@@ -1185,11 +1228,40 @@ def generate_supplementary_tables(M: dict, extra: dict):
         tex_id.append(
             f"{disp} & {eng} & {r['n_test']:,} & {r['median']*100:.1f}\\% & {r['p75']*100:.1f}\\% & "
             f"{r['p90']*100:.1f}\\% & {r['p95']*100:.1f}\\% & {r['max']*100:.1f}\\% & "
-            f"{r['mean']*100:.1f} $\\pm$ {r['std']*100:.1f}\\% \\\\"
+            f"{r['mean']*100:.1f} $\\pm$ {r['std']*100:.1f}\\% & --- \\\\"
         )
+    if clust_aud:
+        tex_id.extend([
+            r"\midrule",
+            r"\multicolumn{10}{l}{\textit{Panel B: Clustered \& Clan-Held-Out Controls (All-vs-All Edlib Global Identity Audit)}} \\",
+        ])
+        cl_specs = [
+            ("dataset1_cdhit80", "Dataset 1 CD-HIT 80\\%", "closed"),
+            ("dataset1_clust70", "Dataset 1 Cluster 70\\% (Edlib CC)", "closed"),
+            ("dataset2_cdhit80", "Dataset 2 CD-HIT 80\\%", "closed"),
+            ("dataset2_clust70", "Dataset 2 Cluster 70\\%", "closed"),
+            ("rfam41_cdhit80", "Rfam 41 CD-HIT 80\\%", "closed"),
+            ("rfam41_clust70", "Rfam 41 Cluster 70\\%", "closed"),
+            ("rfam41_clan_held_out", "Rfam 41 Clan-Held-Out", "closed"),
+            ("rfam177_cdhit80", "Rfam 177 CD-HIT 80\\% (Closed)", "closed"),
+            ("rfam177_cdhit80", "Rfam 177 CD-HIT 80\\% (Open)", "open"),
+            ("rfam177_clust70", "Rfam 177 Cluster 70\\% (Closed)", "closed"),
+            ("rfam177_clust70", "Rfam 177 Cluster 70\\% (Open)", "open"),
+            ("rfam177_clan_held_out", "Rfam 177 Clan-Held-Out (Closed)", "closed"),
+            ("rfam177_clan_held_out", "Rfam 177 Clan-Held-Out (Open)", "open"),
+        ]
+        for ck, clbl, subk in cl_specs:
+            if ck not in clust_aud or subk not in clust_aud[ck]:
+                continue
+            r = clust_aud[ck][subk]
+            tex_id.append(
+                f"{clbl} & Exact Edlib & {r['n']:,} & {r['median']*100:.1f}\\% & {r['p75']*100:.1f}\\% & "
+                f"{r['p90']*100:.1f}\\% & {r['p95']*100:.1f}\\% & {r['max']*100:.1f}\\% & "
+                f"[{r['min']*100:.1f}, {r['p25']*100:.1f}]\\% & {r['n_ge_70']:,} ({r['n_ge_80']:,} $\\ge$80\\%) \\\\"
+            )
     tex_id.extend([
         r"\bottomrule",
-        r"\multicolumn{9}{l}{\footnotesize 100\% of test transcripts evaluated against full training pools (zero subsampling).}",
+        r"\multicolumn{10}{p{17.8cm}}{\footnotesize $^*$Panel A reports mean $\pm$ SD; Panel B reports nonparametric $[\text{Min}, \text{P25}]$ bounds. 100\% of test transcripts evaluated against full training pools (zero subsampling). Dataset 1 Cluster 70\% uses exact Edlib $\ge 70\%$ connected components (0 test reads $\ge 70\%$); Rfam Clan-Held-Out splits enforce disjoint clans (0 reads $\ge 70\%$ in Rfam 41; 6 reads $\le 72.2\%$ across unrelated clans in Rfam 177 Open); intra-family Rfam splits separate clusters within shared families.}",
         r"\end{tabular}",
     ])
     _write_table("table_identity_audit.tex", tex_id, alias="tab_s1_identity_audit.tex")
@@ -1257,7 +1329,7 @@ def generate_supplementary_tables(M: dict, extra: dict):
         ("mv_mgb_refit", "\\textbf{MV-MGB (Proposed Refit)}"),
         ("rnafm_frozen", "RNA-FM (Frozen Probe)"),
         ("rnafm_finetuned", "RNA-FM (Fine-Tuned)"),
-        ("mmnc", "MMnc (Creux et al., 2025)"),
+        ("mmnc", "MMnc-reimpl (ViennaRNA + GIN)"),
         ("rinalmo_micro_finetuned", "RiNALMo-micro (Fine-Tuned)"),
         ("rinalmo_micro_frozen", "RiNALMo-micro (Frozen Probe)"),
         ("tfidf_linear_svm", "TF-IDF Linear SVM ($k\\in[3..8]$)"),
@@ -1284,29 +1356,44 @@ def generate_supplementary_tables(M: dict, extra: dict):
         )
     tex_cal.extend([
         r"\bottomrule",
-        r"\multicolumn{8}{l}{\footnotesize Optimal scalar $T$ fit strictly on out-of-fold / inner-validation logits and evaluated on held-out Dataset 1 ($N=2{,}253$). Uniform multi-class sum-reduction Brier $\sum_k (p_k - y_k)^2 \in [0, 2]$.}",
+        r"\multicolumn{8}{p{16.5cm}}{\footnotesize Optimal scalar $T$ fit strictly on out-of-fold / inner-validation logits and evaluated on held-out Dataset 1 ($N=2{,}253$). Uniform multi-class sum-reduction Brier $\sum_k (p_k - y_k)^2 \in [0, 2]$. Note: \texttt{TF-IDF Linear SVM} uses inner Platt scaling (\texttt{CalibratedClassifierCV}), whose OOF probabilities are slightly under-confident relative to NLL, yielding $T=0.426<1$ sharpening upon logit rescaling.}",
         r"\end{tabular}",
     ])
     _write_table("table_calibration_comparison.tex", tex_cal, alias="tab_s4_calibration.tex")
 
-    # 5. Table S5: Real Multi-Row Cost Triage Sensitivity Grid & Hybrid cmscan
+    # 5. Table S5: Option-A Closed-Set Two-Way Accept/Defer Grid + Open-World Conformal+Chow Grid
     tex_cost = [
-        r"\begin{tabular}{ccccccccccc}",
+        r"\begin{tabular}{cccccccccc}",
         r"\toprule",
-        r"\textbf{$C_{\text{FP}}$} & \textbf{$C_{\text{FN}}$} & \textbf{$C_{\text{rev}}$} & \textbf{$\tau_{\text{accept}}$} & \textbf{$\tau_{\text{reject}}$} & \textbf{Accept Cov.} & \textbf{Review} & \textbf{Acc. Acc.} & \textbf{Untriaged} & \textbf{Triaged Cost} & \textbf{Hybrid Acc (ms)} \\",
+        r"\textbf{$C_{\text{FP}}$} & \textbf{$C_{\text{rev}}$} & \textbf{$C_{\text{rev}}/C_{\text{FP}}$} & \textbf{$\tau_{\text{accept}}$} & \textbf{Accept Cov.} & \textbf{Defer Rate} & \textbf{Acc. Acc.} & \textbf{Untriaged} & \textbf{Triaged Cost (Sav.)} & \textbf{Hybrid Acc (ms)} \\",
         r"\midrule",
+        r"\multicolumn{10}{l}{\textit{Panel A: Closed-Set Two-Way Accept/Defer Chow Rule on Dataset~1 ($N=2{,}253$; Zero Closed-Set Novelty Rejections)}} \\",
     ]
     for row in cost["sensitivity_grid"]:
         tex_cost.append(
-            f"\\${row['C_FP']:.0f} & \\${row['C_FN']:.0f} & \\${row['C_review']:.1f} & "
-            f"{row['tau_accept']:.2f} & {row['tau_reject']:.3f} & {row['accept_coverage']*100:.1f}\\% & "
+            f"\\${row['C_FP']:.0f} & \\${row['C_review']:.1f} & {row['review_to_FP_ratio']:.3f} & "
+            f"{row['tau_accept']:.3f} & {row['accept_coverage']*100:.1f}\\% & "
             f"{row['review_rate']*100:.1f}\\% & {row['accepted_accuracy']*100:.2f}\\% & "
-            f"\\${row['untriaged_cost_per_read']:.4f} & \\${row['triaged_cost_per_read']:.4f} & "
+            f"\\${row['untriaged_cost_per_read']:.4f} & \\${row['triaged_cost_per_read']:.4f} ({row['cost_reduction_pct']:.1f}\\%) & "
             f"{row['hybrid_mvmgb_cmscan_acc']*100:.2f}\\% ({row['hybrid_cmscan_ms_per_read']:.1f}) \\\\"
         )
+    ow_rows = cost.get("open_world_cost_grid_rfam177_p70", [])
+    if ow_rows:
+        tex_cost.extend([
+            r"\midrule",
+            r"\multicolumn{10}{l}{\textit{Panel B: Open-World Two-Stage Split-Conformal $k$-NN ($q_{90}$) + Bayes Chow Triage ($C_{\text{FP}}=\$10$, Rfam~177 $P(\text{known})=70\%$)}} \\",
+            r"\textbf{$C_{\text{FN}}$} & \textbf{$C_{\text{rev}}$} & \textbf{$C_{\text{FN}}/C_{\text{FP}}$} & \textbf{$\tau_{\text{accept}}$} & \textbf{Accept Cov.} & \textbf{Defer / Rej.} & \textbf{Sel. Prec.} & \textbf{Untriaged} & \textbf{Triaged Cost (Sav.)} & \textbf{Gate} \\",
+        ])
+        for row in ow_rows:
+            tex_cost.append(
+                f"\\${row['C_FN']:.0f} & \\${row['C_review']:.1f} & {row['FN_to_FP_ratio']:.2f} & "
+                f"{row['tau_accept']:.2f} & {row['accept_coverage']*100:.1f}\\% & "
+                f"{row['review_rate']*100:.1f}\\% / {row['reject_rate']*100:.1f}\\% & {row['accepted_selective_precision']*100:.2f}\\% & "
+                f"\\${row['untriaged_cost_per_read']:.4f} & \\${row['triaged_cost_per_read']:.4f} ({row['cost_reduction_pct']:.1f}\\%) & $q_{{90}}$ \\\\"
+            )
     tex_cost.extend([
         r"\midrule",
-        r"\multicolumn{11}{l}{\textit{Single-Corpus Open-World Known/Novel Prevalence Audit on Rfam~177 ($N_k=21{,}733$, 73 Novel Families)}} \\",
+        r"\multicolumn{10}{l}{\textit{Panel C: Single-Corpus Open-World Prevalence Sweep on Rfam~177 ($N_k=21{,}733$ Closed / 73 Novel Families)}} \\",
     ])
     sm_prev = (cost.get("single_model_open_world_prevalence", {}) or {}).get("rfam177", [])
     for pr in sm_prev:
@@ -1318,13 +1405,12 @@ def generate_supplementary_tables(M: dict, extra: dict):
             f"\\multicolumn{{3}}{{l}}{{Prevalence $P(\\text{{known}}) = {pr['known_prevalence']*100:.0f}\\%$}} & "
             f"\\multicolumn{{2}}{{c}}{{$N_k={pr['n_known']:,}, N_n={pr['n_novel_unseen']:,}$}} & "
             f"{knn_s['accepted_fraction']*100:.1f}\\% & --- & {knn_s['selective_precision_overall']*100:.2f}\\% & "
-            f"\\multicolumn{{3}}{{r}}{{Nov. Rej.: MSP {msp_rej} vs Conf-$k$-NN {knn_rej}}} \\\\"
+            f"\\multicolumn{{2}}{{r}}{{Nov. Rej.: MSP {msp_rej} vs Conf-$k$-NN {knn_rej}}} \\\\"
         )
-    ref_grid = next(r for r in cost["sensitivity_grid"] if abs(r["C_FP"] - 10.0) < 1e-6 and abs(r["C_FN"] - 2.0) < 1e-6 and abs(r["C_review"] - 1.0) < 1e-6)
-    ref_ro = ref_grid.get("review_only_fallback", {})
+    ref_grid = next(r for r in cost["sensitivity_grid"] if abs(r["C_FP"] - 10.0) < 1e-6 and abs(r["C_review"] - 1.0) < 1e-6)
     tex_cost.extend([
         r"\bottomrule",
-        f"\\multicolumn{{11}}{{p{{18.4cm}}}}{{\\footnotesize Closed-set Dataset~1 known rejects incur full $1.0\\times C_{{\\text{{FN}}}}$ (ref. row \\${ref_grid['triaged_cost_per_read']:.4f} vs untriaged \\${ref_grid['untriaged_cost_per_read']:.4f}, {ref_grid['cost_reduction_pct']:.1f}\\% reduction). Hybrid MV-MGB $\\to$ \\texttt{{cmscan}} above routes all uncertain reads ($p_{{\\max}} < \\tau_{{\\text{{accept}}}}$; {ref_grid['cmscan_fraction_routed']*100:.2f}\\% at ref. row) to Infernal (standalone {ref_grid['cmscan_alone_acc']*100:.2f}\\% at {ref_grid['cmscan_alone_ms_per_read']:.1f} ms/read), achieving {ref_grid['hybrid_mvmgb_cmscan_acc']*100:.2f}\\% in {ref_grid['hybrid_cmscan_ms_per_read']:.2f} ms \\texttt{{cmscan}} CPU ({ref_grid.get('hybrid_e2e_ms_per_read', 52.0):.2f} ms end-to-end). Routing strictly the \\texttt{{HUMAN\\_REVIEW}} band ($\\tau_{{\\text{{reject}}}} \\le p_{{\\max}} < \\tau_{{\\text{{accept}}}}$, {ref_ro.get('review_band_fraction', 0.0799)*100:.2f}\\%) while abstaining on \\texttt{{REJECT\\_NOVEL}} ({ref_ro.get('reject_abstained_fraction', 0.0195)*100:.2f}\\%) yields {ref_ro.get('overall_acc_with_abstained_as_error', 0.9707)*100:.2f}\\% overall ({ref_ro.get('selective_acc_among_non_abstained', 0.9900)*100:.2f}\\% selective) in {ref_ro.get('review_only_cmscan_ms_per_read', 41.19):.2f} ms \\texttt{{cmscan}} CPU. Single-corpus Rfam~177 prevalence rows compare MSP ($p_{{\\max}} \\ge 0.80$) against Conformal $k$-NN ($q_{{90}}$) + MSP ($p_{{\\max}} \\ge 0.80 \\land d_{{k\\text{{NN}}}} \\le q_{{90}}$).}}",
+        f"\\multicolumn{{10}}{{p{{18.4cm}}}}{{\\footnotesize Closed-set Dataset~1 applies the strictly two-way Accept/Defer Chow rule ($\\tau_{{\\text{{accept}}}} = 1 - C_{{\\text{{review}}}}/C_{{\\text{{FP}}}}$, $0\\%$ false novelty rejections; ref. row \\${ref_grid['triaged_cost_per_read']:.4f} vs untriaged \\${ref_grid['untriaged_cost_per_read']:.4f}, {ref_grid['cost_reduction_pct']:.1f}\\% reduction). Routing deferred uncertain reads ($p_{{\\max}} < \\tau_{{\\text{{accept}}}}$, {ref_grid['cmscan_fraction_routed']*100:.2f}\\% at ref. row) to Infernal \\texttt{{cmscan}} (standalone {ref_grid['cmscan_alone_acc']*100:.2f}\\% at {ref_grid['cmscan_alone_ms_per_read']:.1f} ms/read) achieves {ref_grid['hybrid_mvmgb_cmscan_acc']*100:.2f}\\% accuracy in {ref_grid['hybrid_cmscan_ms_per_read']:.2f} ms \\texttt{{cmscan}} CPU ({ref_grid['hybrid_e2e_ms_per_read']:.2f} ms end-to-end). Open-world triage (Panels B--C) decouples out-of-taxonomy novelty rejection strictly upstream via split-conformal $k$-NN ($\\alpha=0.10$, held-out $D_{{\\text{{cal}}}}$ quantile $q_{{90}}$).}}",
         r"\end{tabular}",
     ])
     _write_table("table_cost_triage.tex", tex_cost, alias="tab_s5_cost_triage.tex")
@@ -1356,9 +1442,9 @@ def generate_supplementary_tables(M: dict, extra: dict):
     mean_41 = float(np.mean(list(f41_f1.values())))
     assert abs(mean_41 - r41["macro_f1"]) < 1e-4, f"Rfam41 mean {mean_41} != macro_f1 {r41['macro_f1']}"
     tex_41 = [
-        r"\begin{tabular}{lrrrclrrr}",
+        r"\begin{tabular}{@{\hspace{0.35em}}lrrr@{\hspace{0.55em}}c@{\hspace{0.55em}}lrrr@{\hspace{0.35em}}}",
         r"\toprule",
-        r"\textbf{Rfam Family} & \textbf{Train $N$} & \textbf{Test $N$} & \textbf{F1-Score} & \hspace{0.4cm} & \textbf{Rfam Family} & \textbf{Train $N$} & \textbf{Test $N$} & \textbf{F1-Score} \\",
+        r"\textbf{Rfam Family} & \textbf{Train $N$} & \textbf{Test $N$} & \textbf{F1-Score} & & \textbf{Rfam Family} & \textbf{Train $N$} & \textbf{Test $N$} & \textbf{F1-Score} \\",
         r"\midrule",
     ]
     fams = sorted(f41_f1.keys())
@@ -1378,9 +1464,10 @@ def generate_supplementary_tables(M: dict, extra: dict):
         else:
             right = " & & & "
         tex_41.append(f"{left} & & {right} \\\\")
+    sum_41_tr = sum((f41_sup.get(f, {}).get("train", 0) if isinstance(f41_sup.get(f), dict) else 0) for f in fams)
     tex_41.extend([
         r"\midrule",
-        f"\\multicolumn{{9}}{{l}}{{\\textbf{{Summary (All {len(fams)} Evaluated Test Families):}} Arithmetic Macro-F1 = \\textbf{{{mean_41:.4f}}} (matches reported \\texttt{{macro\\_f1}} = {r41['macro_f1']:.4f}); Weighted F1 = {r41['weighted_f1']:.4f}; Accuracy = {r41['accuracy']:.4f} ($N_{{\\text{{test}}}}={r41['n_test']:,}$).}} \\\\",
+        f"\\multicolumn{{9}}{{p{{17.2cm}}}}{{\\footnotesize \\textbf{{Summary (All {len(fams)} Evaluated Test Families):}} Arithmetic Macro-F1 = \\textbf{{{mean_41:.4f}}} (matches reported \\texttt{{macro\\_f1}} = {r41['macro_f1']:.4f}); Weighted F1 = {r41['weighted_f1']:.4f}; Accuracy = {r41['accuracy']:.4f} ($N_{{\\text{{test}}}}={r41['n_test']:,}$). Train support across the {len(fams)} test-present families sums to {sum_41_tr:,}; adding the remaining 1,187 training transcripts of \\texttt{{RF01734}} (0 test sequences in the canonical CSV split) equals the full {r41['n_train']:,} training pool.}} \\\\",
         r"\bottomrule",
         r"\end{tabular}",
     ])
@@ -1421,7 +1508,7 @@ def generate_supplementary_tables(M: dict, extra: dict):
         tex_hom.append(f"{s_disp} & {sd['n_test_classes']} / {sd['n_test_closed']:,} & " + " & ".join(v_strs) + " \\\\")
     tex_hom.extend([
         r"\midrule",
-        r"\multicolumn{6}{p{16.5cm}}{\footnotesize Note: On Rfam~41 and Rfam~177 CD-HIT~80\% / Cluster~70\%, sequences cluster within single Rfam covariance families sharing strong intra-family evolutionary conservation across distinct sequence clusters (Macro-F1 drops to 0.8485 on Rfam~177 Cluster~70\% due to rare families). Conversely, \textit{Rfam 41 Clan Held-Out} evaluates 10 completely unseen families/clans mapped onto 6 coarse biotypes (43.18\% MV-MGB), whereas \textit{Rfam 177 Clan Held-Out} evaluates closed-set accuracy on 105 seen-clan families (35,807 reads) while holding out 72 disjoint-clan families (69,659 reads) exclusively for open-set OOD detection (Table~S7).} \\",
+        r"\multicolumn{6}{p{16.5cm}}{\footnotesize Note: \textit{Dataset 1 Cluster 70\%} ($6{,}879$ train / $1{,}694$ test) is constructed via exact Edlib $\ge 70\%$ connected components (max train--test identity $69.92\%$, $0$ sequences $\ge 70\%$; Table~S1 Panel~B). On Rfam~41 and Rfam~177 CD-HIT~80\% / Cluster~70\%, sequences cluster within single Rfam covariance families sharing strong intra-family evolutionary conservation across distinct clusters (on Rfam~177 clustered splits, 49 sequences of \texttt{RF00886} form a single cluster assigned to train, leaving 103 test-present families, and Macro-F1 drops due to rare families). Conversely, \textit{Rfam 41 Clan Held-Out} evaluates 10 completely unseen families/clans mapped onto 6 coarse biotypes (43.18\% MV-MGB), whereas \textit{Rfam 177 Clan Held-Out} evaluates closed-set accuracy on 105 seen-clan families (35,807 reads) while holding out 72 disjoint-clan families (69,659 reads) exclusively for open-set OOD detection (Table~S7).} \\",
         r"\bottomrule",
         r"\end{tabular}",
     ])
@@ -1462,11 +1549,14 @@ def generate_supplementary_tables(M: dict, extra: dict):
                 f"{op['known_retention']*100:.1f}\\% / {op['novel_rejection']*100:.1f}\\%{extra_op} \\\\"
             )
         tex_os.append(r"\midrule")
-    tex_os[-1] = r"\bottomrule"
-    tex_os.append(r"\end{tabular}")
+    tex_os.extend([
+        r"\multicolumn{6}{p{17.8cm}}{\footnotesize Split-conformal $k$-NN ($q_{90}, \alpha=0.10$) calibrates solely on a stratified 15\% held-out $\mathcal{D}_{\text{cal}} \subset \mathcal{D}_{\text{train}}$ scored against Tier-1 pipelines fitted strictly on the remaining 85\% $\mathcal{D}_{\text{train\_prop}}$. Under exchangeable closed test sampling (\textit{Clan Held-Out}), $q_{90}$ attains nominal $89.9\%$ known retention ($q_{95}: 95.1\%$) and cuts $\text{FPR}@95\%\text{TPR}$ from $0.9355$ (MSP) to $0.3021$, whereas label-prior or $70\%$ cluster shift alters test distance quantiles ($67.9\%$--$71.4\%$ retention). Combining MSP $< 0.50$ $\lor$ $k$-NN $> q_{90}$ raises \textit{Clan Held-Out} novel rejection to $49.9\%$ at $89.8\%$ retention.} \\",
+        r"\bottomrule",
+        r"\end{tabular}",
+    ])
     _write_table("table_openset_ood.tex", tex_os, alias="tab_s8_openset_ood.tex")
 
-    # 10b. R2 Uncertainty, Family-Cluster CIs & TOST Equivalence Table (Table S10)
+    # 10b. Uncertainty, Family-Cluster CIs & TOST Equivalence Table (Table S10)
     r2u = M.get("r2_uncertainty_and_triage") or {}
     if r2u.get("dataset1_posthoc_tost_equivalence"):
         tex_tost = [
@@ -1476,6 +1566,7 @@ def generate_supplementary_tables(M: dict, extra: dict):
             r"\midrule",
         ]
         c_disp = {
+            "rnafm_frozen": "RNA-FM (Frozen Probe)",
             "rnafm_finetuned": "RNA-FM (Fine-Tuned)",
             "rinalmo_micro_finetuned": "RiNALMo-micro (Fine-Tuned)",
             "unreduced_early_fusion_lgbm": "Unreduced 35,103D LightGBM",
@@ -1514,7 +1605,7 @@ def generate_supplementary_tables(M: dict, extra: dict):
             tex_bs.append(f"$B={r['batch_size']:,}$ & {r['total_ms']:.2f} & {r['ms_per_seq']:.4f} & {r['throughput_seq_per_s']:,.1f} \\\\")
         tex_bs.extend([
             r"\midrule",
-            f"\\multicolumn{{4}}{{l}}{{\\footnotesize 4-Core Edge Constrained (\\texttt{{taskset -c 0-3}}, $B=5{{,}}000$): {M['hardware_profiling']['edge_4core']['edge_ms_per_seq']:.3f} ms/seq ({M['hardware_profiling']['edge_4core']['edge_throughput_seq_per_s']:,.1f} seq/s), Peak RSS = {M['hardware_profiling']['edge_4core']['peak_rss_gb']:.3f} GB.}} \\\\",
+            f"\\multicolumn{{4}}{{p{{15.2cm}}}}{{\\footnotesize Note: Moving from single-read $B=1$ to $B=10$ amortizes fixed Python wrapper dispatch, scikit-learn threadpool wake-up, and L2-cache/vectorizer setup over 10 transcripts in one vectorized call. 4-Core Edge Constrained (\\texttt{{taskset -c 0-3}}, $B=5{{,}}000$): {M['hardware_profiling']['edge_4core']['edge_ms_per_seq']:.3f} ms/seq ({M['hardware_profiling']['edge_4core']['edge_throughput_seq_per_s']:,.1f} seq/s), Peak RSS = {M['hardware_profiling']['edge_4core']['peak_rss_gb']:.3f} GB.}} \\\\",
             r"\bottomrule",
             r"\end{tabular}",
         ])

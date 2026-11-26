@@ -1,6 +1,6 @@
-\begin{tabular}{lrrrclrrr}
+\begin{tabular}{@{\hspace{0.35em}}lrrr@{\hspace{0.55em}}c@{\hspace{0.55em}}lrrr@{\hspace{0.35em}}}
 \toprule
-\textbf{Rfam Family} & \textbf{Train $N$} & \textbf{Test $N$} & \textbf{F1-Score} & \hspace{0.4cm} & \textbf{Rfam Family} & \textbf{Train $N$} & \textbf{Test $N$} & \textbf{F1-Score} \\
+\textbf{Rfam Family} & \textbf{Train $N$} & \textbf{Test $N$} & \textbf{F1-Score} & & \textbf{Rfam Family} & \textbf{Train $N$} & \textbf{Test $N$} & \textbf{F1-Score} \\
 \midrule
 RF00001 & 12,135 & 3,932 & 0.9932 & & RF00409 & 5,331 & 247 & 0.9959 \\
 RF00005 & 15,350 & 2,325 & 0.9853 & & RF00420 & 187 & 2 & 0.4444 \\
@@ -24,6 +24,6 @@ RF00263 & 136 & 30 & 0.8060 & & RF01942 & 2,296 & 636 & 0.9992 \\
 RF00322 & 384 & 11 & 0.6957 & & RF02012 & 364 & 143 & 0.9283 \\
 RF00406 & 355 & 19 & 1.0000 & &  & & &  \\
 \midrule
-\multicolumn{9}{l}{\textbf{Summary (All 41 Evaluated Test Families):} Arithmetic Macro-F1 = \textbf{0.9269} (matches reported \texttt{macro\_f1} = 0.9269); Weighted F1 = 0.9858; Accuracy = 0.9855 ($N_{\text{test}}=16,521$).} \\
+\multicolumn{9}{p{17.2cm}}{\footnotesize \textbf{Summary (All 41 Evaluated Test Families):} Arithmetic Macro-F1 = \textbf{0.9269} (matches reported \texttt{macro\_f1} = 0.9269); Weighted F1 = 0.9858; Accuracy = 0.9855 ($N_{\text{test}}=16,521$). Train support across the 41 test-present families sums to 164,861; adding the remaining 1,187 training transcripts of \texttt{RF01734} (0 test sequences in the canonical CSV split) equals the full 166,048 training pool.} \\
 \bottomrule
 \end{tabular}

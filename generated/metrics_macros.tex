@@ -81,7 +81,7 @@
 %% --- Open-Set Novel Family Detection (Rfam 177) ---
 \newcommand{\RfamOneSevenSevenOpenAUROC}{0.9420}
 \newcommand{\RfamOneSevenSevenEntropyOpenAUROC}{0.9414}
-\newcommand{\RfamOneSevenSevenKNNOpenAUROC}{0.8713}
+\newcommand{\RfamOneSevenSevenKNNOpenAUROC}{0.8642}
 \newcommand{\RfamOneSevenSevenEnergyOpenAUROC}{0.8017}
 \newcommand{\OpenSetRfamOneSevenSevenAUROC}{\RfamOneSevenSevenOpenAUROC}
 \newcommand{\RfamOneSevenSevenMahalanobisOpenAUROC}{0.7487}
@@ -97,7 +97,7 @@
 %% --- Robustness & Homology / Clan-Held-Out Controls ---
 \newcommand{\CDHitHomologyAccuracy}{93.91\%}
 \newcommand{\CDHitHomologyMacroFOne}{0.9407}
-\newcommand{\DOneClustSevenZeroAccuracyPct}{95.08\%}
+\newcommand{\DOneClustSevenZeroAccuracyPct}{91.15\%}
 \newcommand{\RfamFourOneClanMVAccPct}{43.18\%}
 \newcommand{\RfamFourOneClanSVMAccPct}{31.82\%}
 \newcommand{\RfamFourOneClanRiNALMoAccPct}{38.46\%}
@@ -130,11 +130,11 @@
 \newcommand{\TemperatureScaledNLL}{0.1463}
 
 %% --- Hardware Efficiency, Stage Latencies & Power Physics ---
-\newcommand{\ColdDispatchLatencyDOne}{\ensuremath{94.27\,\text{ms}}}
-\newcommand{\SingleReadBreakdownTotalMs}{\ensuremath{94.27\,\text{ms}}}
-\newcommand{\BatchThroughputDOne}{\ensuremath{0.71\,\text{ms}}}
+\newcommand{\ColdDispatchLatencyDOne}{\ensuremath{72.79\,\text{ms}}}
+\newcommand{\SingleReadBreakdownTotalMs}{\ensuremath{72.79\,\text{ms}}}
+\newcommand{\BatchThroughputDOne}{\ensuremath{0.68\,\text{ms}}}
 \newcommand{\AmortizedBatchLatencyMs}{\BatchThroughputDOne}
-\newcommand{\ThroughputSeqPerSecDOne}{1,401}
+\newcommand{\ThroughputSeqPerSecDOne}{1,460}
 \newcommand{\BatchThroughputSeqsPerSec}{\ThroughputSeqPerSecDOne}
 \newcommand{\EdgeFourCoreThroughput}{1,298}
 \newcommand{\EdgeFourCorePeakRAMGB}{3.26}
@@ -182,6 +182,10 @@
 \newcommand{\AUDelRandom}{0.6202}
 \newcommand{\AUInsTreeSHAP}{0.8397}
 \newcommand{\AUInsRandom}{0.6242}
+\newcommand{\AUDelTreeSHAPInManifold}{0.2515}
+\newcommand{\AUDelRandomInManifold}{0.5201}
+\newcommand{\AUInsTreeSHAPInManifold}{0.7936}
+\newcommand{\AUInsRandomInManifold}{0.5189}
 
 %% --- Corpus Sample Counts & Split Sizes ---
 \newcommand{\DOneTrainN}{6,320}
@@ -226,8 +230,8 @@
 \newcommand{\DOneClustEightZeroSVMPct}{91.40\%}
 \newcommand{\DOneClustEightZeroRiNALMoPct}{92.28\%}
 \newcommand{\DOneClustEightZeroNcrnaDeepPct}{81.10\%}
-\newcommand{\DOneClustSevenZeroTrainN}{6,826}
-\newcommand{\DOneClustSevenZeroTestN}{1,747}
+\newcommand{\DOneClustSevenZeroTrainN}{6,879}
+\newcommand{\DOneClustSevenZeroTestN}{1,694}
 \newcommand{\DTwoClustEightZeroMVAccPct}{97.26\%}
 \newcommand{\DTwoClustEightZeroRiNALMoAccPct}{98.05\%}
 \newcommand{\RfamFourOneClanTrainN}{115,041}
@@ -235,7 +239,7 @@
 \newcommand{\RfamFourOneClanNCRNADeepAccPct}{42.71\%}
 \newcommand{\RfamOneSevenSevenClanKnownMVAccPct}{99.39\%}
 \newcommand{\RfamOneSevenSevenClanOpenMSP}{0.9201}
-\newcommand{\RfamOneSevenSevenClanOpenKNN}{0.9268}
+\newcommand{\RfamOneSevenSevenClanOpenKNN}{0.8648}
 \newcommand{\RfamOneSevenSevenCdhitOpenMSP}{0.9538}
 \newcommand{\DOneClustersDOne}{1,654}
 
@@ -312,12 +316,12 @@
 \newcommand{\ShortThirtyNtAccPct}{49.00\%}
 
 %% --- Stage Breakdown, GPU Power & Cost Triage ---
-\newcommand{\StageVOneMs}{\ensuremath{0.81\,\text{ms}}}
+\newcommand{\StageVOneMs}{\ensuremath{0.70\,\text{ms}}}
 \newcommand{\StageVTwoMs}{\ensuremath{0.11\,\text{ms}}}
-\newcommand{\StageVThreeMs}{\ensuremath{0.14\,\text{ms}}}
-\newcommand{\StageVFourMs}{\ensuremath{0.56\,\text{ms}}}
-\newcommand{\StageTOneMs}{\ensuremath{39.12\,\text{ms}}}
-\newcommand{\StageTTwoMs}{\ensuremath{34.89\,\text{ms}}}
+\newcommand{\StageVThreeMs}{\ensuremath{0.13\,\text{ms}}}
+\newcommand{\StageVFourMs}{\ensuremath{0.55\,\text{ms}}}
+\newcommand{\StageTOneMs}{\ensuremath{37.25\,\text{ms}}}
+\newcommand{\StageTTwoMs}{\ensuremath{34.06\,\text{ms}}}
 \newcommand{\SVMBatchThroughput}{6,204}
 \newcommand{\SVMLatencyBOneMs}{\ensuremath{0.81\,\text{ms}}}
 \newcommand{\TransformerBatchThroughput}{4,617}
@@ -328,35 +332,34 @@
 \newcommand{\CalibTopNinetyThreeAccPct}{99.21\%}
 \newcommand{\CalibTopEightyAccPct}{99.94\%}
 \newcommand{\TriageDefaultTauAccept}{0.90}
-\newcommand{\TriageDefaultTauReject}{0.50}
 \newcommand{\TriageDefaultCovPct}{90.1\%}
-\newcommand{\TriageDefaultRevPct}{8.0\%}
-\newcommand{\TriageDefaultRejPct}{2.0\%}
+\newcommand{\TriageDefaultRevPct}{9.9\%}
+\newcommand{\TriageDefaultRejPct}{0.0\%}
 \newcommand{\TriageDefaultCmscanPct}{9.9\%}
 \newcommand{\TriageDefaultAccAccPct}{99.26\%}
 \newcommand{\TriageUntriagedCost}{\$0.4439}
-\newcommand{\TriageDefaultCost}{\$0.1855}
-\newcommand{\TriageDefaultRedPct}{58.2\%}
+\newcommand{\TriageDefaultCost}{\$0.1660}
+\newcommand{\TriageDefaultRedPct}{62.6\%}
 \newcommand{\TriageDefaultHybridAccPct}{98.98\%}
 \newcommand{\TriageDefaultHybridMs}{\ensuremath{51.3\,\text{ms}}}
-\newcommand{\TriageMinRedPct}{33.4\%}
-\newcommand{\TriageMaxRedPct}{78.0\%}
+\newcommand{\TriageMinRedPct}{9.0\%}
+\newcommand{\TriageMaxRedPct}{87.4\%}
 
 %% --- TreeSHAP 10-Seed Stability & Per-Class Breakdown (Dataset 1) ---
 \newcommand{\TreeSHAPShareVOnePct}{66.91\%}
-\newcommand{\TreeSHAPShareVOneStdPct}{0.63\%}
-\newcommand{\TreeSHAPShareVTwoPct}{9.47\%}
+\newcommand{\TreeSHAPShareVOneStdPct}{0.62\%}
+\newcommand{\TreeSHAPShareVTwoPct}{9.46\%}
 \newcommand{\TreeSHAPShareVTwoStdPct}{0.44\%}
 \newcommand{\TreeSHAPShareVThreePct}{10.74\%}
 \newcommand{\TreeSHAPShareVThreeStdPct}{0.48\%}
-\newcommand{\TreeSHAPShareVFourPct}{12.89\%}
-\newcommand{\TreeSHAPShareVFourStdPct}{0.51\%}
+\newcommand{\TreeSHAPShareVFourPct}{12.88\%}
+\newcommand{\TreeSHAPShareVFourStdPct}{0.50\%}
 \newcommand{\TreeSHAPFourEightVOnePct}{65.79\%}
 \newcommand{\TreeSHAPFourEightVThreePct}{11.90\%}
 \newcommand{\SSConsTRNAUnpairedPct}{98.1\%}
 \newcommand{\SSConsCDBoxUnpairedPct}{100.0\%}
 \newcommand{\SSConsMiRNAPairedPct}{91.2\%}
-\newcommand{\SSConsFiveSUnpairedPct}{66.4\%}
+\newcommand{\SSConsFiveSUnpairedPct}{40.8\%}
 \newcommand{\SSConsRibozymeUnpairedPct}{77.1\%}
 \newcommand{\ClsPFiveSPct}{99.49\%}
 \newcommand{\ClsRFiveSPct}{98.98\%}
@@ -468,19 +471,19 @@
 \newcommand{\RfamOneSevenSevenMSPRejectPct}{29.6\%}
 \newcommand{\RfamFourOneClustSevenZeroMVAccPct}{99.63\%}
 \newcommand{\RfamOneSevenSevenCdhitMVAccPct}{99.46\%}
-\newcommand{\StageDispatchMs}{\ensuremath{18.63\,\text{ms}}}
-\newcommand{\SingleReadKernelStagesMs}{\ensuremath{75.64\,\text{ms}}}
+\newcommand{\StageDispatchMs}{\ensuremath{0.00\,\text{ms}}}
+\newcommand{\SingleReadKernelStagesMs}{\ensuremath{72.79\,\text{ms}}}
 \newcommand{\CalibTauNineZeroCovPct}{90.1\%}
 \newcommand{\CalibTauNineZeroAccPct}{99.26\%}
 \newcommand{\CalibTauNineZeroErrPct}{0.74\%}
 \newcommand{\CalibTauEightZeroCovPct}{93.1\%}
 \newcommand{\CalibTauEightZeroAccPct}{98.57\%}
 \newcommand{\CalibTauEightZeroErrPct}{1.43\%}
-\newcommand{\MVTrainDOneS}{88.4\,s}
-\newcommand{\MMncTrainDOneS}{139.1\,s}
-\newcommand{\MMncLatencyBOneMs}{\ensuremath{9.77\,\text{ms}}}
-\newcommand{\MMncBatchThroughput}{48.8}
-\newcommand{\MMncPowerW}{\ensuremath{26.4\,\text{W}}}
+\newcommand{\MVTrainDOneS}{64.2\,s}
+\newcommand{\MMncTrainDOneS}{138.3\,s}
+\newcommand{\MMncLatencyBOneMs}{\ensuremath{9.60\,\text{ms}}}
+\newcommand{\MMncBatchThroughput}{49.0}
+\newcommand{\MMncPowerW}{\ensuremath{27.1\,\text{W}}}
 \newcommand{\UnreducedExactP}{\ensuremath{0.0586}}
 \newcommand{\UnreducedPermP}{\ensuremath{0.1768}}
 \newcommand{\WithoutVThreePermP}{\ensuremath{0.0368}}
@@ -497,39 +500,57 @@
 \newcommand{\MMncPermP}{\ensuremath{2.00 \times 10^{-4}}}
 \newcommand{\NcRDeepClusterCI}{\ensuremath{[+9.74, +16.52]\%}}
 
-%% --- Round-2 Uncertainty, TOST Equivalence, Conformal OOD & Corrected Triage ---
+%% --- Uncertainty, TOST, Wilcoxon, Split-Conformal OOD & Option-A Triage ---
 \newcommand{\DTwoAccuracyCI}{[96.52, 97.11]\%}
 \newcommand{\DTwoMacroFOneCI}{[96.58, 97.52]\%}
 \newcommand{\RfamFourOneWilsonCI}{[98.35, 98.72]\%}
 \newcommand{\RfamOneSevenSevenFamAccCI}{[94.41, 98.44]\%}
-\newcommand{\RfamOneSevenSevenFamKNNAUROCCI}{[0.8324, 0.9139]}
+\newcommand{\RfamOneSevenSevenFamKNNAUROCCI}{[0.8216, 0.9041]}
 \newcommand{\RfamOneSevenSevenClanFamAccCI}{[98.99, 99.62]\%}
-\newcommand{\RfamOneSevenSevenClanFamKNNAUROCCI}{[0.9073, 0.9451]}
+\newcommand{\RfamOneSevenSevenClanFamKNNAUROCCI}{[0.8257, 0.9000]}
 \newcommand{\RfamOneSevenSevenMSPZeroFiveZeroRejPct}{8.84\%}
-\newcommand{\RfamOneSevenSevenKNNConformalQNinetyRetainPct}{72.09\%}
-\newcommand{\RfamOneSevenSevenKNNConformalQNinetyRejPct}{86.77\%}
-\newcommand{\RfamOneSevenSevenClanKNNQNinetyRetainPct}{88.13\%}
-\newcommand{\RfamOneSevenSevenClanKNNQNinetyRejPct}{89.75\%}
+\newcommand{\RfamOneSevenSevenKNNConformalQNinetyRetainPct}{71.38\%}
+\newcommand{\RfamOneSevenSevenKNNConformalQNinetyRejPct}{85.23\%}
+\newcommand{\RfamOneSevenSevenCdhitKNNQNinetyRetainPct}{86.54\%}
+\newcommand{\RfamOneSevenSevenCdhitKNNQNinetyRejPct}{81.88\%}
+\newcommand{\RfamOneSevenSevenClustSevenZeroKNNQNinetyRetainPct}{67.92\%}
+\newcommand{\RfamOneSevenSevenClustSevenZeroKNNQNinetyRejPct}{91.01\%}
+\newcommand{\RfamOneSevenSevenClanKNNQNinetyRetainPct}{89.87\%}
+\newcommand{\RfamOneSevenSevenClanKNNQNinetyRejPct}{43.09\%}
+\newcommand{\RfamOneSevenSevenClanKNNMSPPlusRejPct}{49.91\%}
+\newcommand{\RfamOneSevenSevenClanKNNQNinetyFiveRetainPct}{95.08\%}
+\newcommand{\RfamOneSevenSevenClanKNNFPRNinetyFive}{0.3021}
+\newcommand{\RfamOneSevenSevenClanMSPFPRNinetyFive}{0.9355}
 \newcommand{\RfamOneSevenSevenClanMSPZeroFiveZeroRejPct}{11.12\%}
 \newcommand{\TriageDefaultHybridEtoEMs}{\ensuremath{51.97\,\text{ms}}}
-\newcommand{\TriageReviewOnlyBandPct}{7.99\%}
-\newcommand{\TriageReviewOnlyAbstainPct}{1.95\%}
-\newcommand{\TriageReviewOnlyOverallAccPct}{97.07\%}
-\newcommand{\TriageReviewOnlySelAccPct}{99.00\%}
-\newcommand{\TriageReviewOnlyCmscanMs}{\ensuremath{41.19\,\text{ms}}}
-\newcommand{\TriageReviewOnlyEtoEMs}{\ensuremath{41.90\,\text{ms}}}
+\newcommand{\OpenWorldRefUntriagedCost}{\$3.1964}
+\newcommand{\OpenWorldRefCost}{\$0.7014}
+\newcommand{\OpenWorldRefRedPct}{78.1\%}
+\newcommand{\OpenWorldRefAcceptCovPct}{52.3\%}
+\newcommand{\OpenWorldRefReviewPct}{2.2\%}
+\newcommand{\OpenWorldRefRejPct}{45.5\%}
+\newcommand{\OpenWorldRefSelPrecPct}{94.68\%}
+\newcommand{\OpenWorldMinRedPct}{25.7\%}
+\newcommand{\OpenWorldMaxRedPct}{86.2\%}
 \newcommand{\PrevSeventyMSPRejPct}{30.17\%}
 \newcommand{\PrevSeventyMSPPrecPct}{75.11\%}
-\newcommand{\PrevSeventyKNNRejPct}{87.89\%}
-\newcommand{\PrevSeventyKNNPrecPct}{94.00\%}
+\newcommand{\PrevSeventyKNNRejPct}{84.96\%}
+\newcommand{\PrevSeventyKNNPrecPct}{93.66\%}
+\newcommand{\PrevClanSeventyMSPPrecPct}{76.35\%}
+\newcommand{\PrevClanSeventyKNNPrecPct}{83.94\%}
 \newcommand{\DemoDecoyProbPct}{90.19\%}
-\newcommand{\DemoDecoyKNNDist}{0.3223}
-\newcommand{\DemoDecoyConformalP}{0.4599}
-\newcommand{\DemoDOneQNinety}{0.4732}
-\newcommand{\RNAFMFTOneClusterCINinety}{\ensuremath{[-0.09, +2.01]\%}}
-\newcommand{\RNAFMFTTOSTTwoP}{0.0570}
-\newcommand{\RiNALMoFTOneClusterCINinety}{\ensuremath{[+0.87, +2.94]\%}}
-\newcommand{\RiNALMoFTTOSTTwoP}{0.4265}
-\newcommand{\HybridSVDOneClusterCINinety}{\ensuremath{[-0.84, -0.17]\%}}
+\newcommand{\DemoDecoyKNNDist}{0.3136}
+\newcommand{\DemoDecoyConformalP}{0.5205}
+\newcommand{\DemoDOneQNinety}{0.4987}
+\newcommand{\RNAFMFTOneClusterCINinety}{\ensuremath{[-0.09, +2.06]\%}}
+\newcommand{\RNAFMFTTOSTTwoP}{0.0606}
+\newcommand{\RiNALMoFTOneClusterCINinety}{\ensuremath{[+0.83, +2.91]\%}}
+\newcommand{\RiNALMoFTTOSTTwoP}{0.4159}
+\newcommand{\HybridSVDOneClusterCINinety}{\ensuremath{[-0.82, -0.17]\%}}
 \newcommand{\HybridSVDTOSTTwoP}{0.0002}
 \newcommand{\VFourNoDGTOSTTwoP}{0.0002}
+\newcommand{\WilcoxonRiNALMoFTHolmP}{$0.0332$}
+\newcommand{\WilcoxonMMncHolmP}{$0.0332$}
+\newcommand{\WilcoxonSVMRawP}{$0.0020$}
+\newcommand{\WilcoxonSVMPairedTP}{$1.95 \times 10^{-10}$}
+\newcommand{\UnreducedLightGBMTrainDOneS}{235.8\,s}

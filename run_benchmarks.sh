@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # ==============================================================================
-# MV-MGB Full Scientific Benchmarking & Reproducibility Runner (KNOSYS R1)
+# MV-MGB Full Scientific Benchmarking & Reproducibility Runner
 # Usage:
 #   ./run_benchmarks.sh --verify            # Verify SSOT, export CSV/MD results, regenerate tables & 600 DPI figures
 #   ./run_benchmarks.sh --visuals           # Regenerate tables, macros, CSV summaries, and 600 DPI visualizations only
@@ -45,11 +45,8 @@ if [[ "${MODE}" = "visuals" ]]; then
 elif [[ "${MODE}" = "verify" ]]; then
     ./run_tests.sh
     run_visuals_and_exports
-    if [[ -f "../Manuscripts/Revision_R2/latex_source/manuscript_R2.tex" ]]; then
-        echo "=== Verifying R2 Submission TeX, BibTeX & Rebuttal Integrity ==="
-        python3 scripts/verify_tex_and_rebuttal.py
-    elif [[ -f "../Manuscripts/Revision_R1/latex_source/manuscript_R1.tex" ]]; then
-        echo "=== Verifying R1 Submission TeX, BibTeX & Rebuttal Integrity ==="
+    if [[ -f "../Manuscripts/Major_Revision/latex_source/manuscript.tex" ]]; then
+        echo "=== Verifying Submission TeX, BibTeX & Rebuttal Integrity ==="
         python3 scripts/verify_tex_and_rebuttal.py
     fi
 elif [[ "${MODE}" = "stage1" ]]; then

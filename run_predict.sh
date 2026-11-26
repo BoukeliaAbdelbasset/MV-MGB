@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # ==============================================================================
 # MV-MGB: Multi-View Meta-Gradient Boosting for Non-Coding RNA Classification
-# Step 2: Inference & Bayesian 3-Way Chow Diagnostic Triage Script (R1)
+# Step 2: Inference & Bayesian Chow Diagnostic Triage Script
 # ==============================================================================
 set -euo pipefail
 
@@ -32,9 +32,9 @@ print_help() {
     echo "  -d, --demo                Run inference on bundled demo transcripts (default)"
     echo "  -m, --model <path>        Path to serialized model (.joblib) [default: models/mvmgb_dataset1.joblib]"
     echo "  -o, --output <path>       Save predictions and triage decisions to CSV"
-    echo "  --tau-accept <float>      Chow accept threshold tau_accept (default: 0.90)"
+    echo "  --tau-accept <float>      Chow accept threshold tau_accept = 1 - C_review/C_FP (default: 0.90)"
     echo "  --tau-review <float>      Deprecated alias for --tau-accept"
-    echo "  --tau-reject <float>      Chow reject threshold tau_reject (default: 0.50)"
+    echo "  --tau-reject <float>      Optional novelty threshold override (default: none; uses split-conformal k-NN)"
     echo "  -h, --help                Display help and exit"
 }
 
@@ -45,7 +45,7 @@ RUN_DEMO=false
 MODEL_PATH=""
 OUTPUT_CSV=""
 TAU_ACCEPT="0.90"
-TAU_REJECT="0.50"
+TAU_REJECT=""
 
 while [[ $# -gt 0 ]]; do
     case "$1" in
@@ -83,7 +83,8 @@ if [[ -z "${INPUT_FASTA}" && -z "${INPUT_SEQ}" && -z "${INPUT_CSV}" && "${RUN_DE
     RUN_DEMO=true
 fi
 
-CMD=(python3 scripts/predict_cli.py --model "${MODEL_PATH}" --tau-accept "${TAU_ACCEPT}" --tau-reject "${TAU_REJECT}")
+CMD=(python3 scripts/predict_cli.py --model "${MODEL_PATH}" --tau-accept "${TAU_ACCEPT}")
+[[ -n "${TAU_REJECT}" ]] && CMD+=(--tau-reject "${TAU_REJECT}")
 if [[ -n "${INPUT_SEQ}" ]]; then
     CMD+=(--sequence "${INPUT_SEQ}")
 elif [[ "${RUN_DEMO}" = true ]]; then

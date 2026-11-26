@@ -235,7 +235,7 @@ def check_calibration_and_cost_triage(M: dict):
     assert 0 < c_rev <= c_fp, "Boundary constraint C_review <= C_FP violated."
     expected_tau = 1.0 - (c_rev / c_fp)
     assert abs(cost["reference_tau_star"] - expected_tau) < 1e-4, (
-        f"Eq. (24) mismatch: 1 - {c_rev}/{c_fp} = {expected_tau:.4f}, "
+        f"Chow Accept Eq. mismatch: 1 - {c_rev}/{c_fp} = {expected_tau:.4f}, "
         f"but reported tau* = {cost['reference_tau_star']}."
     )
 
@@ -244,6 +244,16 @@ def check_calibration_and_cost_triage(M: dict):
     triaged_costs = set(round(r["triaged_cost_per_read"], 6) for r in grid)
     assert len(triaged_costs) > 1, (
         "Table S5 sensitivity grid has identical triaged_cost_per_read across all rows (placeholder bug)."
+    )
+    ow_grid = cost.get("open_world_cost_grid_rfam177_p70", [])
+    assert len(ow_grid) >= 8, f"Expected >= 8 open-world triage rows, got {len(ow_grid)}"
+    assert len(set(round(r["triaged_cost_per_read"], 6) for r in ow_grid)) > 1
+    fc = M["dataset1"]["xai_and_motifs"]["faithfulness_curves"]
+    assert fc["au_del_treeshap_inmanifold"] < fc["au_del_random_inmanifold"], (
+        "In-manifold AU-DEL failed to beat random baseline."
+    )
+    assert fc["au_ins_treeshap_inmanifold"] > fc["au_ins_random_inmanifold"], (
+        "In-manifold AU-INS failed to beat random baseline."
     )
 
 

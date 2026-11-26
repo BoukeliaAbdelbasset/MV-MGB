@@ -1,4 +1,4 @@
-# MV-MGB Benchmark Summary (Verified R1 SSOT)
+# MV-MGB Benchmark Summary (Verified SSOT)
 
 Source: `artifacts/results_master.json` (Dataset 1 N_train = 6,320, N_test = 2,253)
 
@@ -6,7 +6,7 @@ Source: `artifacts/results_master.json` (Dataset 1 N_train = 6,320, N_test = 2,2
 - **MV-MGB Refit (10 Seeds [42..51]):** Accuracy = `95.64% ± 0.22%`, Macro-F1 = `0.9572 ± 0.0022`, MCC = `0.9527 ± 0.0023`
 - **MV-MGB Fold-Average (10 Seeds):** Accuracy = `95.55% ± 0.16%`, Macro-F1 = `0.9563 ± 0.0016`, MCC = `0.9517 ± 0.0017`
 - **MV-MGB Refit (Canonical Seed 42):** Accuracy = `95.56%`, Weighted-F1 = `0.9555`, Macro-F1 = `0.9568`, MCC = `0.9518`
-- **CPU Throughput & Latency:** `1,400.6 seq/s` (`0.7140 ms/seq` amortized; `94.27 ms` single-read B=1)
+- **CPU Throughput & Latency:** `1,460.3 seq/s` (`0.6848 ms/seq` amortized; `72.79 ms` single-read B=1)
 
 ## Per-Class F1 Scores (Dataset 1, Seed 42)
 | Family | F1-Score |

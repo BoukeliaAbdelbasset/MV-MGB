@@ -1,25 +1,38 @@
-\begin{tabular}{ccccccccccc}
+\begin{tabular}{cccccccccc}
 \toprule
-\textbf{$C_{\text{FP}}$} & \textbf{$C_{\text{FN}}$} & \textbf{$C_{\text{rev}}$} & \textbf{$\tau_{\text{accept}}$} & \textbf{$\tau_{\text{reject}}$} & \textbf{Accept Cov.} & \textbf{Review} & \textbf{Acc. Acc.} & \textbf{Untriaged} & \textbf{Triaged Cost} & \textbf{Hybrid Acc (ms)} \\
+\textbf{$C_{\text{FP}}$} & \textbf{$C_{\text{rev}}$} & \textbf{$C_{\text{rev}}/C_{\text{FP}}$} & \textbf{$\tau_{\text{accept}}$} & \textbf{Accept Cov.} & \textbf{Defer Rate} & \textbf{Acc. Acc.} & \textbf{Untriaged} & \textbf{Triaged Cost (Sav.)} & \textbf{Hybrid Acc (ms)} \\
 \midrule
-\$10 & \$1 & \$0.5 & 0.95 & 0.500 & 86.6\% & 11.4\% & 99.64\% & \$0.4439 & \$0.1076 & 99.07\% (68.9) \\
-\$10 & \$1 & \$1.0 & 0.91 & 0.909 & 89.6\% & 0.0\% & 99.31\% & \$0.4439 & \$0.1664 & 99.02\% (53.8) \\
-\$10 & \$1 & \$2.0 & 0.91 & 0.909 & 89.6\% & 0.0\% & 99.31\% & \$0.4439 & \$0.1664 & 99.02\% (53.8) \\
-\$10 & \$2 & \$0.5 & 0.95 & 0.250 & 86.6\% & 13.3\% & 99.64\% & \$0.4439 & \$0.0985 & 99.07\% (68.9) \\
-\$10 & \$2 & \$1.0 & 0.90 & 0.500 & 90.1\% & 8.0\% & 99.26\% & \$0.4439 & \$0.1855 & 98.98\% (51.3) \\
-\$10 & \$2 & \$2.0 & 0.83 & 0.833 & 92.3\% & 0.0\% & 98.85\% & \$0.4439 & \$0.2601 & 98.58\% (39.6) \\
-\$10 & \$5 & \$0.5 & 0.95 & 0.100 & 86.6\% & 13.4\% & 99.64\% & \$0.4439 & \$0.0979 & 99.07\% (68.9) \\
-\$10 & \$5 & \$1.0 & 0.90 & 0.200 & 90.1\% & 9.9\% & 99.26\% & \$0.4439 & \$0.1660 & 98.98\% (51.3) \\
-\$10 & \$5 & \$2.0 & 0.80 & 0.400 & 93.1\% & 6.1\% & 98.57\% & \$0.4439 & \$0.2956 & 98.31\% (35.7) \\
-\$10 & \$10 & \$0.5 & 0.95 & 0.050 & 86.6\% & 13.4\% & 99.64\% & \$0.4439 & \$0.0979 & 99.07\% (68.9) \\
-\$10 & \$10 & \$1.0 & 0.90 & 0.100 & 90.1\% & 9.9\% & 99.26\% & \$0.4439 & \$0.1660 & 98.98\% (51.3) \\
-\$10 & \$10 & \$2.0 & 0.80 & 0.200 & 93.1\% & 6.9\% & 98.57\% & \$0.4439 & \$0.2716 & 98.31\% (35.7) \\
+\multicolumn{10}{l}{\textit{Panel A: Closed-Set Two-Way Accept/Defer Chow Rule on Dataset~1 ($N=2{,}253$; Zero Closed-Set Novelty Rejections)}} \\
+\$5 & \$0.5 & 0.100 & 0.900 & 90.1\% & 9.9\% & 99.26\% & \$0.2219 & \$0.0830 (62.6\%) & 98.98\% (51.3) \\
+\$5 & \$1.0 & 0.200 & 0.800 & 93.1\% & 6.9\% & 98.57\% & \$0.2219 & \$0.1358 (38.8\%) & 98.31\% (35.7) \\
+\$5 & \$2.0 & 0.400 & 0.600 & 96.4\% & 3.6\% & 97.28\% & \$0.2219 & \$0.2020 (9.0\%) & 97.25\% (18.3) \\
+\$10 & \$0.5 & 0.050 & 0.950 & 86.6\% & 13.4\% & 99.64\% & \$0.4439 & \$0.0979 (78.0\%) & 99.07\% (68.9) \\
+\$10 & \$1.0 & 0.100 & 0.900 & 90.1\% & 9.9\% & 99.26\% & \$0.4439 & \$0.1660 (62.6\%) & 98.98\% (51.3) \\
+\$10 & \$2.0 & 0.200 & 0.800 & 93.1\% & 6.9\% & 98.57\% & \$0.4439 & \$0.2716 (38.8\%) & 98.31\% (35.7) \\
+\$20 & \$0.5 & 0.025 & 0.975 & 83.0\% & 17.0\% & 99.84\% & \$0.8877 & \$0.1114 (87.4\%) & 99.07\% (87.4) \\
+\$20 & \$1.0 & 0.050 & 0.950 & 86.6\% & 13.4\% & 99.64\% & \$0.8877 & \$0.1957 (78.0\%) & 99.07\% (68.9) \\
+\$20 & \$2.0 & 0.100 & 0.900 & 90.1\% & 9.9\% & 99.26\% & \$0.8877 & \$0.3320 (62.6\%) & 98.98\% (51.3) \\
 \midrule
-\multicolumn{11}{l}{\textit{Single-Corpus Open-World Known/Novel Prevalence Audit on Rfam~177 ($N_k=21{,}733$, 73 Novel Families)}} \\
-\multicolumn{3}{l}{Prevalence $P(\text{known}) = 100\%$} & \multicolumn{2}{c}{$N_k=21,733, N_n=0$} & 71.8\% & --- & 99.36\% & \multicolumn{3}{r}{Nov. Rej.: MSP --- vs Conf-$k$-NN ---} \\
-\multicolumn{3}{l}{Prevalence $P(\text{known}) = 85\%$} & \multicolumn{2}{c}{$N_k=21,733, N_n=3,835$} & 62.6\% & --- & 96.85\% & \multicolumn{3}{r}{Nov. Rej.: MSP 29.6\% vs Conf-$k$-NN 86.7\%} \\
-\multicolumn{3}{l}{Prevalence $P(\text{known}) = 70\%$} & \multicolumn{2}{c}{$N_k=21,733, N_n=9,314$} & 53.1\% & --- & 94.00\% & \multicolumn{3}{r}{Nov. Rej.: MSP 30.2\% vs Conf-$k$-NN 87.9\%} \\
-\multicolumn{3}{l}{Prevalence $P(\text{known}) = 50\%$} & \multicolumn{2}{c}{$N_k=21,733, N_n=21,733$} & 40.9\% & --- & 87.15\% & \multicolumn{3}{r}{Nov. Rej.: MSP 29.4\% vs Conf-$k$-NN 87.6\%} \\
+\multicolumn{10}{l}{\textit{Panel B: Open-World Two-Stage Split-Conformal $k$-NN ($q_{90}$) + Bayes Chow Triage ($C_{\text{FP}}=\$10$, Rfam~177 $P(\text{known})=70\%$)}} \\
+\textbf{$C_{\text{FN}}$} & \textbf{$C_{\text{rev}}$} & \textbf{$C_{\text{FN}}/C_{\text{FP}}$} & \textbf{$\tau_{\text{accept}}$} & \textbf{Accept Cov.} & \textbf{Defer / Rej.} & \textbf{Sel. Prec.} & \textbf{Untriaged} & \textbf{Triaged Cost (Sav.)} & \textbf{Gate} \\
+\$1 & \$0.5 & 0.10 & 0.95 & 51.7\% & 2.8\% / 45.5\% & 95.65\% & \$3.1964 & \$0.4396 (86.2\%) & $q_{90}$ \\
+\$1 & \$1.0 & 0.10 & 0.90 & 52.3\% & 2.2\% / 45.5\% & 94.68\% & \$3.1964 & \$0.5010 (84.3\%) & $q_{90}$ \\
+\$1 & \$2.0 & 0.10 & 0.80 & 53.0\% & 1.6\% / 45.5\% & 93.60\% & \$3.1964 & \$0.5704 (82.2\%) & $q_{90}$ \\
+\$2 & \$0.5 & 0.20 & 0.95 & 51.7\% & 2.8\% / 45.5\% & 95.65\% & \$3.1964 & \$0.6400 (80.0\%) & $q_{90}$ \\
+\$2 & \$1.0 & 0.20 & 0.90 & 52.3\% & 2.2\% / 45.5\% & 94.68\% & \$3.1964 & \$0.7014 (78.1\%) & $q_{90}$ \\
+\$2 & \$2.0 & 0.20 & 0.80 & 53.0\% & 1.6\% / 45.5\% & 93.60\% & \$3.1964 & \$0.7708 (75.9\%) & $q_{90}$ \\
+\$5 & \$0.5 & 0.50 & 0.95 & 51.7\% & 2.8\% / 45.5\% & 95.65\% & \$3.1964 & \$1.2411 (61.2\%) & $q_{90}$ \\
+\$5 & \$1.0 & 0.50 & 0.90 & 52.3\% & 2.2\% / 45.5\% & 94.68\% & \$3.1964 & \$1.3025 (59.3\%) & $q_{90}$ \\
+\$5 & \$2.0 & 0.50 & 0.80 & 53.0\% & 1.6\% / 45.5\% & 93.60\% & \$3.1964 & \$1.3719 (57.1\%) & $q_{90}$ \\
+\$10 & \$0.5 & 1.00 & 0.95 & 51.7\% & 2.8\% / 45.5\% & 95.65\% & \$3.1964 & \$2.2430 (29.8\%) & $q_{90}$ \\
+\$10 & \$1.0 & 1.00 & 0.90 & 52.3\% & 2.2\% / 45.5\% & 94.68\% & \$3.1964 & \$2.3044 (27.9\%) & $q_{90}$ \\
+\$10 & \$2.0 & 1.00 & 0.80 & 53.0\% & 1.6\% / 45.5\% & 93.60\% & \$3.1964 & \$2.3738 (25.7\%) & $q_{90}$ \\
+\midrule
+\multicolumn{10}{l}{\textit{Panel C: Single-Corpus Open-World Prevalence Sweep on Rfam~177 ($N_k=21{,}733$ Closed / 73 Novel Families)}} \\
+\multicolumn{3}{l}{Prevalence $P(\text{known}) = 100\%$} & \multicolumn{2}{c}{$N_k=21,733, N_n=0$} & 71.2\% & --- & 99.46\% & \multicolumn{2}{r}{Nov. Rej.: MSP --- vs Conf-$k$-NN ---} \\
+\multicolumn{3}{l}{Prevalence $P(\text{known}) = 85\%$} & \multicolumn{2}{c}{$N_k=21,733, N_n=3,835$} & 62.1\% & --- & 97.00\% & \multicolumn{2}{r}{Nov. Rej.: MSP 29.6\% vs Conf-$k$-NN 84.8\%} \\
+\multicolumn{3}{l}{Prevalence $P(\text{known}) = 70\%$} & \multicolumn{2}{c}{$N_k=21,733, N_n=9,314$} & 52.9\% & --- & 93.66\% & \multicolumn{2}{r}{Nov. Rej.: MSP 30.2\% vs Conf-$k$-NN 85.0\%} \\
+\multicolumn{3}{l}{Prevalence $P(\text{known}) = 50\%$} & \multicolumn{2}{c}{$N_k=21,733, N_n=21,733$} & 40.7\% & --- & 86.88\% & \multicolumn{2}{r}{Nov. Rej.: MSP 29.4\% vs Conf-$k$-NN 85.3\%} \\
 \bottomrule
-\multicolumn{11}{p{18.4cm}}{\footnotesize Closed-set Dataset~1 known rejects incur full $1.0\times C_{\text{FN}}$ (ref. row \$0.1855 vs untriaged \$0.4439, 58.2\% reduction). Hybrid MV-MGB $\to$ \texttt{cmscan} above routes all uncertain reads ($p_{\max} < \tau_{\text{accept}}$; 9.94\% at ref. row) to Infernal (standalone 98.67\% at 515.6 ms/read), achieving 98.98\% in 51.26 ms \texttt{cmscan} CPU (51.97 ms end-to-end). Routing strictly the \texttt{HUMAN\_REVIEW} band ($\tau_{\text{reject}} \le p_{\max} < \tau_{\text{accept}}$, 7.99\%) while abstaining on \texttt{REJECT\_NOVEL} (1.95\%) yields 97.07\% overall (99.00\% selective) in 41.19 ms \texttt{cmscan} CPU. Single-corpus Rfam~177 prevalence rows compare MSP ($p_{\max} \ge 0.80$) against Conformal $k$-NN ($q_{90}$) + MSP ($p_{\max} \ge 0.80 \land d_{k\text{NN}} \le q_{90}$).}
+\multicolumn{10}{p{18.4cm}}{\footnotesize Closed-set Dataset~1 applies the strictly two-way Accept/Defer Chow rule ($\tau_{\text{accept}} = 1 - C_{\text{review}}/C_{\text{FP}}$, $0\%$ false novelty rejections; ref. row \$0.1660 vs untriaged \$0.4439, 62.6\% reduction). Routing deferred uncertain reads ($p_{\max} < \tau_{\text{accept}}$, 9.94\% at ref. row) to Infernal \texttt{cmscan} (standalone 98.67\% at 515.6 ms/read) achieves 98.98\% accuracy in 51.26 ms \texttt{cmscan} CPU (51.97 ms end-to-end). Open-world triage (Panels B--C) decouples out-of-taxonomy novelty rejection strictly upstream via split-conformal $k$-NN ($\alpha=0.10$, held-out $D_{\text{cal}}$ quantile $q_{90}$).}
 \end{tabular}

@@ -6,13 +6,13 @@
 View 1: TF-IDF Solo & 35,000D Logistic Reg. & 0.9059 & 0.9052 & 0.9074 & 0.8980 \\
 View 2: Natural Vectors Solo & 21D HistGBDT & 0.7572 $\pm$ 0.0000 & 0.7567 & 0.7570 & 0.7366 \\
 View 3: Structural Fingerprints Solo & 22D Random Forest & 0.7232 $\pm$ 0.0033 & 0.7189 & 0.7123 & 0.7005 \\
-View 4: Stacking Splines Solo & 60D MLP [128, 64] & 0.7640 $\pm$ 0.0077 & 0.7623 & 0.7569 & 0.7441 \\
+View 4: Pos./Stacking B-Splines Solo & 60D MLP [128, 64] & 0.7640 $\pm$ 0.0077 & 0.7623 & 0.7569 & 0.7441 \\
 \midrule
 \multicolumn{6}{l}{\textit{Leave-One-View-Out Stacking \& Physical Sub-Ensemble}} \\
 Without View 1 (Physical Only, Stacked) & V2+V3+V4 (103D $\to$ 39D Simplex) & 0.8641 $\pm$ 0.0031 & 0.8638 & 0.8613 & 0.8527 \\
 Without View 2 (No Natural Vectors) & V1+V3+V4 (39D Simplex) & 0.9545 $\pm$ 0.0024 & 0.9544 & 0.9553 & 0.9506 \\
 Without View 3 (No Structural BSF) & V1+V2+V4 (39D Simplex) & 0.9501 $\pm$ 0.0031 & 0.9500 & 0.9515 & 0.9459 \\
-Without View 4 (No Turner Splines) & V1+V2+V3 (39D Simplex) & 0.9510 $\pm$ 0.0019 & 0.9508 & 0.9514 & 0.9468 \\
+Without View 4 (No Pos./Stacking Splines) & V1+V2+V3 (39D Simplex) & 0.9510 $\pm$ 0.0019 & 0.9508 & 0.9514 & 0.9468 \\
 Disable snoRNA Regexes Only & View 3 Regexes Zeroed (14D) & 0.9530 & 0.9528 & 0.9533 & 0.9490 \\
 \midrule
 \multicolumn{6}{l}{\textit{Fusion Topologies \& Meta-Representation Controls}} \\

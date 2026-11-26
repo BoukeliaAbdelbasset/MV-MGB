@@ -17,9 +17,10 @@ from pathlib import Path
 
 import numpy as np
 import torch
-from scipy.stats import binomtest
+from scipy.stats import binomtest, ttest_rel, wilcoxon
 from sklearn.metrics import accuracy_score, f1_score, matthews_corrcoef, roc_auc_score
-from sklearn.preprocessing import StandardScaler
+from sklearn.model_selection import StratifiedShuffleSplit
+from sklearn.preprocessing import LabelEncoder, StandardScaler
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
@@ -27,11 +28,13 @@ sys.path.insert(0, str(ROOT / "scripts" / "phase2"))
 
 from common import RAW_DIR, ensure_dirs, load_split_by_name  # noqa: E402
 from run_ablations_confounders_stats import holm_bonferroni  # noqa: E402
-from run_calibration_openset_triage_hw_xai import compute_knn_distances_with_loo  # noqa: E402
+from run_calibration_openset_triage_hw_xai import compute_split_conformal_knn  # noqa: E402
 from src.canonicalization import canonicalize_rna  # noqa: E402
 from src.data_loader import load_dataset, load_fasta_sequences  # noqa: E402
-from src.models.decision_rule import conformal_knn_pvalues  # noqa: E402
+from src.models.decision_rule import conformal_knn_pvalues, conformal_knn_threshold  # noqa: E402
+from src.models.stacking import make_tier1_estimators  # noqa: E402
 from src.pipeline import MVMGBClassifier  # noqa: E402
+from src.views import BSFEncoder, NaturalVectorEncoder, StackingPropensityEncoder  # noqa: E402
 
 
 def wilson_ci95(p: float, n: int, z: float = 1.95996398454) -> list[float]:
@@ -144,7 +147,7 @@ def compute_rfam177_cluster_uncertainty(seed: int = 42, n_boot: int = 1000) -> d
         pred_c = classes[np.argmax(probs_c, axis=1)]
         corr_c = (pred_c == y_c).astype(np.float64)
 
-        knn_info = compute_knn_distances_with_loo(d, k=5)
+        knn_info = compute_split_conformal_knn(d, split_label=label, k=5)
         knn_c, knn_n = knn_info["knn_c"], knn_info["knn_n"]
         msp_c = 1.0 - np.max(probs_c, axis=1)
         msp_n = 1.0 - np.max(probs_n, axis=1)
@@ -244,6 +247,7 @@ def compute_d1_posthoc_tost_and_cluster_ci90(seed: int = 42, n_boot: int = 5000,
     n_cl = len(uniq_cl)
 
     targets = [
+        ("rnafm_frozen", RAW_DIR / "dataset1_rnafm_frozen_seed42.npz"),
         ("rnafm_finetuned", RAW_DIR / "dataset1_rnafm_finetuned_seed42.npz"),
         ("rinalmo_micro_finetuned", RAW_DIR / "dataset1_rinalmo_finetuned_seed42.npz"),
         ("unreduced_early_fusion_lgbm", RAW_DIR / "dataset1_unreduced_early_fusion_lgbm_seed42.npz"),
@@ -338,49 +342,126 @@ def compute_wilson_cis_rfam41_and_homology() -> dict:
     return {"rfam41": rf41_cis, "homology_and_clan_splits": hom_cis}
 
 
+def compute_10seed_paired_wilcoxon() -> list[dict]:
+    """Paired Wilcoxon signed-rank & paired t-tests across identical 10 seeds [42..51] on Dataset 1."""
+    d1_mv = json.loads((RAW_DIR / "dataset1_mvmgb_summary.json").read_text())
+    mv_ref = np.array([s["accuracy"] for s in d1_mv["mv_mgb_refit"]["per_seed"]], dtype=np.float64)
+    mv_fa = np.array([s["accuracy"] for s in d1_mv["mv_mgb_fold_average"]["per_seed"]], dtype=np.float64)
+    d1_tab = json.loads((RAW_DIR / "dataset1_tabular_summary.json").read_text())
+    d1_arch = json.loads((RAW_DIR / "d1_architecture_ablations.json").read_text())
+
+    series_map = {
+        "mv_mgb_fold_average": mv_fa,
+        "tfidf_linear_svm": np.array([s["accuracy"] for s in d1_tab["tfidf_linear_svm"]["per_seed"]], dtype=np.float64),
+        "kmer_lightgbm": np.array([s["accuracy"] for s in d1_tab["kmer_lightgbm"]["per_seed"]], dtype=np.float64),
+        "biophysical_only_gbdt": np.array([s["accuracy"] for s in d1_tab["biophysical_only_gbdt"]["per_seed"]], dtype=np.float64),
+        "early_fusion_gbdt": np.array([s["accuracy"] for s in d1_tab["early_fusion_gbdt"]["per_seed"]], dtype=np.float64),
+        "unreduced_early_fusion_lgbm": np.array([s["accuracy"] for s in d1_arch["unreduced_early_fusion_lgbm"]["per_seed"]], dtype=np.float64),
+        "random_subset_stacking": np.array([s["accuracy"] for s in d1_arch["random_subset_stacking"]["per_seed"]], dtype=np.float64),
+        "hybrid_svd_refit": np.array([s["accuracy"] for s in d1_arch["hybrid_svd_refit"]["per_seed"]], dtype=np.float64),
+        "hybrid_pls_refit": np.array([s["accuracy"] for s in d1_arch["hybrid_pls_refit"]["per_seed"]], dtype=np.float64),
+    }
+    for k in ["ncrna_deep", "ncrdeep", "bilstm", "cnn_bilstm_attn", "transformer", "mmnc"]:
+        p = RAW_DIR / f"dataset1_{k}_summary.json"
+        if p.exists():
+            series_map[k] = np.array([s["accuracy"] for s in json.loads(p.read_text())["per_seed"]], dtype=np.float64)
+    series_map["rinalmo_micro_finetuned"] = np.array(
+        [s["accuracy"] for s in json.loads((RAW_DIR / "dataset1_rinalmo_finetuned_summary.json").read_text())["per_seed"]],
+        dtype=np.float64,
+    )
+    series_map["rnafm_finetuned"] = np.array(
+        [s["accuracy"] for s in json.loads((RAW_DIR / "dataset1_rnafm_finetuned_summary.json").read_text())["per_seed"]],
+        dtype=np.float64,
+    )
+
+    rows = []
+    for name, arr in series_map.items():
+        diff = mv_ref - arr
+        if np.all(np.abs(diff) < 1e-12):
+            w_p, t_p = 1.0, 1.0
+        else:
+            _, w_p = wilcoxon(mv_ref, arr, zero_method="wilcox")
+            _, t_p = ttest_rel(mv_ref, arr)
+        rows.append({
+            "comparator": name,
+            "n_seeds": int(len(arr)),
+            "mv_mean_acc": float(mv_ref.mean()),
+            "comp_mean_acc": float(arr.mean()),
+            "delta_acc_pp": float(diff.mean() * 100.0),
+            "wilcoxon_p": float(w_p),
+            "paired_t_p": float(t_p),
+        })
+    holms_w = holm_bonferroni([r["wilcoxon_p"] for r in rows])
+    for r, hw in zip(rows, holms_w):
+        r["wilcoxon_holm_p"] = float(hw)
+    return rows
+
+
 def compute_demo_noncircular_audit() -> dict:
+    """True inductive split-conformal k-NN audit (15% stratified D_cal inside Dataset 1 train)
+    applied cleanly to datasets/demo/demo_transcripts.fasta without circular LOO refit shift."""
     model = MVMGBClassifier.load(str(ROOT / "models" / "mvmgb_dataset1.joblib"))
     demo_path = ROOT / "datasets" / "demo" / "demo_transcripts.fasta"
     seq_ids, seqs, _ = load_fasta_sequences(str(demo_path))
-    df = model.predict_dataframe(seqs, seq_ids=seq_ids, tau_accept=0.90, tau_reject=0.50)
+    df = model.predict_dataframe(seqs, seq_ids=seq_ids, tau_accept=0.90, tau_reject=None)
 
-    # Also compute k-NN distance vs Dataset 1 training features for honest OOD check on broad D1 classes
     sp = load_split_by_name("dataset1")
     seq_tr = [canonicalize_rna(s) for s in sp["seq_tr"]]
-    # Use cached dense views + fitted OOF simplex from serialized model for non-circular D1 distance calibration
-    train_views = model.extract_features(seq_tr)
-    d1_phys_tr = np.hstack([
-        train_views["view2_nv"],
-        train_views["view3_bsf"],
-        train_views["view4_bsp"],
-    ])
-    d1_simp_tr = np.asarray(model.stacker.oof_meta_features_, dtype=np.float64)
-    demo_views = model.extract_features(seqs)
+    y_tr = np.asarray(sp["y_tr"])
+    le = LabelEncoder().fit(sorted(set(y_tr.tolist())))
+    y_tr_int = le.transform(y_tr)
+    K = len(le.classes_)
+
+    nv, bsf, bsp = NaturalVectorEncoder(), BSFEncoder(), StackingPropensityEncoder()
+    v2_tr = nv.encode_dataset(seq_tr)
+    v3_tr = bsf.encode_dataset(seq_tr)
+    v4_tr = bsp.encode_dataset(seq_tr)
+    phys_tr = np.hstack([v2_tr, v3_tr, v4_tr])
+
+    sss = StratifiedShuffleSplit(n_splits=1, test_size=0.15, random_state=42)
+    idx_prop, idx_cal = next(sss.split(np.zeros(len(y_tr_int)), y_tr_int))
+
+    t1_est = make_tier1_estimators(random_state=42)
+    def _vdict(idx_list, sq_list):
+        return {
+            "view1_tfidf": [sq_list[i] for i in idx_list],
+            "view2_nv": v2_tr[idx_list],
+            "view3_bsf": v3_tr[idx_list],
+            "view4_bsp": v4_tr[idx_list],
+        }
+    v_prop = _vdict(idx_prop, seq_tr)
+    v_cal = _vdict(idx_cal, seq_tr)
+    vnames = sorted(t1_est.keys())
+    for vn in vnames:
+        t1_est[vn].fit(v_prop[vn], y_tr_int[idx_prop])
+
+    simp_prop = np.hstack([t1_est[vn].predict_proba(v_prop[vn]) for vn in vnames])
+    simp_cal = np.hstack([t1_est[vn].predict_proba(v_cal[vn]) for vn in vnames])
+
+    demo_clean = [canonicalize_rna(s) for s in seqs]
+    demo_views = {
+        "view1_tfidf": demo_clean,
+        "view2_nv": nv.encode_dataset(demo_clean),
+        "view3_bsf": bsf.encode_dataset(demo_clean),
+        "view4_bsp": bsp.encode_dataset(demo_clean),
+    }
     demo_phys = np.hstack([demo_views["view2_nv"], demo_views["view3_bsf"], demo_views["view4_bsp"]])
-    demo_simp = np.asarray(model.stacker._get_tier1_test_meta_features(demo_views), dtype=np.float64)
+    demo_simp = np.hstack([t1_est[vn].predict_proba(demo_views[vn]) for vn in vnames])
 
-    sc_ph = StandardScaler().fit(d1_phys_tr)
-    sc_s = StandardScaler().fit(d1_simp_tr)
-    tr_emb = np.hstack([sc_ph.transform(d1_phys_tr), sc_s.transform(d1_simp_tr)]).astype(np.float32)
+    sc_ph = StandardScaler().fit(phys_tr[idx_prop])
+    sc_s = StandardScaler().fit(simp_prop)
+    prop_emb = np.hstack([sc_ph.transform(phys_tr[idx_prop]), sc_s.transform(simp_prop)]).astype(np.float32)
+    cal_emb = np.hstack([sc_ph.transform(phys_tr[idx_cal]), sc_s.transform(simp_cal)]).astype(np.float32)
     q_emb = np.hstack([sc_ph.transform(demo_phys), sc_s.transform(demo_simp)]).astype(np.float32)
-    tr_emb /= np.linalg.norm(tr_emb, axis=1, keepdims=True).clip(min=1e-8)
-    q_emb /= np.linalg.norm(q_emb, axis=1, keepdims=True).clip(min=1e-8)
+    for arr in (prop_emb, cal_emb, q_emb):
+        arr /= np.linalg.norm(arr, axis=1, keepdims=True).clip(min=1e-8)
 
-    # LOO k=5 on train + query distance for demo transcripts
-    tr_t = torch.from_numpy(tr_emb)
-    q_t = torch.from_numpy(q_emb)
-    loo_dists = []
-    for i in range(0, len(tr_emb), 1024):
-        b = min(1024, len(tr_emb) - i)
-        sim = tr_t[i : i + b] @ tr_t.T
-        sim[torch.arange(b), torch.arange(i, i + b)] = -float("inf")
-        topk_sim, _ = torch.topk(sim, k=5, dim=1)
-        loo_dists.append((1.0 - topk_sim.mean(dim=1)).numpy())
-    knn_tr_loo = np.concatenate(loo_dists).astype(np.float64)
-    q_sim = q_t @ tr_t.T
-    q_topk, _ = torch.topk(q_sim, k=5, dim=1)
-    q_knn = (1.0 - q_topk.mean(dim=1)).numpy().astype(np.float64)
-    q_pvals = conformal_knn_pvalues(knn_tr_loo, q_knn)
+    db_t = torch.from_numpy(prop_emb)
+    cal_sim = torch.from_numpy(cal_emb) @ db_t.T
+    knn_cal = (1.0 - torch.topk(cal_sim, k=5, dim=1)[0].mean(dim=1)).numpy().astype(np.float64)
+    q_sim = torch.from_numpy(q_emb) @ db_t.T
+    q_knn = (1.0 - torch.topk(q_sim, k=5, dim=1)[0].mean(dim=1)).numpy().astype(np.float64)
+    q_pvals = conformal_knn_pvalues(knn_cal, q_knn)
 
     records = []
     for idx, row in df.iterrows():
@@ -392,27 +473,33 @@ def compute_demo_noncircular_audit() -> dict:
             "triage_action_msp": str(row["Triage_Action"]),
             "knn_d5": float(q_knn[idx]),
             "conformal_p": float(q_pvals[idx]),
+            "conformal_ood_alpha10": bool(q_pvals[idx] <= 0.10),
         })
     return {
-        "d1_train_q90": float(np.quantile(knn_tr_loo, 0.90)),
-        "d1_train_q95": float(np.quantile(knn_tr_loo, 0.95)),
+        "protocol": "split_conformal_15pct_stratified_Dcal",
+        "n_train_prop": int(len(idx_prop)),
+        "n_cal": int(len(idx_cal)),
+        "d1_train_q90": conformal_knn_threshold(knn_cal, alpha=0.10),
+        "d1_train_q95": conformal_knn_threshold(knn_cal, alpha=0.05),
         "demo_records": records,
     }
 
 
 def main():
     ensure_dirs()
-    print("=== Round-2 Uncertainty Quantification, TOST Equivalence & Non-Circular Demo Audit ===")
+    print("=== Uncertainty Quantification, TOST Equivalence, 10-Seed Wilcoxon & Non-Circular Demo Audit ===")
     d2_unc = compute_dataset2_uncertainty()
     rfam177_unc = compute_rfam177_cluster_uncertainty()
     d1_tost = compute_d1_posthoc_tost_and_cluster_ci90()
     wilson_cis = compute_wilson_cis_rfam41_and_homology()
+    wilcoxon_10 = compute_10seed_paired_wilcoxon()
     demo_audit = compute_demo_noncircular_audit()
 
     out = {
         "dataset2_uncertainty": d2_unc,
         "rfam177_cluster_uncertainty": rfam177_unc,
         "dataset1_posthoc_tost_equivalence": d1_tost,
+        "dataset1_10seed_wilcoxon": wilcoxon_10,
         "wilson_ci95_splits": wilson_cis,
         "demo_noncircular_triage_audit": demo_audit,
     }

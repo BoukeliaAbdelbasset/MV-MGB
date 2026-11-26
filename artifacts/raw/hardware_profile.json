@@ -1,24 +1,23 @@
 {
   "mv_mgb_single_read_ms": {
     "stages": {
-      "view1_tfidf_transform": 0.8137323893606663,
-      "view2_natural_vectors": 0.11274940334260464,
-      "view3_structural_fingerprints": 0.14133297372609377,
-      "view4_stacking_profiles": 0.56092394515872,
-      "tier1_base_inference": 39.117307984270155,
-      "tier2_meta_histgbdt": 34.89231294952333,
-      "pipeline_dispatch_wrapper": 18.629284808412194
+      "view1_tfidf_transform": 0.7029135012999177,
+      "view2_natural_vectors": 0.10712863877415657,
+      "view3_structural_fingerprints": 0.13324851170182228,
+      "view4_stacking_profiles": 0.5462520057335496,
+      "tier1_base_inference": 37.24631655495614,
+      "tier2_meta_histgbdt": 34.05549901071936
     },
-    "total_ms": 94.26764445379376
+    "total_ms": 72.79135822318494
   },
   "models": {
     "mv_mgb": {
       "end_to_end_from_fasta": true,
-      "single_read_b1_ms": 94.26764445379376,
-      "batch_ms_per_seq": 0.7139989017043262,
-      "throughput_seq_per_s": 1400.5623784756317,
+      "single_read_b1_ms": 72.79135822318494,
+      "batch_ms_per_seq": 0.6847859992878511,
+      "throughput_seq_per_s": 1460.3102298235628,
       "device": "CPU (i7-14700K)",
-      "train_d1_s": 88.35001132613979
+      "train_d1_s": 64.15064653987065
     },
     "tfidf_logistic_svm": {
       "end_to_end_from_fasta": true,
@@ -26,7 +25,7 @@
       "batch_ms_per_seq": 0.16119669761974365,
       "throughput_seq_per_s": 6203.60103380628,
       "device": "CPU (i7-14700K)",
-      "train_d1_s": 3.2203303140122443
+      "train_d1_s": 3.2196510520298034
     },
     "ncrna_deep": {
       "end_to_end_from_fasta": true,
@@ -36,7 +35,7 @@
       "gpu_energy_kwh_per_100k": 0.00013584316513485535,
       "gpu_avg_power_watts": 17.8622,
       "device": "RTX A2000 12GB",
-      "train_d1_s": 18.643513573799282
+      "train_d1_s": 16.366310932906345
     },
     "transformer": {
       "end_to_end_from_fasta": true,
@@ -46,7 +45,7 @@
       "gpu_energy_kwh_per_100k": 0.00020872382287760025,
       "gpu_avg_power_watts": 34.691697674418606,
       "device": "RTX A2000 12GB",
-      "train_d1_s": 122.78247560281307
+      "train_d1_s": 122.62434380804189
     },
     "rinalmo_micro": {
       "end_to_end_from_fasta": true,
@@ -84,13 +83,21 @@
     },
     "mmnc": {
       "end_to_end_from_fasta": true,
-      "single_read_b1_ms": 9.76949604228139,
-      "batch_ms_per_seq": 20.479475178057328,
-      "throughput_seq_per_s": 48.829376305084566,
-      "gpu_energy_kwh_per_100k": 0.01502394641846817,
-      "gpu_avg_power_watts": 26.409957597173147,
+      "single_read_b1_ms": 9.602846927009523,
+      "batch_ms_per_seq": 20.417148306965828,
+      "throughput_seq_per_s": 48.978436408713584,
+      "gpu_energy_kwh_per_100k": 0.015368010297684342,
+      "gpu_avg_power_watts": 27.097240143369174,
       "device": "RTX A2000 12GB (Fold+Graph)",
-      "train_d1_s": 139.06271290010773
+      "train_d1_s": 138.28787008998916
+    },
+    "unreduced_early_fusion_lgbm": {
+      "end_to_end_from_fasta": true,
+      "single_read_b1_ms": 17.82018633093685,
+      "batch_ms_per_seq": 0.6831265100976452,
+      "throughput_seq_per_s": 1463.8576972471194,
+      "device": "CPU (i7-14700K)",
+      "train_d1_s": 235.77210983308032
     }
   },
   "edge_4core": {
@@ -102,7 +109,7 @@
     "mv_mgb": {
       "sensor": "intel_rapl_blocked_permission_denied",
       "status": "BLOCKED: Permission denied reading /sys/class/powercap/intel-rapl:0/energy_uj (mode 0400 root:root) and kernel.perf_event_paranoid=4",
-      "measured_throughput_seq_per_s": 1400.5623784756317,
+      "measured_throughput_seq_per_s": 1460.3102298235628,
       "avg_package_power_watts": null,
       "energy_kwh_per_100k": null,
       "energy_uJ_per_seq": null

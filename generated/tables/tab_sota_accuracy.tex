@@ -17,7 +17,7 @@ ncRDeep \citep{chantsalnyam2020ncrdeep} & Shallow 1D CNN (Tuned) & One-Hot Full 
 Bidirectional LSTM (Tuned) & Recurrent Network & Tokenized Full Sequence & 628,877 & 0.8462 $\pm$ 0.0069 & 0.8449 $\pm$ 0.0078 & 0.8464 $\pm$ 0.0083 & 0.8334 $\pm$ 0.0073 \\
 CNN-BiLSTM-Attention (Tuned) & Hybrid Conv-Recurrent-Attn & Tokenized Full Sequence & 340,750 & 0.8928 $\pm$ 0.0098 & 0.8932 $\pm$ 0.0098 & 0.8932 $\pm$ 0.0102 & 0.8838 $\pm$ 0.0106 \\
 Transformer Encoder (4-Layer, Tuned) & Pre-LN Self-Attention & Tokenized Full Sequence & 812,301 & 0.8215 $\pm$ 0.0085 & 0.8194 $\pm$ 0.0092 & 0.8173 $\pm$ 0.0096 & 0.8066 $\pm$ 0.0091 \\
-MMnc \citep{creux2025mmnc} & Multimodal CNN + GIN GNN & Seq + Predicted Struct & 2,046,378 & 0.9383 $\pm$ 0.0086 & 0.9383 $\pm$ 0.0087 & 0.9386 $\pm$ 0.0090 & 0.9330 $\pm$ 0.0093 \\
+MMnc-reimpl (ViennaRNA + GIN) \citep{creux2025mmnc} & Multimodal CNN + GIN GNN & Seq + MFE Struct & 2,046,378 & 0.9383 $\pm$ 0.0086 & 0.9383 $\pm$ 0.0087 & 0.9386 $\pm$ 0.0090 & 0.9330 $\pm$ 0.0093 \\
 RiNALMo-micro (Frozen Probe, $\le 1020$ nt) & RNA Foundation Probe & 480D Mean Embeddings & 33.5M (frozen) & 0.8691 [0.8549, 0.8824] & 0.8681 & 0.8593 & 0.8582 \\
 RiNALMo-micro (End-to-End Fine-Tuned) & RNA Foundation Fine-Tune & Full Seq ($\le 1020$ tokens) & 33.5M (33.2M enc.) & 0.9379 $\pm$ 0.0047 & 0.9375 $\pm$ 0.0048 & 0.9362 $\pm$ 0.0051 & 0.9328 $\pm$ 0.0050 \\
 RNA-FM (Frozen Probe, $\le 1020$ nt) & RNA Foundation Probe & 640D Mean Embeddings & 99.5M (frozen) & 0.9516 [0.9432, 0.9601] & 0.9515 & 0.9459 & 0.9475 \\
@@ -31,6 +31,6 @@ MFPred \citep{chen2023mfpred} & Dynamic Bi-GRU + SE-ResNet & Published Literatur
 RNAGCN \citep{rossi2019rnagcn} & Graph Convolutional Net & Published Literature & 0.4M & 0.8520$^*$ & 0.8500$^*$ & 0.8490$^*$ & 0.8380$^*$ \\
 nRC \citep{fiannaca2017nrc} & 2-Layer CNN (CPU) & Published Literature & 0.1M & 0.7840$^*$ & 0.7810$^*$ & 0.7790$^*$ & 0.7650$^*$ \\
 \bottomrule
-\multicolumn{8}{l}{\footnotesize Note: Nested inner-CV Tier-1/Tier-2 selection variant achieves 0.9667 test accuracy (reported transparently as exploratory).} \\
+\multicolumn{8}{p{17.5cm}}{\footnotesize Note: Nested inner-CV Tier-1/Tier-2 selection variant achieves 0.9667 test accuracy (reported transparently as exploratory). Local \texttt{MMnc-reimpl (ViennaRNA + GIN)} substitutes ViennaRNA MFE + GIN for \citet{creux2025mmnc}'s GraphSAGE + MXfold2 architecture (published Dataset 1-ND accuracy 0.953).} \\
 \multicolumn{8}{l}{\footnotesize $^*$Published external literature metrics from prior partitions; not directly comparable to Tier 1 identical-split runs.} \\
 \end{tabular}

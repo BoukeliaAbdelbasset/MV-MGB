@@ -1,14 +1,13 @@
 #!/usr/bin/env python3
 """
 scripts/generate_figures.py
-CONSTITUTIONAL LAW 2: SINGLE SOURCE OF TRUTH (SSOT) FIGURE COMPILER (600 DPI PDF + PNG)
+SINGLE SOURCE OF TRUTH (SSOT) FIGURE COMPILER (600 DPI PDF + PNG)
 Reads ONLY artifacts/results_master.json and artifacts/raw/ to render ALL:
   - Main Figures: Fig 3..13 (fig_f3..fig_f15)
   - Supplementary Figures: Fig S1..S3 (fig_f2, fig_f6, fig_f9)
 Outputs identically into:
-  - figures/<name>.{pdf,png}
-  - Manuscript/figures/<name>.{pdf,png}
-  - Manuscript/supplementary/figures/<name>.{pdf,png} (for S1-S3)
+  - visualizations/<name>.{pdf,png}
+  - Manuscripts/Major_Revision/latex_source/figures/<name>.{pdf,png}
 """
 from __future__ import annotations
 
@@ -39,16 +38,8 @@ from common import load_split_by_name  # noqa: E402
 MASTER_PATH = ROOT / "artifacts" / "results_master.json"
 RAW_DIR = ROOT / "artifacts" / "raw"
 ROOT_FIG_DIR = ROOT / "visualizations"
-MS_FIG_DIR = (
-    ROOT.parent / "Manuscripts" / "Revision_R2" / "latex_source" / "figures"
-    if (ROOT.parent / "Manuscripts" / "Revision_R2" / "latex_source").exists()
-    else (
-        ROOT.parent / "Manuscripts" / "Revision_R1" / "latex_source" / "figures"
-        if (ROOT.parent / "Manuscripts" / "Revision_R1" / "latex_source").exists()
-        else ROOT / "Manuscript" / "figures"
-    )
-)
-R2_GEN_FIG_DIR = ROOT.parent / "Manuscripts" / "Revision_R2" / "generated" / "figures"
+MS_FIG_DIR = ROOT.parent / "Manuscripts" / "Major_Revision" / "latex_source" / "figures"
+REV_GEN_FIG_DIR = ROOT.parent / "Manuscripts" / "Major_Revision" / "generated" / "figures"
 SUPP_FIG_DIR = ROOT / "Manuscript" / "supplementary" / "figures"
 
 plt.rcParams.update({
@@ -76,13 +67,14 @@ def save_fig(fig, base_name: str, is_supp: bool = False):
     fig.savefig(pdf_out, dpi=600, bbox_inches="tight")
     fig.savefig(png_out, dpi=600, bbox_inches="tight")
     plt.close(fig)
-    if MS_FIG_DIR.exists():
+    if MS_FIG_DIR.parent.exists():
+        MS_FIG_DIR.mkdir(parents=True, exist_ok=True)
         shutil.copy2(pdf_out, MS_FIG_DIR / f"{base_name}.pdf")
         shutil.copy2(png_out, MS_FIG_DIR / f"{base_name}.png")
-    if R2_GEN_FIG_DIR.parent.exists():
-        R2_GEN_FIG_DIR.mkdir(parents=True, exist_ok=True)
-        shutil.copy2(pdf_out, R2_GEN_FIG_DIR / f"{base_name}.pdf")
-        shutil.copy2(png_out, R2_GEN_FIG_DIR / f"{base_name}.png")
+    if REV_GEN_FIG_DIR.parent.parent.exists():
+        REV_GEN_FIG_DIR.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(pdf_out, REV_GEN_FIG_DIR / f"{base_name}.pdf")
+        shutil.copy2(png_out, REV_GEN_FIG_DIR / f"{base_name}.png")
     if is_supp and SUPP_FIG_DIR.exists():
         shutil.copy2(pdf_out, SUPP_FIG_DIR / f"{base_name}.pdf")
         shutil.copy2(png_out, SUPP_FIG_DIR / f"{base_name}.png")
@@ -123,7 +115,7 @@ def plot_figure_3_sota_forest(M: dict):
     add_stoch("Early-Fusion HistGBDT", bs["early_fusion_gbdt"])
     add_det("BLASTN", bs["blastn"])
     add_stoch("RiNALMo-micro (Fine-Tuned)", bs["rinalmo_micro_finetuned"])
-    add_stoch("MMnc (Creux et al., 2025)", bs["mmnc"])
+    add_stoch("MMnc-reimpl (ViennaRNA + GIN)", bs["mmnc"])
     add_stoch("RNA-FM (Fine-Tuned)", bs["rnafm_finetuned"])
     add_det("RNA-FM (Frozen Probe)", bs["rnafm_frozen"])
     entries.append(("MV-MGB (Fold-Average, 10-Seed)", mv1["fold_average_10seed"]["accuracy_mean"] * 100, mv1["fold_average_10seed"]["accuracy_std"] * 100, mv1["fold_average_10seed"]["accuracy_std"] * 100, mv1["fold_average_10seed"]["macro_f1_mean"] * 100, "MV"))
@@ -168,7 +160,7 @@ def plot_figure_3_sota_forest(M: dict):
     ax.set_yticklabels([r[0] for r in all_rows if r[5] != "SPACER"])
     ax.set_xlim(72, 105.5)
     ax.set_xlabel("Classification Accuracy (%) / Macro-F1 (%)")
-    ax.set_title("Dataset 1 Classification Performance Across Paradigms (N_test = 2,253)")
+    ax.set_title(r"Dataset 1 Classification Performance Across Paradigms ($N_{\mathrm{test}} = 2{,}253$)")
     ax.grid(axis="x", linestyle="--", alpha=0.45)
     ax.legend(loc="lower right", frameon=True, fontsize=8)
     save_fig(fig, "fig_f3_sota_forest")
@@ -196,7 +188,7 @@ def plot_figure_4_pareto_energy(M: dict):
         ("RNA-FM (GPU)", bs["rnafm_finetuned"]["accuracy_mean"] * 100, hm["rnafm"]["single_read_b1_ms"], "^", "#ea580c", 185, hm["rnafm"]["batch_ms_per_seq"]),
     ]
     if "mmnc" in hm:
-        pts.append(("MMnc (GPU)", bs["mmnc"]["accuracy_mean"] * 100, hm["mmnc"]["single_read_b1_ms"], "^", "#0891b2", 110, hm["mmnc"]["batch_ms_per_seq"]))
+        pts.append(("MMnc-reimpl (GPU)", bs["mmnc"]["accuracy_mean"] * 100, hm["mmnc"]["single_read_b1_ms"], "^", "#0891b2", 110, hm["mmnc"]["batch_ms_per_seq"]))
 
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(13.2, 5.4), constrained_layout=True)
 
@@ -242,7 +234,7 @@ def plot_figure_4_pareto_energy(M: dict):
     ]
     cols = ["#9333ea", "#7c3aed", "#d97706", "#ea580c"]
     if "mmnc" in hm:
-        e_labels.insert(2, "MMnc\n(GPU NVML)")
+        e_labels.insert(2, "MMnc-reimpl\n(GPU NVML)")
         e_vals.insert(2, hm["mmnc"]["gpu_energy_kwh_per_100k"])
         e_watts.insert(2, hm["mmnc"]["gpu_avg_power_watts"])
         cols.insert(2, "#0891b2")
@@ -264,7 +256,7 @@ def plot_figure_4_pareto_energy(M: dict):
                  bbox=dict(boxstyle="round,pad=0.35", facecolor="#fef3c7", edgecolor="#d97706"))
     ax2.set_xticks(x)
     ax2.set_xticklabels(e_labels, fontsize=8)
-    ax2.set_ylabel("Measured Electrical Energy (kWh / 10^5 reads, log)")
+    ax2.set_ylabel(r"Measured Electrical Energy (kWh / $10^5$ reads, log)")
     ax2.set_title("(b) Hardware-Measured Electrical Energy Consumption")
     ax2.grid(axis="y", which="both", linestyle="--", alpha=0.4)
 
@@ -277,7 +269,7 @@ def plot_figure_4_pareto_energy(M: dict):
 def plot_figure_12_ablation_matrix(M: dict):
     t7 = M["dataset1"]["table7_nested_oof_selection"]
     rows_v = ["view1_tfidf", "view2_nv", "view3_bsf", "view4_bsp"]
-    v_labels = ["View 1: TF-IDF (35kD)", "View 2: Natural Vec (21D)", "View 3: BSF (22D)", "View 4: Turner (60D)"]
+    v_labels = ["View 1: TF-IDF (35kD)", "View 2: Natural Vec (21D)", "View 3: BSF (22D)", "View 4: Pos./Stacking Splines (60D)"]
     cands = ["LogisticRegression", "LinearSVC_Calibrated", "HistGradientBoostingClassifier", "RandomForestClassifier", "MLPClassifier"]
     c_labels = ["LogReg", "LinSVC", "HistGBDT", "RF", "MLP"]
 
@@ -307,7 +299,7 @@ def plot_figure_12_ablation_matrix(M: dict):
     bars_spec = [
         ("View 3 Solo (BSF)", arch["single_views"]["view3_bsf"]["accuracy_mean"] * 100, arch["single_views"]["view3_bsf"]["accuracy_std"] * 100),
         ("View 2 Solo (NV)", arch["single_views"]["view2_nv"]["accuracy_mean"] * 100, arch["single_views"]["view2_nv"]["accuracy_std"] * 100),
-        ("View 4 Solo (Turner)", arch["single_views"]["view4_bsp"]["accuracy_mean"] * 100, arch["single_views"]["view4_bsp"]["accuracy_std"] * 100),
+        ("View 4 Solo (Pos./Stacking)", arch["single_views"]["view4_bsp"]["accuracy_mean"] * 100, arch["single_views"]["view4_bsp"]["accuracy_std"] * 100),
         ("Physical Only Stack (No V1)", arch["leave_one_view_out"]["without_view1_tfidf"]["accuracy_mean"] * 100, arch["leave_one_view_out"]["without_view1_tfidf"]["accuracy_std"] * 100),
         ("Random-Subset Stacking", arch["random_subset_stacking"]["accuracy_mean"] * 100, arch["random_subset_stacking"]["accuracy_std"] * 100),
         ("View 1 Solo (TF-IDF)", arch["single_views"]["view1_tfidf"]["accuracy_mean"] * 100, arch["single_views"]["view1_tfidf"]["accuracy_std"] * 100),
@@ -350,7 +342,7 @@ def plot_figure_5_confusion_perclass(M: dict):
     # Read exact seed42 predictions for top-3 Table 5 baselines directly from artifacts/raw/
     top3 = [
         ("RNA-FM (Frozen)", RAW_DIR / "dataset1_rnafm_frozen_seed42.npz", "#2563eb"),
-        ("MMnc (Creux 2025)", RAW_DIR / "dataset1_mmnc_seed42.npz", "#0f766e"),
+        ("MMnc-reimpl (ViennaRNA + GIN)", RAW_DIR / "dataset1_mmnc_seed42.npz", "#0f766e"),
         ("RiNALMo-micro (FT)", RAW_DIR / "dataset1_rinalmo_finetuned_seed42.npz", "#d97706"),
     ]
     top3_f1 = {}
@@ -422,7 +414,7 @@ def plot_figure_11_calibration_risk(M: dict):
              label=f"OOF Temp-Scaled T={T_opt:.3f} (ECE={cal_m['calibrated']['ece']:.4f}, Brier={cal_m['calibrated']['brier']:.4f})")
     ax1.set_xlim(0.0, 1.02)
     ax1.set_ylim(0.0, 1.05)
-    ax1.set_xlabel("Predicted Confidence (max p_k)")
+    ax1.set_xlabel(r"Predicted Confidence ($\max_k p_k$)")
     ax1.set_ylabel("Empirical Top-1 Accuracy")
     ax1.set_title("(a) 15-Bin Reliability Diagram (Dataset 1, N = 2,253)")
     ax1.legend(loc="upper left", fontsize=8)
@@ -442,7 +434,7 @@ def plot_figure_11_calibration_risk(M: dict):
         m = max_p >= op_t
         c_v, a_v = np.mean(m) * 100.0, np.mean(corr[m]) * 100.0
         ax2.scatter([c_v], [a_v], color=col, s=55, zorder=5)
-        ax2.annotate(f"tau={op_t:.2f}\nCov={c_v:.1f}%, Acc={a_v:.2f}%", (c_v, a_v),
+        ax2.annotate(f"$\\tau={op_t:.2f}$\nCov={c_v:.1f}%, Acc={a_v:.2f}%", (c_v, a_v),
                      textcoords="offset points", xytext=off, fontsize=8, fontweight="bold", color=col,
                      arrowprops=dict(arrowstyle="->", color=col, lw=1.0))
     ax2.set_xlabel("Coverage (% Retained Known Reads)")
@@ -468,9 +460,9 @@ def plot_figure_7_biophysical_profiles(M: dict):
 
     # Panel (a): ViennaRNA Pearson correlations (12-basis B-spline mean + raw signal annotation) & View 4 controls
     bars_a = [
-        ("Ch4 Turner dG\n(B-spline) vs MFE/L", float(vp["r_dG_vs_mfe"]), "#2563eb"),
-        ("Ch5 Psi_pair\n(B-spline) vs Paired", float(vp["r_psi_vs_paired"]), "#0f766e"),
-        ("Permuted dG Table\nvs Vienna MFE/L", float(vp["r_perm_dG_vs_mfe"]), "#94a3b8"),
+        ("Ch4 Turner $\\Delta G^\\circ$\n(B-spline) vs MFE/$L$", float(vp["r_dG_vs_mfe"]), "#2563eb"),
+        ("Ch5 $\\Psi_{\\mathrm{pair}}$\n(B-spline) vs Paired", float(vp["r_psi_vs_paired"]), "#0f766e"),
+        ("Permuted $\\Delta G^\\circ$ Table\nvs Vienna MFE/$L$", float(vp["r_perm_dG_vs_mfe"]), "#94a3b8"),
     ]
     x_a = np.arange(len(bars_a))
     vals_a = [b[1] for b in bars_a]
@@ -487,9 +479,9 @@ def plot_figure_7_biophysical_profiles(M: dict):
     vr_raw = v4["viennarna_validation_n2253"]
     note_txt = (
         "View 4 Standalone Tier-1 / Full Stack (Dataset 1):\n"
-        f"• Full Turner (60D):    {v4['full_turner_tier1_acc']*100:.2f}% / {v4['full_turner_stack_acc']*100:.2f}%\n"
-        f"• No dG Channel (48D):  {v4['no_dG_tier1_acc']*100:.2f}% / {v4['no_dG_stack_acc']*100:.2f}%\n"
-        f"• Permuted dG (10 tbl): {v4['permuted_dG_tier1_acc']*100:.2f}% / {v4['permuted_dG_stack_acc']*100:.2f}%\n"
+        f"• Full View 4 (60D):    {v4['full_turner_tier1_acc']*100:.2f}% / {v4['full_turner_stack_acc']*100:.2f}%\n"
+        f"• No $\\Delta G^\\circ$ Channel (48D):  {v4['no_dG_tier1_acc']*100:.2f}% / {v4['no_dG_stack_acc']*100:.2f}%\n"
+        f"• Permuted $\\Delta G^\\circ$ (10 tbl): {v4['permuted_dG_tier1_acc']*100:.2f}% / {v4['permuted_dG_stack_acc']*100:.2f}%\n"
         f"• Pos. Comp Only (60D): {v4['positional_only_acc']*100:.2f}% / {v4['positional_only_stack_acc']*100:.2f}%\n"
         f"Raw pre-spline r: Ch4={vr_raw['channel4_turner_dG_vs_mfe_per_nt_r']:.4f}, "
         f"Ch5={vr_raw['channel5_psi_pair_vs_paired_frac_r']:.4f}\n"
@@ -631,25 +623,25 @@ def plot_figure_14_openset_cost_model(M: dict):
     # Panel (a): MSP (1 - max_p) Density Separation (Known Closed N=21,733 vs Novel Unseen N=7,739)
     ax1.hist(msp_c, bins=40, density=True, alpha=0.55, color="#2563eb", label=f"104 Known Families (N={len(msp_c):,})")
     ax1.hist(msp_n, bins=40, density=True, alpha=0.55, color="#dc2626", label=f"73 Novel Unseen (N={len(msp_n):,})")
-    ax1.axvline(0.20, color="black", linestyle="--", lw=1.2, label="Threshold 1 - tau (tau=0.80)")
-    ax1.set_xlabel("Open-Set Uncertainty Score (1 - max_k p_k)")
+    ax1.axvline(0.20, color="black", linestyle="--", lw=1.2, label=r"Threshold $1 - \tau$ ($\tau=0.80$)")
+    ax1.set_xlabel(r"Open-Set Uncertainty Score ($1 - \max_k p_k$)")
     ax1.set_ylabel("Normalized Density")
     ax1.set_title("(a) Rfam 177 Known vs Novel Score Separation")
     ax1.legend(loc="upper right", fontsize=7.5)
     ax1.grid(True, linestyle="--", alpha=0.4)
 
-    from run_calibration_openset_triage_hw_xai import compute_knn_distances_with_loo
-    knn_info = compute_knn_distances_with_loo(os_d, k=5)
+    from run_calibration_openset_triage_hw_xai import compute_split_conformal_knn
+    knn_info = compute_split_conformal_knn(os_d, split_label="rfam177", k=5)
     knn_c, knn_n = knn_info["knn_c"], knn_info["knn_n"]
 
-    # Panel (b): Complete Empirical ROC Curves for all 5 detectors + Conformal q90 & Youden operating points
+    # Panel (b): Complete Empirical ROC Curves for all 5 detectors + Split-Conformal q90 operating point
     det_json = M["rfam177_open_set"]["detectors"]
     roc_specs = [
-        ("MSP (1 - max p)", msp_c, msp_n, det_json["msp"]["auroc"], "#dc2626"),
+        ("MSP ($1 - \\max p$)", msp_c, msp_n, det_json["msp"]["auroc"], "#dc2626"),
         ("Shannon Entropy", ent_c, ent_n, det_json["entropy"]["auroc"], "#ea580c"),
         ("Tier-1 Free Energy", en_c, en_n, det_json["tier1_energy"]["auroc"], "#2563eb"),
         ("Mahalanobis (103D)", mh_c, mh_n, det_json["mahalanobis_103d"]["auroc"], "#7c3aed"),
-        ("k-NN Joint (Physical+Simplex)", knn_c, knn_n, det_json["knn_5_joint"]["auroc"], "#16a34a"),
+        ("$k$-NN Joint (Physical+Simplex)", knn_c, knn_n, det_json["knn_5_joint"]["auroc"], "#16a34a"),
     ]
     for lbl, sc_k, sc_u, auroc_ref, col in roc_specs:
         fpr, tpr, _ = roc_curve(y_ood, np.concatenate([sc_k, sc_u]))
@@ -658,7 +650,7 @@ def plot_figure_14_openset_cost_model(M: dict):
     cq90 = knn_d.get("conformal_q90", knn_d["operating_point"])
     ax2.scatter([cq90["fpr_known_false_reject"]], [cq90["tpr_novel_rejection"]],
                 color="#16a34a", s=75, marker="D", edgecolor="black", zorder=6,
-                label=f"Conformal k-NN q90 ({cq90['known_retention']*100:.1f}% ret / {cq90['novel_rejection']*100:.1f}% rej)")
+                label=f"Split-Conformal $q_{{90}}$ ({cq90['known_retention']*100:.1f}% ret / {cq90['novel_rejection']*100:.1f}% rej)")
     ax2.plot([0, 1], [0, 1], "k--", lw=1.0, alpha=0.5)
     ax2.set_xlabel("False Positive Rate (Known Rejected)")
     ax2.set_ylabel("True Positive Rate (Novel Rejected)")
@@ -666,17 +658,21 @@ def plot_figure_14_openset_cost_model(M: dict):
     ax2.legend(loc="lower right", fontsize=7.5)
     ax2.grid(True, linestyle="--", alpha=0.4)
 
-    # Panel (c): Real Cost-Triage Sensitivity Surface across C_FN & C_review (from d1_cost_triage.json!)
-    sg = M["cost_triage"]["sensitivity_grid"]
-    df_sg = pd.DataFrame(sg)
+    # Panel (c): Real Open-World Two-Stage Option-A Cost Sensitivity Surface (Rfam 177 P(known)=70%)
+    ow_sg = M["cost_triage"].get("open_world_cost_grid_rfam177_p70") or M["cost_triage"]["sensitivity_grid"]
+    df_sg = pd.DataFrame(ow_sg)
+    x_col = "FN_to_FP_ratio" if "FN_to_FP_ratio" in df_sg.columns else "review_to_FP_ratio"
     for crev, col, mk in [(0.5, "#16a34a", "o"), (1.0, "#2563eb", "s"), (2.0, "#ea580c", "^")]:
-        sub = df_sg[df_sg["C_review"] == crev].sort_values("FN_to_FP_ratio")
-        ax3.plot(sub["FN_to_FP_ratio"], sub["triaged_cost_per_read"], marker=mk, color=col, lw=2.0, label=f"Triaged Chow (C_rev=${crev:.1f})")
-    ax3.axhline(df_sg["untriaged_cost_per_read"].iloc[0], color="#dc2626", linestyle="--", lw=1.5,
-                label=f"No-Triage Baseline (${df_sg['untriaged_cost_per_read'].iloc[0]:.4f})")
-    ax3.set_xlabel("Cost Ratio (C_FN / C_FP, C_FP = $10)")
+        sub = df_sg[df_sg["C_review"] == crev].sort_values(x_col)
+        if not sub.empty:
+            ax3.plot(sub[x_col], sub["triaged_cost_per_read"], marker=mk, color=col, lw=2.0,
+                     label=f"Open-World Triage ($C_{{\\mathrm{{review}}}}=\\${crev:.1f}$)")
+    unt_val = float(df_sg["untriaged_cost_per_read"].iloc[0])
+    ax3.axhline(unt_val, color="#dc2626", linestyle="--", lw=1.5,
+                label=f"No-Triage Baseline (\\${unt_val:.4f})")
+    ax3.set_xlabel(r"False-Negative Cost Ratio ($C_{\mathrm{FN}} / C_{\mathrm{FP}},\ C_{\mathrm{FP}} = \$10$)")
     ax3.set_ylabel("Expected Realized Cost per Read ($)")
-    ax3.set_title("(c) Bayesian Chow Cost-Sensitivity Curves (Table S5)")
+    ax3.set_title("(c) Open-World Cost Sensitivity Curves (Table S5)")
     ax3.legend(loc="center right", fontsize=7.5)
     ax3.grid(True, linestyle="--", alpha=0.4)
 
@@ -696,7 +692,7 @@ def plot_figure_15_efficiency_latency(M: dict):
     stages_lbls = [
         ("View 2: Natural Vectors", stg["view2_natural_vectors"], "#0f766e"),
         ("View 3: Structural BSF", stg["view3_structural_fingerprints"], "#0284c7"),
-        ("View 4: Turner Splines", stg["view4_stacking_profiles"], "#2563eb"),
+        ("View 4: Pos./Stacking B-Splines", stg["view4_stacking_profiles"], "#2563eb"),
         ("View 1: TF-IDF Transform", stg["view1_tfidf_transform"], "#7c3aed"),
         ("Python Dispatch Wrapper", stg.get("pipeline_dispatch_wrapper", 0.0), "#64748b"),
         ("Tier-2: HistGBDT Meta", stg["tier2_meta_histgbdt"], "#d97706"),
@@ -810,10 +806,10 @@ def plot_figure_8_motifs_showcase(M: dict):
             ax.plot(xs, kde(xs), color=col, lw=2.2)
         rm = meta_map[key]
         ax.axvline(rm["peak_u"], color="black", linestyle="--", lw=1.2)
-        info = f"Mean u = {rm['peak_u']:.2f}\nCluster log2FC = {rm['log2_fc']:+.2f}\nMask dP = {rm['mask_delta_p_full']*100:+.2f}% (NoV3: {rm['mask_delta_p_nov3']*100:+.2f}%)"
+        info = f"Mean $u = {rm['peak_u']:.2f}$\nCluster $\\log_2$FC = {rm['log2_fc']:+.2f}\nMask $\\Delta P$ = {rm['mask_delta_p_full']*100:+.2f}% (No-V3: {rm['mask_delta_p_nov3']*100:+.2f}%)"
         ax.text(0.97, 0.94, info, transform=ax.transAxes, ha="right", va="top", fontsize=8,
                 bbox=dict(boxstyle="round,pad=0.3", facecolor="white", edgecolor=col, alpha=0.9))
-        ax.set_xlabel("Normalized Relative Sequence Position u = j / L")
+        ax.set_xlabel(r"Normalized Relative Sequence Position $u = j / L$")
         ax.set_ylabel("Empirical Density")
         ax.set_xlim(0.0, 1.0)
         ax.grid(True, linestyle="--", alpha=0.4)
@@ -869,7 +865,7 @@ def plot_figure_10_interpretability_shap(M: dict):
     ax2.set_yticklabels(classes, fontsize=8.5)
     ax2.set_xlim(0, 100)
     ax2.set_xlabel("Relative Mean |TreeSHAP| Attribution Share (%)")
-    ax2.set_title(f"(b) 13-Family View Attribution (52D vs 48D Spearman rho = {rho_48:.4f})")
+    ax2.set_title(f"(b) 13-Family View Attribution (52D vs 48D Spearman $\\rho = {rho_48:.4f}$)")
     ax2.legend(loc="lower center", bbox_to_anchor=(0.5, -0.18), ncol=2, fontsize=8)
 
     save_fig(fig, "fig_f10_interpretability_shap")
@@ -901,7 +897,7 @@ def plot_figure_s1_datasets():
     ax1.set_xticklabels(classes, rotation=38, ha="right")
     ax1.set_ylim(0, max(tr_cnts) * 1.18)
     ax1.set_ylabel("Number of Transcripts")
-    ax1.set_title("(a) Dataset 1 Stratified Partition (N_train = 6,320, N_test = 2,253)")
+    ax1.set_title(r"(a) Dataset 1 Stratified Partition ($N_{\mathrm{train}} = 6{,}320,\ N_{\mathrm{test}} = 2{,}253$)")
     ax1.legend(loc="upper right", fontsize=8.5)
     ax1.grid(axis="y", linestyle="--", alpha=0.4)
 
@@ -953,12 +949,83 @@ def plot_figure_s3_motif_enrichment():
     fig, ax = plt.subplots(figsize=(10.5, 8.2), constrained_layout=True)
     sns.heatmap(mat, annot=True, fmt=".2f", cmap="RdBu_r", center=0.0,
                 xticklabels=fams, yticklabels=row_labels, ax=ax,
-                linewidths=0.4, cbar_kws={"label": "Cluster-Aware log2 Fold Enrichment"})
+                linewidths=0.4, cbar_kws={"label": r"Cluster-Aware $\log_2$ Fold Enrichment"})
     ax.set_title("Cross-Family Motif Enrichment Matrix (Exact 13 Motifs from Table 10)")
     ax.set_xlabel("Target ncRNA Family (CD-HIT-80% Cluster Representatives)")
     ax.set_ylabel("Table 10 Motif (Family: k-mer)")
     ax.tick_params(axis="x", rotation=38)
     save_fig(fig, "fig_f9_motif_enrichment_network", is_supp=True)
+
+
+def plot_graphical_abstract(M: dict):
+    """Programmatic SSOT Graphical Abstract synced directly from results_master.json."""
+    from matplotlib.patches import FancyBboxPatch
+
+    d1 = M["dataset1"]
+    ref1 = d1["mv_mgb"]["refit_10seed"]
+    acc_m = ref1["accuracy_mean"] * 100.0
+    acc_s = ref1["accuracy_std"] * 100.0
+    v4_r = d1["view4_controls"]["viennarna_validation_n2253"]["channel4_turner_dG_vs_mfe_per_nt_r"]
+    # Try exact B-spline channel mean r if available
+    vp_path = RAW_DIR / "d1_viennarna_per_seq.npz"
+    if vp_path.exists():
+        vp = np.load(vp_path, allow_pickle=True)
+        if "r_dG_vs_mfe" in vp:
+            v4_r = float(vp["r_dG_vs_mfe"])
+    t_rows = M["cost_triage"]["sensitivity_grid"]
+    min_sav = min(r["cost_reduction_pct"] for r in t_rows)
+    max_sav = max(r["cost_reduction_pct"] for r in t_rows)
+    thru = M["hardware_profiling"]["models"]["mv_mgb"]["throughput_seq_per_s"]
+
+    fig, ax = plt.subplots(figsize=(13.5, 4.2), constrained_layout=True)
+    ax.set_xlim(0, 13.5)
+    ax.set_ylim(0, 4.2)
+    ax.axis("off")
+
+    panels = [
+        (
+            0.25, "#eff6ff", "#1d4ed8", "1. Linear O(L) Multi-View Encoding",
+            [
+                "• View 1: 35,000D Sublinear TF-IDF Spectra",
+                "• View 2: 21D Natural Vector Moments",
+                "• View 3: 22D Biophysical Structural (BSF)",
+                "• View 4: 60D Pos./Stacking B-Splines",
+            ],
+        ),
+        (
+            4.75, "#f0fdf4", "#15803d", "2. Unbiased OOF Simplex Stacking",
+            [
+                "• Stratified 5-Fold Uncalibrated OOF Simplices",
+                "• 52D Joint Probability Manifold Z (Δ¹² × 4)",
+                "• 400-Tree HistGBDT + OOF Temp. Scaling",
+                "• Eliminates 35,000D/103D Feature Skew",
+            ],
+        ),
+        (
+            9.25, "#fffbeb", "#b45309", "3. Verified Screening Decision Support",
+            [
+                f"• {acc_m:.2f}% ± {acc_s:.2f}% Dataset 1 Accuracy (CPU)",
+                f"• {thru:,.0f} seq/s Desktop / 4-Core Edge Ready",
+                f"• Two-Way Chow Cost Savings: {min_sav:.1f}%–{max_sav:.1f}%",
+                f"• Split-Conformal k-NN + Motif/ViennaRNA (r={v4_r:.2f})",
+            ],
+        ),
+    ]
+
+    for x0, fc_c, ec_c, title, bullets in panels:
+        box = FancyBboxPatch((x0, 0.35), 4.0, 3.35, boxstyle="round,pad=0.14,rounding_size=0.18",
+                             facecolor=fc_c, edgecolor=ec_c, linewidth=2.0)
+        ax.add_patch(box)
+        ax.text(x0 + 2.0, 3.32, title, ha="center", va="center", fontsize=10.5, fontweight="bold", color=ec_c)
+        ax.plot([x0 + 0.15, x0 + 3.85], [3.02, 3.02], color=ec_c, lw=1.0, alpha=0.45)
+        for j, b in enumerate(bullets):
+            ax.text(x0 + 0.18, 2.55 - j * 0.56, b, ha="left", va="center", fontsize=8.8, color="#1e293b")
+
+    for ax_x in (4.35, 8.85):
+        ax.annotate("", xy=(ax_x + 0.35, 2.05), xytext=(ax_x - 0.05, 2.05),
+                    arrowprops=dict(arrowstyle="-|>,head_width=0.35,head_length=0.45", lw=2.2, color="#334155"))
+
+    save_fig(fig, "graphical_abstract")
 
 
 def main():
@@ -979,7 +1046,8 @@ def main():
     plot_figure_s1_datasets()
     plot_figure_s2_meta_embeddings()
     plot_figure_s3_motif_enrichment()
-    print("Rendered ALL 14 empirical main + supplementary figures at 600 DPI.")
+    plot_graphical_abstract(M)
+    print("Rendered ALL 14 empirical main + supplementary figures + graphical abstract at 600 DPI.")
 
 
 if __name__ == "__main__":

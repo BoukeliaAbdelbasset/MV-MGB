@@ -5,7 +5,7 @@
 \multicolumn{6}{l}{\textit{Cells report Closed-Set Accuracy (Macro-F1); bold marks highest Accuracy per row (0 spanning clusters/clans across train--test).}} \\
 \midrule
 Dataset 1 CD-HIT 80\% & 13 / 1,709 & 0.9140 (0.9158) & 0.8110 (0.8110) & 0.9228 (0.9245) & \textbf{0.9391} (0.9407) \\
-Dataset 1 Cluster 70\% & 13 / 1,747 & 0.9244 (0.9224) & 0.8695 (0.8608) & 0.9307 (0.9233) & \textbf{0.9508} (0.9481) \\
+Dataset 1 Cluster 70\% & 13 / 1,694 & 0.8872 (0.8580) & 0.8359 (0.7700) & 0.9085 (0.8819) & \textbf{0.9115} (0.8858) \\
 Dataset 2 CD-HIT 80\% & 13 / 9,089 & 0.9507 (0.9536) & 0.9393 (0.9478) & \textbf{0.9805} (0.9850) & 0.9726 (0.9725) \\
 Dataset 2 Cluster 70\% & 13 / 9,101 & 0.9471 (0.9472) & 0.9454 (0.9546) & \textbf{0.9770} (0.9782) & 0.9691 (0.9717) \\
 Rfam 41 CD-HIT 80\% & 42 / 36,082 & 0.9988 (0.9957) & \textbf{0.9994} (0.9962) & 0.9991 (0.9959) & 0.9974 (0.9866) \\
@@ -15,6 +15,6 @@ Rfam 177 CD-HIT 80\% & 103 / 42,831 & 0.9972 (0.9882) & 0.9968 (0.9799) & \textb
 Rfam 177 Cluster 70\% & 103 / 24,499 & 0.9940 (0.9777) & 0.9923 (0.9506) & \textbf{0.9962} (0.9746) & 0.9724 (0.8485) \\
 Rfam 177 Clan Held-Out (Seen Cl.) & 105 / 35,807 & 0.9984 (0.9854) & 0.9978 (0.9717) & \textbf{0.9989} (0.9832) & 0.9939 (0.9305) \\
 \midrule
-\multicolumn{6}{p{16.5cm}}{\footnotesize Note: On Rfam~41 and Rfam~177 CD-HIT~80\% / Cluster~70\%, sequences cluster within single Rfam covariance families sharing strong intra-family evolutionary conservation across distinct sequence clusters (Macro-F1 drops to 0.8485 on Rfam~177 Cluster~70\% due to rare families). Conversely, \textit{Rfam 41 Clan Held-Out} evaluates 10 completely unseen families/clans mapped onto 6 coarse biotypes (43.18\% MV-MGB), whereas \textit{Rfam 177 Clan Held-Out} evaluates closed-set accuracy on 105 seen-clan families (35,807 reads) while holding out 72 disjoint-clan families (69,659 reads) exclusively for open-set OOD detection (Table~S7).} \\
+\multicolumn{6}{p{16.5cm}}{\footnotesize Note: \textit{Dataset 1 Cluster 70\%} ($6{,}879$ train / $1{,}694$ test) is constructed via exact Edlib $\ge 70\%$ connected components (max train--test identity $69.92\%$, $0$ sequences $\ge 70\%$; Table~S1 Panel~B). On Rfam~41 and Rfam~177 CD-HIT~80\% / Cluster~70\%, sequences cluster within single Rfam covariance families sharing strong intra-family evolutionary conservation across distinct clusters (on Rfam~177 clustered splits, 49 sequences of \texttt{RF00886} form a single cluster assigned to train, leaving 103 test-present families, and Macro-F1 drops due to rare families). Conversely, \textit{Rfam 41 Clan Held-Out} evaluates 10 completely unseen families/clans mapped onto 6 coarse biotypes (43.18\% MV-MGB), whereas \textit{Rfam 177 Clan Held-Out} evaluates closed-set accuracy on 105 seen-clan families (35,807 reads) while holding out 72 disjoint-clan families (69,659 reads) exclusively for open-set OOD detection (Table~S7).} \\
 \bottomrule
 \end{tabular}

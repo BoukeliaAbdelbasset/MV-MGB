@@ -23,7 +23,7 @@ while [[ $# -gt 0 ]]; do
     esac
 done
 
-echo "=== Running MV-MGB Unit, Leakage, Architecture & R2 Invariant Tests ==="
+echo "=== Running MV-MGB Unit, Leakage, Architecture & Invariant Tests ==="
 PYTHONPATH=. pytest -v tests/test_views.py tests/test_leakage.py tests/test_phase1_upgrades.py tests/test_inference.py tests/test_r2_invariants.py
 
 if [[ "${INCLUDE_INVARIANTS}" = true ]]; then

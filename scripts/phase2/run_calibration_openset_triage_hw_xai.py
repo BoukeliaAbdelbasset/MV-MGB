@@ -25,6 +25,7 @@ from scipy.stats import fisher_exact, spearmanr
 from sklearn.base import clone
 from sklearn.covariance import LedoitWolf
 from sklearn.metrics import accuracy_score, f1_score, log_loss, roc_auc_score, roc_curve
+from sklearn.model_selection import StratifiedShuffleSplit
 from sklearn.neighbors import NearestNeighbors
 from sklearn.preprocessing import LabelEncoder, StandardScaler
 
@@ -45,9 +46,11 @@ from src.models.decision_rule import (  # noqa: E402
     apply_chow_triage,
     compute_triage_expected_cost,
     conformal_knn_pvalues,
+    conformal_knn_threshold,
+    derive_chow_threshold,
     derive_chow_thresholds,
 )
-from src.models.stacking import MultiViewStacking  # noqa: E402
+from src.models.stacking import MultiViewStacking, make_tier1_estimators  # noqa: E402
 from src.views import BSFEncoder, NaturalVectorEncoder, StackingPropensityEncoder  # noqa: E402
 from src.views.view1_tfidf import make_tfidf_pipeline  # noqa: E402
 
@@ -135,65 +138,156 @@ def run_calibration_audit():
 # =====================================================================
 # 2. OPEN-SET DETECTION & OOD BASELINES (R1-6)
 # =====================================================================
-def compute_knn_distances_with_loo(d, k: int = 5, bs: int = 2048) -> dict:
-    """Compute leak-free training LOO and test k-NN cosine distances in L2-normalized joint space."""
+def compute_split_conformal_knn(
+    d,
+    split_label: str,
+    k: int = 5,
+    cal_frac: float = 0.15,
+    seed: int = 42,
+    bs: int = 2048,
+) -> dict:
+    """True inductive split-conformal k-NN distance calibration using a stratified held-out D_cal.
+
+    Splits D_train strictly into D_train_prop (85%) and D_cal (15%), fits the complete
+    Tier-1 pipeline and StandardScaler ONLY on D_train_prop, and scores D_cal, D_test_closed,
+    and D_test_novel identically against the D_train_prop k-NN index (zero LOO refit shift).
+    """
     y_tr_int = d["y_tr_int"].astype(int)
     phys_tr = d["phys_tr"].astype(np.float64)
     phys_c = d["phys_closed"].astype(np.float64)
     phys_n = d["phys_nov"].astype(np.float64)
-    oof_simp = d["oof_simplex"].astype(np.float64)
-    simp_c = d["simplex_closed"].astype(np.float64)
-    simp_n = d["simplex_nov"].astype(np.float64)
 
-    sc_ph = StandardScaler().fit(phys_tr)
-    sc_s = StandardScaler().fit(oof_simp)
-    ph_tr_s = sc_ph.transform(phys_tr)
-    ph_c_s = sc_ph.transform(phys_c)
-    ph_n_s = sc_ph.transform(phys_n)
+    # Scaled full physical representation kept cleanly for downstream Mahalanobis OOD comparator
+    sc_ph_full = StandardScaler().fit(phys_tr)
+    ph_tr_s = sc_ph_full.transform(phys_tr)
+    ph_c_s = sc_ph_full.transform(phys_c)
+    ph_n_s = sc_ph_full.transform(phys_n)
 
-    tr_emb = np.hstack([ph_tr_s, sc_s.transform(oof_simp)]).astype(np.float32)
-    c_emb = np.hstack([ph_c_s, sc_s.transform(simp_c)]).astype(np.float32)
-    n_emb = np.hstack([ph_n_s, sc_s.transform(simp_n)]).astype(np.float32)
-    tr_emb /= np.linalg.norm(tr_emb, axis=1, keepdims=True).clip(min=1e-8)
-    c_emb /= np.linalg.norm(c_emb, axis=1, keepdims=True).clip(min=1e-8)
-    n_emb /= np.linalg.norm(n_emb, axis=1, keepdims=True).clip(min=1e-8)
+    cache_path = RAW_DIR / f"{split_label}_splitconformal_knn.npz"
+    if cache_path.exists():
+        cd = np.load(cache_path, allow_pickle=True)
+        knn_cal = cd["knn_cal"].astype(np.float64)
+        knn_c = cd["knn_c"].astype(np.float64)
+        knn_n = cd["knn_n"].astype(np.float64)
+        n_prop = int(cd["n_train_prop"])
+    else:
+        raw_split = "177" if split_label == "rfam177" else split_label
+        sp = load_split_by_name(raw_split)
+        seq_tr = [canonicalize_rna(s) for s in sp["seq_tr"]]
+        seq_c = [canonicalize_rna(s) for s in sp.get("seq_te_closed", sp["seq_te"])]
+        seq_n = [canonicalize_rna(s) for s in sp["seq_nov"]]
+        assert len(seq_tr) == len(phys_tr), f"{split_label} train length mismatch: {len(seq_tr)} != {len(phys_tr)}"
+        assert len(seq_c) == len(phys_c), f"{split_label} closed length mismatch"
+        assert len(seq_n) == len(phys_n), f"{split_label} novel length mismatch"
+        assert phys_tr.shape[1] == 103, f"Expected 103D dense physical features, got {phys_tr.shape[1]}"
 
-    device = torch.device("cuda:0" if torch.cuda.is_available() else "cpu")
-    tr_t = torch.from_numpy(tr_emb).to(device)
+        sss = StratifiedShuffleSplit(n_splits=1, test_size=cal_frac, random_state=seed)
+        idx_prop, idx_cal = next(sss.split(np.zeros(len(y_tr_int)), y_tr_int))
+        n_prop = len(idx_prop)
 
-    def _knn_query(q_np: np.ndarray, exclude_self: bool = False) -> np.ndarray:
-        scores = []
-        with torch.no_grad():
-            for i in range(0, len(q_np), bs):
-                b = min(bs, len(q_np) - i)
-                q_t = torch.from_numpy(q_np[i : i + b]).to(device)
-                sim = q_t @ tr_t.T
-                if exclude_self:
-                    row_idx = torch.arange(b, device=device)
-                    col_idx = torch.arange(i, i + b, device=device)
-                    sim[row_idx, col_idx] = -float("inf")
-                topk_sim, _ = torch.topk(sim, k=k, dim=1)
-                scores.append((1.0 - topk_sim.mean(dim=1)).cpu().numpy())
-        return np.concatenate(scores).astype(np.float64)
+        K = int(len(d["classes"]))
+        t1_est = make_tier1_estimators(random_state=seed)
+        if K >= 35:
+            t1_est["view1_tfidf"].set_params(lr__tol=1e-3, lr__max_iter=250)
+            t1_est["view3_bsf"].set_params(estimator__n_jobs=12)
 
-    knn_tr_loo = _knn_query(tr_emb, exclude_self=True)
-    knn_c = _knn_query(c_emb, exclude_self=False)
-    knn_n = _knn_query(n_emb, exclude_self=False)
-    del tr_t
-    if torch.cuda.is_available():
-        torch.cuda.empty_cache()
+        def _slices(ph_arr: np.ndarray, sq_list: list[str]) -> dict:
+            return {
+                "view1_tfidf": sq_list,
+                "view2_nv": ph_arr[:, :21],
+                "view3_bsf": ph_arr[:, 21:43],
+                "view4_bsp": ph_arr[:, 43:103],
+            }
 
+        seq_prop = [seq_tr[i] for i in idx_prop]
+        seq_cal = [seq_tr[i] for i in idx_cal]
+        v_prop = _slices(phys_tr[idx_prop], seq_prop)
+        v_cal = _slices(phys_tr[idx_cal], seq_cal)
+        v_c = _slices(phys_c, seq_c)
+        v_n = _slices(phys_n, seq_n)
+
+        y_prop = y_tr_int[idx_prop]
+        vnames = sorted(t1_est.keys())
+        for vn in vnames:
+            t1_est[vn].fit(v_prop[vn], y_prop)
+
+        def _tier1_simp(views_dict: dict) -> np.ndarray:
+            blocks = []
+            for vn in vnames:
+                p = t1_est[vn].predict_proba(views_dict[vn])
+                if p.shape[1] != K:
+                    aligned = np.zeros((p.shape[0], K), dtype=np.float64)
+                    for j, ci in enumerate(t1_est[vn].classes_):
+                        aligned[:, int(ci)] = p[:, j]
+                    p = aligned
+                blocks.append(p)
+            return np.hstack(blocks)
+
+        simp_prop = _tier1_simp(v_prop)
+        simp_cal = _tier1_simp(v_cal)
+        simp_c = _tier1_simp(v_c)
+        simp_n = _tier1_simp(v_n)
+
+        sc_ph = StandardScaler().fit(phys_tr[idx_prop])
+        sc_s = StandardScaler().fit(simp_prop)
+        prop_emb = np.hstack([sc_ph.transform(phys_tr[idx_prop]), sc_s.transform(simp_prop)]).astype(np.float32)
+        cal_emb = np.hstack([sc_ph.transform(phys_tr[idx_cal]), sc_s.transform(simp_cal)]).astype(np.float32)
+        c_emb = np.hstack([sc_ph.transform(phys_c), sc_s.transform(simp_c)]).astype(np.float32)
+        n_emb = np.hstack([sc_ph.transform(phys_n), sc_s.transform(simp_n)]).astype(np.float32)
+        for arr in (prop_emb, cal_emb, c_emb, n_emb):
+            arr /= np.linalg.norm(arr, axis=1, keepdims=True).clip(min=1e-8)
+
+        device = torch.device("cuda:0" if torch.cuda.is_available() else "cpu")
+        db_t = torch.from_numpy(prop_emb).to(device)
+
+        def _knn_query(q_np: np.ndarray) -> np.ndarray:
+            scores = []
+            with torch.no_grad():
+                for i in range(0, len(q_np), bs):
+                    b = min(bs, len(q_np) - i)
+                    q_t = torch.from_numpy(q_np[i : i + b]).to(device)
+                    sim = q_t @ db_t.T
+                    topk_sim, _ = torch.topk(sim, k=k, dim=1)
+                    scores.append((1.0 - topk_sim.mean(dim=1)).cpu().numpy())
+            return np.concatenate(scores).astype(np.float64)
+
+        knn_cal = _knn_query(cal_emb)
+        knn_c = _knn_query(c_emb)
+        knn_n = _knn_query(n_emb)
+        del db_t
+        if torch.cuda.is_available():
+            torch.cuda.empty_cache()
+
+        np.savez_compressed(
+            cache_path,
+            knn_cal=knn_cal.astype(np.float32),
+            knn_c=knn_c.astype(np.float32),
+            knn_n=knn_n.astype(np.float32),
+            n_train_prop=np.int32(n_prop),
+            n_cal=np.int32(len(knn_cal)),
+        )
+        print(f"  [SplitConformal k-NN {split_label}] D_prop={n_prop:,}, D_cal={len(knn_cal):,}, q90={conformal_knn_threshold(knn_cal, 0.10):.4f}, emp_known_ret={(knn_c <= conformal_knn_threshold(knn_cal, 0.10)).mean()*100:.2f}%")
+
+    q90 = conformal_knn_threshold(knn_cal, alpha=0.10)
+    q95 = conformal_knn_threshold(knn_cal, alpha=0.05)
     return {
         "y_tr_int": y_tr_int,
         "ph_tr_s": ph_tr_s,
         "ph_c_s": ph_c_s,
         "ph_n_s": ph_n_s,
-        "knn_tr_loo": knn_tr_loo,
+        "n_train_prop": n_prop,
+        "knn_cal": knn_cal,
+        "knn_tr_loo": knn_cal,  # backwards-compatible alias pointing cleanly to held-out D_cal
         "knn_c": knn_c,
         "knn_n": knn_n,
-        "q90": float(np.quantile(knn_tr_loo, 0.90)),
-        "q95": float(np.quantile(knn_tr_loo, 0.95)),
+        "q90": q90,
+        "q95": q95,
     }
+
+
+def compute_knn_distances_with_loo(d, k: int = 5, bs: int = 2048, split_label: str = "rfam177") -> dict:
+    """Backwards-compatible entrypoint delegating to true split-conformal k-NN (held-out D_cal)."""
+    return compute_split_conformal_knn(d, split_label=split_label, k=k, bs=bs)
 
 
 def evaluate_openset_split(npz_name: str, split_label: str) -> dict:
@@ -263,8 +357,8 @@ def evaluate_openset_split(npz_name: str, split_label: str) -> dict:
     from scipy.special import logsumexp
     energy_res = _eval_score(-logsumexp(z_c, axis=1), -logsumexp(z_n, axis=1))
 
-    # 3 & 4. Joint L2-normalized k-NN (k=5) + Training LOO conformal quantiles + Mahalanobis
-    knn_info = compute_knn_distances_with_loo(d, k=5)
+    # 3 & 4. True Split-Conformal Joint L2-normalized k-NN (k=5, 15% stratified D_cal) + Mahalanobis
+    knn_info = compute_split_conformal_knn(d, split_label=split_label, k=5)
     ph_tr_s, ph_c_s, ph_n_s = knn_info["ph_tr_s"], knn_info["ph_c_s"], knn_info["ph_n_s"]
     class_means = np.vstack([ph_tr_s[y_tr_int == c].mean(axis=0) for c in range(K)])
     res_tr = ph_tr_s - class_means[y_tr_int]
@@ -284,29 +378,32 @@ def evaluate_openset_split(npz_name: str, split_label: str) -> dict:
     maha_res = _eval_score(min_maha(ph_c_s), min_maha(ph_n_s))
 
     knn_c, knn_n = knn_info["knn_c"], knn_info["knn_n"]
+    knn_cal = knn_info["knn_cal"]
     q90, q95 = knn_info["q90"], knn_info["q95"]
     knn_res = _eval_score(knn_c, knn_n)
-    p_conformal_c = conformal_knn_pvalues(knn_info["knn_tr_loo"], knn_c)
-    p_conformal_n = conformal_knn_pvalues(knn_info["knn_tr_loo"], knn_n)
-    knn_res["conformal_loo_thresholds"] = {
-        "n_train_loo": int(len(knn_info["knn_tr_loo"])),
+    p_conformal_c = conformal_knn_pvalues(knn_cal, knn_c)
+    p_conformal_n = conformal_knn_pvalues(knn_cal, knn_n)
+    knn_res["conformal_calibration_protocol"] = "split_conformal_stratified_15pct_Dcal"
+    knn_res["conformal_split_thresholds"] = {
+        "n_train_prop": int(knn_info["n_train_prop"]),
+        "n_cal": int(len(knn_cal)),
         "q90": q90,
         "q95": q95,
     }
     knn_res["conformal_q90"] = {
         "alpha": 0.10,
         "threshold": q90,
-        **_op_metrics(knn_c > q90, knn_n > q90),
+        **_op_metrics(p_conformal_c <= 0.10, p_conformal_n <= 0.10),
     }
     knn_res["conformal_q95"] = {
         "alpha": 0.05,
         "threshold": q95,
-        **_op_metrics(knn_c > q95, knn_n > q95),
+        **_op_metrics(p_conformal_c <= 0.05, p_conformal_n <= 0.05),
     }
-    knn_res["conformal_p10"] = _op_metrics(p_conformal_c <= 0.10, p_conformal_n <= 0.10)
+    knn_res["conformal_p10"] = knn_res["conformal_q90"]
     knn_res["msp050_plus_conformal_q90"] = _op_metrics(
-        (knn_c > q90) | (max_p_c < 0.50),
-        (knn_n > q90) | (max_p_n < 0.50),
+        (p_conformal_c <= 0.10) | (max_p_c < 0.50),
+        (p_conformal_n <= 0.10) | (max_p_n < 0.50),
     )
 
     detectors = {
@@ -348,7 +445,7 @@ def run_openset_audit():
 # 3. BAYESIAN 3-WAY CHOW TRIAGE & HYBRID CMSCAN COMPARISON (R1-10)
 # =====================================================================
 def _evaluate_single_model_prevalence(npz_name: str, split_label: str) -> list[dict]:
-    """Within-corpus open-world prevalence sweep comparing MSP alone vs Conformal k-NN + MSP."""
+    """Within-corpus open-world prevalence sweep comparing MSP alone vs Split-Conformal k-NN + MSP."""
     npz_path = RAW_DIR / npz_name
     if not npz_path.exists():
         return []
@@ -362,9 +459,11 @@ def _evaluate_single_model_prevalence(npz_name: str, split_label: str) -> list[d
     max_p_c = np.max(probs_c, axis=1)
     max_p_n = np.max(probs_n, axis=1)
 
-    knn_info = compute_knn_distances_with_loo(d, k=5)
-    knn_c, knn_n = knn_info["knn_c"], knn_info["knn_n"]
+    knn_info = compute_split_conformal_knn(d, split_label=split_label, k=5)
+    knn_cal, knn_c, knn_n = knn_info["knn_cal"], knn_info["knn_c"], knn_info["knn_n"]
     q90, q95 = knn_info["q90"], knn_info["q95"]
+    p_conf_c = conformal_knn_pvalues(knn_cal, knn_c)
+    p_conf_n = conformal_knn_pvalues(knn_cal, knn_n)
 
     rng = np.random.RandomState(42)
     rows = []
@@ -374,10 +473,10 @@ def _evaluate_single_model_prevalence(npz_name: str, split_label: str) -> list[d
         if n_nov_needed > 0:
             nov_idx = rng.randint(0, len(max_p_n), size=n_nov_needed)
             mp_nov = max_p_n[nov_idx]
-            d_nov = knn_n[nov_idx]
+            pc_nov = p_conf_n[nov_idx]
         else:
             mp_nov = np.array([], dtype=np.float64)
-            d_nov = np.array([], dtype=np.float64)
+            pc_nov = np.array([], dtype=np.float64)
 
         tot_n = n_k + n_nov_needed
         strategies = {
@@ -392,14 +491,14 @@ def _evaluate_single_model_prevalence(npz_name: str, split_label: str) -> list[d
                 mp_nov < 0.50 if n_nov_needed > 0 else np.array([], dtype=bool),
             ),
             "conformal_knn_q90_plus_tau080": (
-                (max_p_c >= 0.80) & (knn_c <= q90),
-                (mp_nov >= 0.80) & (d_nov <= q90) if n_nov_needed > 0 else np.array([], dtype=bool),
-                (d_nov > q90) | (mp_nov < 0.50) if n_nov_needed > 0 else np.array([], dtype=bool),
+                (max_p_c >= 0.80) & (p_conf_c > 0.10),
+                (mp_nov >= 0.80) & (pc_nov > 0.10) if n_nov_needed > 0 else np.array([], dtype=bool),
+                pc_nov <= 0.10 if n_nov_needed > 0 else np.array([], dtype=bool),
             ),
             "conformal_knn_q95_plus_tau080": (
-                (max_p_c >= 0.80) & (knn_c <= q95),
-                (mp_nov >= 0.80) & (d_nov <= q95) if n_nov_needed > 0 else np.array([], dtype=bool),
-                (d_nov > q95) | (mp_nov < 0.50) if n_nov_needed > 0 else np.array([], dtype=bool),
+                (max_p_c >= 0.80) & (p_conf_c > 0.05),
+                (mp_nov >= 0.80) & (pc_nov > 0.05) if n_nov_needed > 0 else np.array([], dtype=bool),
+                pc_nov <= 0.05 if n_nov_needed > 0 else np.array([], dtype=bool),
             ),
         }
         entry = {
@@ -428,7 +527,7 @@ def _evaluate_single_model_prevalence(npz_name: str, split_label: str) -> list[d
 
 
 def run_cost_triage_audit():
-    print("\n=== [3/5] Bayesian 3-Way Chow Diagnostic Triage & Hybrid cmscan Comparison ===")
+    print("\n=== [3/5] Two-Way Closed-Set Bayes Chow Triage & Open-World Option-A Audit ===")
     cal = np.load(RAW_DIR / "dataset1_mvmgb_calibrated_seed42.npz", allow_pickle=True)
     y_true = cal["y_true"]
     y_true_int = cal["y_true_int"]
@@ -454,106 +553,136 @@ def run_cost_triage_audit():
 
     assert np.array_equal(inf_df["y_true"].to_numpy(), y_true), "Infernal vs MV-MGB y_true row mismatch!"
 
-    ref_tau_star, ref_tau_reject = derive_chow_thresholds(
-        C_fp=10.0, C_fn=2.0, C_review=1.0, C_reject_base=0.0, fn_in_accept_weight=0.0
-    )
-    ref_tau_star = float(ref_tau_star)
+    ref_tau_star = float(derive_chow_threshold(C_fp=10.0, C_review=1.0))
     is_corr = (pred_int == y_true_int)
     err_all = float(np.mean(~is_corr))
     cm_alone_acc = float(accuracy_score(y_true, inf_std_pred))
 
-    sensitivity_grid = []
-    for c_fp in [10.0]:
-        for c_fn in [1.0, 2.0, 5.0, 10.0]:
-            for c_rev in [0.5, 1.0, 2.0]:
-                if c_rev > c_fp:
-                    continue
-                tau_a, tau_r = derive_chow_thresholds(
-                    C_fp=c_fp, C_fn=c_fn, C_review=c_rev, C_reject_base=0.0, fn_in_accept_weight=0.0
-                )
-                res = compute_triage_expected_cost(
-                    is_correct=is_corr,
-                    confidences=max_p,
-                    tau_accept=tau_a,
-                    tau_reject=tau_r,
-                    C_fp=c_fp,
-                    C_fn=c_fn,
-                    C_review=c_rev,
-                    C_reject_base=0.0,
-                    is_known=None,
-                )
-                acc_mask = max_p >= tau_a
-                rev_mask = (max_p >= tau_r) & (max_p < tau_a)
-                rej_mask = max_p < tau_r
-                acc_acc = float(np.mean(is_corr[acc_mask])) if np.any(acc_mask) else 1.0
-                cost_triaged = float(res["triaged_cost_per_read"])
-                cost_untriaged = err_all * c_fp
+    # A. Closed-set strictly two-way Accept/Defer grid over (C_FP, C_review)
+    closed_grid = []
+    for c_fp in [5.0, 10.0, 20.0]:
+        for c_rev in [0.5, 1.0, 2.0]:
+            if c_rev > c_fp:
+                continue
+            tau_a = float(derive_chow_threshold(C_fp=c_fp, C_review=c_rev))
+            res = compute_triage_expected_cost(
+                is_correct=is_corr,
+                confidences=max_p,
+                tau_accept=tau_a,
+                tau_reject=None,
+                C_fp=c_fp,
+                C_fn=2.0,
+                C_review=c_rev,
+                C_reject_base=0.0,
+                is_known=None,
+            )
+            acc_mask = max_p >= tau_a
+            routed_mask = max_p < tau_a
+            acc_acc = float(np.mean(is_corr[acc_mask])) if np.any(acc_mask) else 1.0
+            cost_triaged = float(res["triaged_cost_per_read"])
+            cost_untriaged = err_all * c_fp
 
-                # Policy A: ALL reads below tau_a (Review + Reject bands) escalated to cmscan
-                routed_all = max_p < tau_a
-                hyb_pred_all = np.where(routed_all, inf_std_pred, pred_cls)
-                hyb_acc_all = float(accuracy_score(y_true, hyb_pred_all))
-                frac_routed_all = float(np.mean(routed_all))
-                hyb_cm_cpu_ms_all = frac_routed_all * cm_ms_per_seq
+            hyb_pred = np.where(routed_mask, inf_std_pred, pred_cls)
+            hyb_acc = float(accuracy_score(y_true, hyb_pred))
+            frac_routed = float(np.mean(routed_mask))
+            hyb_cm_cpu_ms = frac_routed * cm_ms_per_seq
 
-                # Policy B: Review-band ONLY routed to cmscan; REJECT_NOVEL (< tau_r) stays abstained
-                frac_rev = float(np.mean(rev_mask))
-                frac_rej = float(np.mean(rej_mask))
-                hyb_pred_rev = np.where(rev_mask, inf_std_pred, np.where(acc_mask, pred_cls, "ABSTAINED"))
-                rev_overall_acc = float(accuracy_score(y_true, hyb_pred_rev))
-                non_abst = ~rej_mask
-                rev_sel_acc = float(np.mean(hyb_pred_rev[non_abst] == y_true[non_abst])) if np.any(non_abst) else 1.0
-                rev_cm_cpu_ms = frac_rev * cm_ms_per_seq
+            closed_grid.append({
+                "C_FP": c_fp,
+                "C_review": c_rev,
+                "review_to_FP_ratio": c_rev / c_fp,
+                "tau_accept": tau_a,
+                "tau_reject": None,
+                "accept_coverage": float(res["accepted_fraction"]),
+                "review_rate": float(res["review_fraction"]),
+                "reject_rate": float(res["rejected_fraction"]),
+                "accepted_accuracy": acc_acc,
+                "triaged_cost_per_read": cost_triaged,
+                "untriaged_cost_per_read": float(cost_untriaged),
+                "cost_reduction_pct": float((cost_untriaged - cost_triaged) / max(1e-12, cost_untriaged) * 100.0),
+                "hybrid_mvmgb_cmscan_acc": hyb_acc,
+                "cmscan_alone_acc": cm_alone_acc,
+                "cmscan_fraction_routed": frac_routed,
+                "hybrid_cmscan_ms_per_read": float(hyb_cm_cpu_ms),
+                "hybrid_e2e_ms_per_read": float(mv_batch_ms + hyb_cm_cpu_ms),
+                "cmscan_alone_ms_per_read": float(cm_ms_per_seq),
+            })
 
-                sensitivity_grid.append({
-                    "C_FP": c_fp,
-                    "C_FN": c_fn,
-                    "C_review": c_rev,
-                    "FN_to_FP_ratio": c_fn / c_fp,
-                    "tau_accept": float(tau_a),
-                    "tau_reject": float(tau_r),
-                    "accept_coverage": float(res["accepted_fraction"]),
-                    "review_rate": float(res["review_fraction"]),
-                    "reject_rate": float(res["rejected_fraction"]),
-                    "accepted_accuracy": acc_acc,
-                    "triaged_cost_per_read": cost_triaged,
-                    "untriaged_cost_per_read": float(cost_untriaged),
-                    "cost_reduction_pct": float((cost_untriaged - cost_triaged) / max(1e-12, cost_untriaged) * 100.0),
-                    "reject_penalty_multiplier": 1.0,
-                    "hybrid_mvmgb_cmscan_acc": hyb_acc_all,
-                    "cmscan_alone_acc": cm_alone_acc,
-                    "cmscan_fraction_routed": frac_routed_all,
-                    "hybrid_cmscan_ms_per_read": float(hyb_cm_cpu_ms_all),
-                    "hybrid_e2e_ms_per_read": float(mv_batch_ms + hyb_cm_cpu_ms_all),
-                    "cmscan_alone_ms_per_read": float(cm_ms_per_seq),
-                    "review_only_fallback": {
-                        "review_band_fraction": frac_rev,
-                        "reject_abstained_fraction": frac_rej,
-                        "overall_acc_with_abstained_as_error": rev_overall_acc,
-                        "selective_acc_among_non_abstained": rev_sel_acc,
-                        "review_only_cmscan_ms_per_read": float(rev_cm_cpu_ms),
-                        "review_only_e2e_ms_per_read": float(mv_batch_ms + rev_cm_cpu_ms),
-                    },
-                })
+    # B. Open-world two-stage Option-A Bayes cost sensitivity across (C_FN, C_review) on Rfam 177 (P(known)=0.70)
+    os177_d = np.load(RAW_DIR / "177_openset_artifacts.npz", allow_pickle=True)
+    knn_177 = compute_split_conformal_knn(os177_d, split_label="rfam177", k=5)
+    p_conf_c = conformal_knn_pvalues(knn_177["knn_cal"], knn_177["knn_c"])
+    p_conf_n = conformal_knn_pvalues(knn_177["knn_cal"], knn_177["knn_n"])
+    classes_177 = np.asarray(os177_d["classes"])
+    probs_c_177 = os177_d["probs_closed"].astype(np.float64)
+    probs_n_177 = os177_d["probs_nov"].astype(np.float64)
+    corr_c_177 = (classes_177[np.argmax(probs_c_177, axis=1)] == np.asarray(os177_d["y_te_closed"]))
+    mp_c_177 = np.max(probs_c_177, axis=1)
+    mp_n_177 = np.max(probs_n_177, axis=1)
 
-    # Clean single-model within-corpus open-world prevalence evaluation (zero cross-corpus mixing!)
+    rng_ow = np.random.RandomState(42)
+    n_k_177 = len(mp_c_177)
+    n_nov_70 = int(round(n_k_177 * 0.30 / 0.70))
+    nov_sub = rng_ow.randint(0, len(mp_n_177), size=n_nov_70)
+
+    ow_is_corr = np.concatenate([corr_c_177, np.zeros(n_nov_70, dtype=bool)])
+    ow_is_known = np.concatenate([np.ones(n_k_177, dtype=bool), np.zeros(n_nov_70, dtype=bool)])
+    ow_confs = np.concatenate([mp_c_177, mp_n_177[nov_sub]])
+    ow_ood_alpha10 = np.concatenate([p_conf_c <= 0.10, p_conf_n[nov_sub] <= 0.10])
+
+    open_world_grid = []
+    for c_fn in [1.0, 2.0, 5.0, 10.0]:
+        for c_rev in [0.5, 1.0, 2.0]:
+            tau_a = float(derive_chow_threshold(C_fp=10.0, C_review=c_rev))
+            res_ow = compute_triage_expected_cost(
+                is_correct=ow_is_corr,
+                confidences=ow_confs,
+                tau_accept=tau_a,
+                C_fp=10.0,
+                C_fn=c_fn,
+                C_review=c_rev,
+                C_reject_base=0.0,
+                is_known=ow_is_known,
+                ood_flags=ow_ood_alpha10,
+            )
+            acc_m = (~ow_ood_alpha10) & (ow_confs >= tau_a)
+            sel_acc = float(np.mean(ow_is_corr[acc_m])) if np.any(acc_m) else 1.0
+            untriaged_ow = float(res_ow["untriaged_error_cost_per_read"])
+            triaged_ow = float(res_ow["triaged_cost_per_read"])
+            open_world_grid.append({
+                "C_FP": 10.0,
+                "C_FN": c_fn,
+                "C_review": c_rev,
+                "FN_to_FP_ratio": c_fn / 10.0,
+                "tau_accept": tau_a,
+                "conformal_alpha": 0.10,
+                "accept_coverage": float(res_ow["accepted_fraction"]),
+                "review_rate": float(res_ow["review_fraction"]),
+                "reject_rate": float(res_ow["rejected_fraction"]),
+                "accepted_selective_precision": sel_acc,
+                "triaged_cost_per_read": triaged_ow,
+                "untriaged_cost_per_read": untriaged_ow,
+                "cost_reduction_pct": float((untriaged_ow - triaged_ow) / max(1e-12, untriaged_ow) * 100.0),
+            })
+
     prev_177 = _evaluate_single_model_prevalence("177_openset_artifacts.npz", "rfam177")
     prev_177_clan = _evaluate_single_model_prevalence("rfam177_clan_held_out_openset_artifacts.npz", "rfam177_clan_held_out")
 
     out = {
+        "triage_formulation": "option_a_two_way_closed_set_chow_plus_upstream_split_conformal_knn",
         "reference_costs": {"C_FP": 10.0, "C_FN": 2.0, "C_review": 1.0},
         "reference_tau_star": ref_tau_star,
-        "reference_tau_reject": float(ref_tau_reject),
-        "reject_penalty_accounting": "exact_1.0_C_FN_on_closed_set_known_reads",
-        "sensitivity_grid": sensitivity_grid,
+        "reference_tau_reject": None,
+        "sensitivity_grid": closed_grid,
+        "open_world_cost_grid_rfam177_p70": open_world_grid,
         "single_model_open_world_prevalence": {
             "rfam177": prev_177,
             "rfam177_clan_held_out": prev_177_clan,
         },
-        "cross_corpus_mixing_removed_in_r2": True,
     }
     (RAW_DIR / "d1_cost_triage.json").write_text(json.dumps(out, indent=2))
-    print(f"  Evaluated {len(sensitivity_grid)} cost grid rows (tau*={ref_tau_star:.3f}). Ref triaged cost={sensitivity_grid[4]['triaged_cost_per_read']:.4f} vs untriaged={sensitivity_grid[4]['untriaged_cost_per_read']:.4f}")
+    ref_row = next(r for r in closed_grid if r["C_FP"] == 10.0 and r["C_review"] == 1.0)
+    print(f"  Evaluated {len(closed_grid)} closed-set rows + {len(open_world_grid)} open-world rows (tau*={ref_tau_star:.3f}). Ref closed cost={ref_row['triaged_cost_per_read']:.4f} vs untriaged={ref_row['untriaged_cost_per_read']:.4f} ({ref_row['cost_reduction_pct']:.1f}% savings)")
     return out
 
 
@@ -1025,9 +1154,43 @@ def run_xai_and_motifs():
 
     audel_shap, audel_rand, del_curve_s, del_curve_r = eval_curve(mode="deletion")
     auins_shap, auins_rand, ins_curve_s, ins_curve_r = eval_curve(mode="insertion")
-    print(f"  Faithfulness AU-DEL: TreeSHAP={audel_shap:.4f} vs Random={audel_rand:.4f} | AU-INS: TreeSHAP={auins_shap:.4f} vs Random={auins_rand:.4f}")
+    print(f"  Faithfulness (1/K) AU-DEL: TreeSHAP={audel_shap:.4f} vs Random={audel_rand:.4f} | AU-INS: TreeSHAP={auins_shap:.4f} vs Random={auins_rand:.4f}")
 
-    # C. In-Silico Motif Masking WITH and WITHOUT View 3 (R2-3 circularity control!)
+    # In-manifold empirical marginal block replacement baseline (drawn from OOF training simplex)
+    Z_oof42 = seed42_st.oof_meta_features_
+    def eval_curve_inmanifold(steps_fractions=(0, 1, 2, 3, 4), mode="deletion", n_draws: int = 16):
+        curves_shap_all, curves_rand_all = [], []
+        for d_i in range(n_draws):
+            bg_idx = rng.randint(0, len(Z_oof42), size=len(Z_sub))
+            Z_bg = Z_oof42[bg_idx]
+            cs_d, cr_d = [], []
+            for step in steps_fractions:
+                Z_s = Z_sub.copy() if mode == "deletion" else Z_bg.copy()
+                Z_r = Z_sub.copy() if mode == "deletion" else Z_bg.copy()
+                for n_i in range(len(Z_sub)):
+                    chosen_s = order_desc[n_i, :step]
+                    chosen_r = rng.choice(4, size=step, replace=False) if step > 0 else []
+                    for v in chosen_s:
+                        Z_s[n_i, v * K : (v + 1) * K] = Z_bg[n_i, v * K : (v + 1) * K] if mode == "deletion" else Z_sub[n_i, v * K : (v + 1) * K]
+                    for v in chosen_r:
+                        Z_r[n_i, v * K : (v + 1) * K] = Z_bg[n_i, v * K : (v + 1) * K] if mode == "deletion" else Z_sub[n_i, v * K : (v + 1) * K]
+                p_s = seed42_st.meta_learner_.predict_proba(Z_s)[np.arange(len(Z_sub)), pred_sub]
+                p_r = seed42_st.meta_learner_.predict_proba(Z_r)[np.arange(len(Z_sub)), pred_sub]
+                cs_d.append(float(np.mean(p_s)))
+                cr_d.append(float(np.mean(p_r)))
+            curves_shap_all.append(cs_d)
+            curves_rand_all.append(cr_d)
+        mean_cs = np.mean(curves_shap_all, axis=0).tolist()
+        mean_cr = np.mean(curves_rand_all, axis=0).tolist()
+        xs = np.array(steps_fractions) / 4.0
+        auc_fn = getattr(np, "trapezoid", getattr(np, "trapz", None))
+        return float(auc_fn(mean_cs, xs)), float(auc_fn(mean_cr, xs)), mean_cs, mean_cr
+
+    audel_in_shap, audel_in_rand, del_in_s, del_in_r = eval_curve_inmanifold(mode="deletion")
+    auins_in_shap, auins_in_rand, ins_in_s, ins_in_r = eval_curve_inmanifold(mode="insertion")
+    print(f"  Faithfulness (In-Manifold) AU-DEL: TreeSHAP={audel_in_shap:.4f} vs Random={audel_in_rand:.4f} | AU-INS: TreeSHAP={auins_in_shap:.4f} vs Random={auins_in_rand:.4f}")
+
+    # C. In-Silico Motif Masking WITH and WITHOUT View 3 (circularity control!)
     tr_v_nov3 = {"view1_tfidf": seq_tr, "view2_nv": v2_tr, "view4_bsp": v4_tr}
     te_v_nov3 = {"view1_tfidf": seq_te, "view2_nv": v2_te, "view4_bsp": v4_te}
     st_nov3 = MultiViewStacking(drop_view3=True, random_state=42).fit(tr_v_nov3, y_tr)
@@ -1039,7 +1202,7 @@ def run_xai_and_motifs():
         ("ribozyme", "CUGAUGAG"),
         ("tRNA", "UUCGA"),
         ("miRNA", "UCAC"),
-        ("5S_rRNA", "CCAUAC"),
+        ("5S_rRNA", "GUACU"),
     ]
     masking_results = []
     for target_cls, motif in motif_probes:
@@ -1139,7 +1302,7 @@ def run_xai_and_motifs():
         enrichment_test("CUGA", "CD-box"),
         enrichment_test("UUCGA", "tRNA"),
         enrichment_test("UCAC", "miRNA"),
-        enrichment_test("CCAUAC", "5S_rRNA"),
+        enrichment_test("GUACU", "5S_rRNA"),
     ]
     for er in enrich_rows:
         print(f"  Enrich '{er['motif']}' in {er['class']}: naive_p={er['naive_fisher_p']:.2e} -> cl_p={er['cluster_fisher_p']:.2e} (perm_p={er['cluster_perm_p']:.4f}) | dinuc_shuf_p={er['dinuc_shuffled_cluster_p']:.3f}")
@@ -1147,7 +1310,7 @@ def run_xai_and_motifs():
     # E. Real Empirical Grounding Against /home/abdelbasset/Downloads/Rfam.seed.gz Stockholm #=GC SS_cons
     targets_rfam = {
         "RF00016": ("CD-box", "UGAUG"),
-        "RF00001": ("5S_rRNA", "CCAUAC"),
+        "RF00001": ("5S_rRNA", "GUACU"),
         "RF00005": ("tRNA", "UUCGA"),
         "RF00008": ("ribozyme", "CUGA"),
         "RF00644": ("miRNA", "UCAC"),
@@ -1231,6 +1394,14 @@ def run_xai_and_motifs():
             "deletion_curve_random": del_curve_r,
             "insertion_curve_shap": ins_curve_s,
             "insertion_curve_random": ins_curve_r,
+            "au_del_treeshap_inmanifold": audel_in_shap,
+            "au_del_random_inmanifold": audel_in_rand,
+            "au_ins_treeshap_inmanifold": auins_in_shap,
+            "au_ins_random_inmanifold": auins_in_rand,
+            "deletion_curve_shap_inmanifold": del_in_s,
+            "deletion_curve_random_inmanifold": del_in_r,
+            "insertion_curve_shap_inmanifold": ins_in_s,
+            "insertion_curve_random_inmanifold": ins_in_r,
         },
         "in_silico_motif_masking": masking_results,
         "cluster_aware_enrichment": enrich_rows,

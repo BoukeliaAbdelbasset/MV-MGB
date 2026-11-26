@@ -48,7 +48,11 @@ import tempfile
 SPLITS_DIR = os.path.join(REPO_ROOT, "splits")
 ARTIFACTS_DIR = os.path.join(REPO_ROOT, "artifacts")
 WORK_DIR = os.environ.get("MV_MGB_WORK_DIR", os.path.join(tempfile.gettempdir(), "phase1_work"))
-MMSEQS_BIN = os.environ.get("MMSEQS_BIN", "mmseqs")
+MMSEQS_BIN = (
+    os.environ.get("MMSEQS_BIN")
+    or shutil.which("mmseqs")
+    or "/home/abdelbasset/.cache/rattler/cache/pkgs/mmseqs2-18.8cc5c-hd6d6fdc_0/bin/mmseqs"
+)
 CDHIT_EST_BIN = os.environ.get("CDHIT_EST_BIN", "/usr/bin/cd-hit-est")
 RFAM_SEED_GZ = os.environ.get("MV_MGB_RFAM_SEED", "/home/abdelbasset/Downloads/Rfam.seed.gz")
 
@@ -64,6 +68,62 @@ _GLOBAL_TR_SEQS: list[str] = []
 _GLOBAL_TR_LENS: np.ndarray | None = None
 _GLOBAL_TE_SEQS: list[str] = []
 _GLOBAL_CAND_MAP: dict[int, list[int]] = {}
+_GLOBAL_CC_SEQS: list[str] = []
+_GLOBAL_CC_LENS: np.ndarray | None = None
+
+
+def _worker_edlib_cc_edges(i_range: range) -> list[tuple[int, int]]:
+    """Find all pairs (i < j) with exact Edlib NW global identity >= 0.70."""
+    seqs = _GLOBAL_CC_SEQS
+    lens = _GLOBAL_CC_LENS
+    n = len(seqs)
+    edges = []
+    for i in i_range:
+        si = seqs[i]
+        li = int(lens[i])
+        min_l = int(np.ceil(0.70 * li))
+        max_l = int(np.floor(li / 0.70))
+        for j in range(i + 1, n):
+            lj = int(lens[j])
+            if lj < min_l or lj > max_l:
+                continue
+            mx = li if li >= lj else lj
+            max_ed = int(np.floor(0.30 * mx))
+            d = edlib.align(si, seqs[j], mode="NW", task="distance", k=max_ed)["editDistance"]
+            if d != -1 and (1.0 - d / float(mx)) >= 0.70:
+                edges.append((i, j))
+    return edges
+
+
+def _build_edlib_70_cc_map(uids: list[str], all_seqs: list[str]) -> dict[str, int]:
+    """Exact connected-component clustering under global Edlib NW identity >= 0.70."""
+    global _GLOBAL_CC_SEQS, _GLOBAL_CC_LENS
+    _GLOBAL_CC_SEQS = [canonicalize_rna(s) for s in all_seqs]
+    _GLOBAL_CC_LENS = np.array([len(s) for s in _GLOBAL_CC_SEQS], dtype=np.int32)
+    n = len(_GLOBAL_CC_SEQS)
+    chunks = [range(k, min(n, k + 200)) for k in range(0, n, 200)]
+    edges = []
+    with ProcessPoolExecutor(max_workers=24) as exc:
+        for res_e in exc.map(_worker_edlib_cc_edges, chunks):
+            edges.extend(res_e)
+    parent = list(range(n))
+
+    def find(x: int) -> int:
+        while parent[x] != x:
+            parent[x] = parent[parent[x]]
+            x = parent[x]
+        return x
+
+    for u, v in edges:
+        ru, rv = find(u), find(v)
+        if ru != rv:
+            if ru < rv:
+                parent[rv] = ru
+            else:
+                parent[ru] = rv
+    comps = np.array([find(i) for i in range(n)], dtype=np.int64)
+    _, inv = np.unique(comps, return_inverse=True)
+    return {uid: int(cid) for uid, cid in zip(uids, inv.tolist())}
 
 
 def _worker_exact_all_vs_all_nw(args: tuple[int, list[int] | None]) -> float:
@@ -543,43 +603,53 @@ def step3_homology_clustered_splits(all_datasets_data: dict) -> dict:
             c80_map = _parse_cdhit_clstr(clstr_80_file)
         assert len(c80_map) == len(uids), f"80% cluster map mismatch {len(c80_map)} != {len(uids)}"
 
-        # --- B. 70% MMseqs2 Connected Component Clustering ---
-        c70_prefix = os.path.join(WORK_DIR, f"{ds_name}_clust70")
-        c70_tsv = c70_prefix + "_cluster.tsv"
-        c70_tmp = os.path.join(WORK_DIR, f"tmp_c70_{ds_name}")
-        if not os.path.exists(c70_tsv):
+        # --- B. 70% Connected Component Clustering ---
+        if ds_name == "dataset1":
             t0 = time.time()
-            print(f"[{ds_name}] Running MMseqs2 70% clustering (--min-seq-id 0.70 --seq-id-mode 2 --cov-mode 0 -c 0.70 --cluster-mode 1)...")
-            subprocess.run(
-                [
-                    MMSEQS_BIN, "easy-cluster", fa_path, c70_prefix, c70_tmp,
-                    "--min-seq-id", "0.70",
-                    "--seq-id-mode", "2",
-                    "--cov-mode", "0",
-                    "-c", "0.70",
-                    "-k", "7",
-                    "-s", "7.5",
-                    "--cluster-mode", "1",
-                    "--threads", "24",
-                    "-v", "1",
-                ],
-                check=True,
+            print(f"[{ds_name}] Running exact all-vs-all Edlib NW >= 0.70 connected-component clustering...")
+            c70_map = _build_edlib_70_cc_map(uids, all_seqs)
+            c70_tool_desc = (
+                "Exact all-vs-all Edlib Needleman-Wunsch global identity >= 0.70 "
+                "connected-component clustering (eliminating star-clustering homolog leakage)"
             )
-            print(f"  Completed MMseqs2 70% in {time.time() - t0:.1f}s")
+            print(f"  Completed exact Edlib 70% CC ({len(set(c70_map.values()))} clusters) in {time.time() - t0:.1f}s")
         else:
-            print(f"[{ds_name}] Reused completed MMseqs2 70% clustering: {c70_tsv}")
-        c70_map = _parse_mmseqs_cluster_tsv(c70_tsv)
+            c70_prefix = os.path.join(WORK_DIR, f"{ds_name}_clust70")
+            c70_tsv = c70_prefix + "_cluster.tsv"
+            c70_tmp = os.path.join(WORK_DIR, f"tmp_c70_{ds_name}")
+            if not os.path.exists(c70_tsv):
+                t0 = time.time()
+                print(f"[{ds_name}] Running MMseqs2 70% clustering (--min-seq-id 0.70 --seq-id-mode 2 --cov-mode 0 -c 0.70 --cluster-mode 1)...")
+                subprocess.run(
+                    [
+                        MMSEQS_BIN, "easy-cluster", fa_path, c70_prefix, c70_tmp,
+                        "--min-seq-id", "0.70",
+                        "--seq-id-mode", "2",
+                        "--cov-mode", "0",
+                        "-c", "0.70",
+                        "-k", "7",
+                        "-s", "7.5",
+                        "--cluster-mode", "1",
+                        "--threads", "24",
+                        "-v", "1",
+                    ],
+                    check=True,
+                )
+                print(f"  Completed MMseqs2 70% in {time.time() - t0:.1f}s")
+            else:
+                print(f"[{ds_name}] Reused completed MMseqs2 70% clustering: {c70_tsv}")
+            c70_map = _parse_mmseqs_cluster_tsv(c70_tsv)
+            c70_tool_desc = (
+                "MMseqs2 v18.8cc5c easy-cluster (--min-seq-id 0.70 --seq-id-mode 2 "
+                "--cov-mode 0 -c 0.70 --cluster-mode 1); used because CD-HIT-EST v4.8.1 "
+                "enforces hard compile minimum c >= 0.80"
+            )
         assert len(c70_map) == len(uids), f"70% cluster map mismatch {len(c70_map)} != {len(uids)}"
 
         # Partition & export splits for BOTH 80% and 70%
         for thresh_tag, thresh_val, tool_desc, cl_map in [
             ("cdhit80", 0.80, "CD-HIT-EST v4.8.1 (-c 0.80 -n 5)", c80_map),
-            (
-                "clust70",
-                0.70,
-                "MMseqs2 v18.8cc5c easy-cluster (--min-seq-id 0.70 --seq-id-mode 2 --cov-mode 0 -c 0.70 --cluster-mode 1); used because CD-HIT-EST v4.8.1 enforces hard compile minimum c >= 0.80",
-                c70_map,
-            ),
+            ("clust70", 0.70, c70_tool_desc, c70_map),
         ]:
             # Check original split cluster leakage
             orig_clusters = np.array([cl_map[u] for u in uids], dtype=np.int64)

@@ -27,11 +27,11 @@ def main():
     parser.add_argument("--max-test", type=int, default=None,
                         help="Max test sequences to evaluate.")
     parser.add_argument("--tau-accept", type=float, default=None,
-                        help="Chow triage acceptance threshold tau_accept (default: 0.90; C_FP=10, C_review=1).")
+                        help="Chow triage acceptance threshold tau_accept = 1 - C_review/C_FP (default: 0.90).")
     parser.add_argument("--tau-review", type=float, default=None,
                         help="Deprecated alias for --tau-accept (retained for backwards compatibility).")
-    parser.add_argument("--tau-reject", type=float, default=0.50,
-                        help="Chow triage reject threshold.")
+    parser.add_argument("--tau-reject", type=float, default=None,
+                        help="Optional lower-confidence rejection override (default: None).")
     parser.add_argument("--output", "-o", type=str, default=None,
                         help="Optional CSV output file for predictions.")
     args = parser.parse_args()
@@ -62,7 +62,8 @@ def main():
     # Triage summary
     triage = model.predict_triage(seq_te, tau_accept=tau_accept, tau_reject=args.tau_reject)
     actions = [t.action for t in triage]
-    print(f"Bayesian Chow Triage Distribution (tau_accept={tau_accept:.2f}, tau_reject={args.tau_reject:.2f}):")
+    rej_str = f", tau_reject={args.tau_reject:.2f}" if args.tau_reject is not None else " (two-way closed-set Accept/Defer)"
+    print(f"Bayesian Chow Triage Distribution (tau_accept={tau_accept:.2f}{rej_str}):")
     for act in ["ACCEPT", "HUMAN_REVIEW", "REJECT_NOVEL"]:
         count = actions.count(act)
         print(f"  {act:<14}: {count:5d} ({count/len(actions)*100:5.2f}%)")

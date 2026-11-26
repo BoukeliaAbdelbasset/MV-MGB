@@ -31,9 +31,11 @@ FORBIDDEN_PATTERNS = [
     (r"\bcausally\b|\bcausal\b", "Forbidden causal claim outside correlational/feature-ablation framing."),
     (r"\bautonomous(ly)?\b", "Forbidden 'autonomous' exaggeration for decision-support triage."),
     (r"Constitutional Law|MVBDSource|claims_turner_improves_tier1", "Leaked internal engineering/prompt artifact."),
-    (r"0\.1758|60\.6\\%|358\.9|550\.4", "Stale R1 triage/cost calculation (replaced by 1.0 * C_FN & single-corpus OOD)."),
+    (r"0\.1758|60\.6\\%|358\.9|550\.4", "Stale triage/cost calculation (replaced by Option A Chow rule)."),
     (r"10\.1016/j\.compag\.2026|10\.1007/s11694-026|10\.1016/j\.optlaseng\.2026", "Off-topic agricultural/optics DOI still present outside verbatim quote."),
-    (r"li2026identity|li2026latency|ahmed2026xai|nayanajith2026edge|manzoor2026temporal|hou2026diffusion", "Off-topic R1 BibTeX key still cited."),
+    (r"li2026identity|li2026latency|ahmed2026xai|nayanajith2026edge|manzoor2026temporal|hou2026diffusion", "Off-topic BibTeX key still cited."),
+    (r"\bR0\b|\bR1\b|\bR2\b|\bR3\b|Revision\s+R[0123]|Major\s+Revision\s+R[0123]|BLOCKERS\.md|references_R2\.bib|manuscript_R[0123]|supplement_R[0123]", "Internal revision-round jargon leaked into deliverable."),
+    (r"\u2013(tau|dataset|fasta|output|demo|verify)", "Unicode en-dash before CLI flag (use ASCII double-hyphen)."),
 ]
 
 # Mandatory verbatim anchor phrases from the REAL Reviewer 1 (12 pts) & Reviewer 2 (6 pts) PDF
@@ -59,7 +61,7 @@ REAL_REVIEWER_ANCHORS = {
 }
 
 
-def check_tex_files(paths: list[Path]) -> list[str]:
+def check_tex_files(paths: list[Path], rebuttal_path: Path | None = None) -> list[str]:
     errors = []
     for p in paths:
         if not p.exists():
@@ -69,6 +71,30 @@ def check_tex_files(paths: list[Path]) -> list[str]:
         for pat, msg in FORBIDDEN_PATTERNS:
             if re.search(pat, txt):
                 errors.append(f"[{p.name}] {msg} (matched: {pat})")
+    if rebuttal_path is not None and rebuttal_path.exists():
+        raw = rebuttal_path.read_text(encoding="utf-8", errors="ignore")
+        # Strip verbatim reviewer blocks when checking author prose; also exempt quoted error citations
+        non_rev = re.sub(r"\\begin\{reviewercomment\}.*?\\end\{reviewercomment\}", "", raw, flags=re.DOTALL)
+        non_quoted = re.sub(r"``.*?''|\\texttt\{[^{}]*(?:\{[^{}]*\}[^{}]*)*\}", "", non_rev, flags=re.DOTALL)
+        for pat, msg in FORBIDDEN_PATTERNS:
+            # Always check strict leak/DOI/stale-triage patterns across all non-reviewer rebuttal prose
+            strict_reb = pat in {
+                r"Table\s*\?\?|Eq\.\s*\(\?\?\)|Figure\s*\?\?",
+                r"Table\s+S-(Biophys|Confounders|Calib|Cost)",
+                r"\\\$10\b",
+                r"1\.93\s*\\times\s*10\^\{-11\}",
+                r"\bcausally\b|\bcausal\b",
+                r"\bautonomous(ly)?\b",
+                r"Constitutional Law|MVBDSource|claims_turner_improves_tier1",
+                r"0\.1758|60\.6\\%|358\.9|550\.4",
+                r"10\.1016/j\.compag\.2026|10\.1007/s11694-026|10\.1016/j\.optlaseng\.2026",
+                r"li2026identity|li2026latency|ahmed2026xai|nayanajith2026edge|manzoor2026temporal|hou2026diffusion",
+                r"\bR0\b|\bR1\b|\bR2\b|\bR3\b|Revision\s+R[0123]|Major\s+Revision\s+R[0123]|BLOCKERS\.md|references_R2\.bib|manuscript_R[0123]|supplement_R[0123]",
+                r"\u2013(tau|dataset|fasta|output|demo|verify)",
+            }
+            target_txt = non_rev if strict_reb else non_quoted
+            if re.search(pat, target_txt):
+                errors.append(f"[{rebuttal_path.name}] {msg} (matched: {pat})")
     return errors
 
 
@@ -122,69 +148,67 @@ def check_compiled_pdfs(pdf_paths: list[Path]) -> list[str]:
         full_text = _extract_pdf_text(p)
         if re.search(r"(Table|Figure|Fig\.|Section|Eq\.|Supplementary)\s*\(?\?\?\)?|\?\?", full_text):
             errors.append(f"[{p.name}] Rendered PDF contains unresolved '??' reference!")
+        if re.search(r"503062doi:|1905\.06515\s+arXiv:", full_text):
+            errors.append(f"[{p.name}] Rendered PDF contains BibTeX punctuation/duplicate arXiv glitch!")
+        if re.search(r"\b(?:R0|R1|R2|R3)\b|Revision\s+R[0123]|BLOCKERS\.md|references_R2", full_text):
+            if p.name != "manuscript_diff.pdf":
+                errors.append(f"[{p.name}] Rendered PDF leaks internal revision-round jargon!")
+        if p.name == "manuscript_blinded.pdf":
+            if re.search(r"(lebsir|boukelia|guelma|crbt|algeria|23724491)", full_text, re.IGNORECASE):
+                errors.append(f"[{p.name}] Blinded PDF leaks author, affiliation, or archive ID!")
+    return errors
+
+
+def check_highlights(highlights_txt: Path) -> list[str]:
+    errors = []
+    if not highlights_txt.exists():
+        return [f"Missing highlights file: {highlights_txt}"]
+    lines = [ln.strip() for ln in highlights_txt.read_text(encoding="utf-8").splitlines() if ln.strip()]
+    bullets = [re.sub(r"^[-*•]\s*", "", ln) for ln in lines if not ln.startswith("#")]
+    if not (3 <= len(bullets) <= 5):
+        errors.append(f"[{highlights_txt.name}] Expected 3-5 highlight bullets, found {len(bullets)}.")
+    for idx, b in enumerate(bullets, 1):
+        if len(b) > 85:
+            errors.append(f"[{highlights_txt.name}] Bullet {idx} exceeds 85 chars ({len(b)} chars): {b}")
     return errors
 
 
 def main():
     root = Path(__file__).resolve().parents[1]
-    r2_dir = root.parent / "Manuscripts" / "Revision_R2"
-    if (r2_dir / "latex_source" / "manuscript_R2.tex").exists():
-        tex_base = r2_dir / "latex_source"
-        pdf_base = r2_dir
-        tex_files = [
-            tex_base / "manuscript_R2.tex",
-            tex_base / "supplement_R2.tex",
-            tex_base / "cover_letter_R2.tex",
-            tex_base / "title_page_R2.tex",
-            tex_base / "manuscript_R2_blinded.tex",
-        ]
-        bib_file = tex_base / "references_R2.bib"
-        reb_file = tex_base / "response_to_reviewers_R2.tex"
-        pdf_files = [
-            pdf_base / "manuscript_R2.pdf",
-            pdf_base / "manuscript_R2_blinded.pdf",
-            pdf_base / "manuscript_R2_diff.pdf",
-            pdf_base / "supplement_R2.pdf",
-            pdf_base / "response_to_reviewers_R2.pdf",
-            pdf_base / "cover_letter_R2.pdf",
-            pdf_base / "title_page_R2.pdf",
-        ]
-    elif (root.parent / "Manuscripts" / "Revision_R1" / "latex_source" / "manuscript_R1.tex").exists():
-        tex_base = root.parent / "Manuscripts" / "Revision_R1" / "latex_source"
-        pdf_base = root.parent / "Manuscripts" / "Revision_R1"
-        tex_files = [tex_base / "manuscript_R1.tex", tex_base / "supplement_R1.tex", tex_base / "cover_letter_R1.tex"]
-        bib_file = tex_base / "references.bib"
-        reb_file = tex_base / "response_to_reviewers.tex"
-        pdf_files = [
-            pdf_base / "manuscript_R1.pdf",
-            pdf_base / "supplement_R1.pdf",
-            pdf_base / "response_to_reviewers.pdf",
-            pdf_base / "cover_letter_R1.pdf",
-        ]
-    else:
-        tex_base = Path(".")
-        pdf_base = Path(".")
-        tex_files = [tex_base / "manuscript_R1.tex", tex_base / "supplement_R1.tex", tex_base / "cover_letter_R1.tex"]
-        bib_file = tex_base / "references.bib"
-        reb_file = tex_base / "response_to_reviewers.tex"
-        pdf_files = [
-            pdf_base / "manuscript_R1.pdf",
-            pdf_base / "supplement_R1.pdf",
-            pdf_base / "response_to_reviewers.pdf",
-            pdf_base / "cover_letter_R1.pdf",
-        ]
+    rev_dir = root.parent / "Manuscripts" / "Major_Revision"
+    tex_base = rev_dir / "latex_source"
+    pdf_base = rev_dir
+    tex_files = [
+        tex_base / "manuscript.tex",
+        tex_base / "manuscript_blinded.tex",
+        tex_base / "supplement.tex",
+        tex_base / "cover_letter.tex",
+        tex_base / "title_page.tex",
+    ]
+    bib_file = tex_base / "references.bib"
+    reb_file = tex_base / "response_to_reviewers.tex"
+    pdf_files = [
+        pdf_base / "manuscript.pdf",
+        pdf_base / "manuscript_blinded.pdf",
+        pdf_base / "manuscript_diff.pdf",
+        pdf_base / "supplement.pdf",
+        pdf_base / "response_to_reviewers.pdf",
+        pdf_base / "cover_letter.pdf",
+        pdf_base / "title_page.pdf",
+    ]
     errors = []
-    errors += check_tex_files(tex_files)
+    errors += check_tex_files(tex_files, rebuttal_path=reb_file)
     errors += check_bibtex(bib_file)
     errors += check_rebuttal_verbatim(reb_file)
     errors += check_compiled_pdfs(pdf_files)
+    errors += check_highlights(pdf_base / "highlights.txt")
 
     if errors:
         print(f"\nAUDIT FAILED ({len(errors)} violation(s)):", file=sys.stderr)
         for e in errors:
             print(f"  - {e}", file=sys.stderr)
         sys.exit(1)
-    print("\nALL LATEX, BIBTEX & VERBATIM REBUTTAL CHECKS PASSED (0 violations).")
+    print("\nALL LATEX, BIBTEX, HIGHLIGHTS & VERBATIM REBUTTAL CHECKS PASSED (0 violations).")
 
 
 if __name__ == "__main__":

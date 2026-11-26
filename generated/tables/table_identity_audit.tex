@@ -1,13 +1,29 @@
-\begin{tabular}{llccccccc}
+\begin{tabular}{llcccccccc}
 \toprule
-\textbf{Benchmark} & \textbf{Alignment Engine} & \textbf{Test $N$} & \textbf{Median} & \textbf{P75} & \textbf{P90} & \textbf{P95} & \textbf{Max} & \textbf{Mean $\pm$ SD} \\
+\textbf{Benchmark / Split} & \textbf{Alignment Engine} & \textbf{Test $N$} & \textbf{Median} & \textbf{P75} & \textbf{P90} & \textbf{P95} & \textbf{Max} & \textbf{Mean $\pm$ SD$^*$} & \textbf{Leaks ($\ge 70\%$)} \\
 \midrule
-Dataset 1 & Exact Edlib & 2,253 & 73.8\% & 78.3\% & 81.8\% & 84.5\% & 98.4\% & 72.7 $\pm$ 7.9\% \\
-Dataset 1-ND & Exact Edlib & 2,189 & 73.6\% & 78.0\% & 81.5\% & 84.4\% & 98.4\% & 72.5 $\pm$ 7.9\% \\
-Dataset 2 & Exact Edlib & 13,646 & 71.5\% & 74.8\% & 77.1\% & 78.2\% & 90.1\% & 70.7 $\pm$ 5.5\% \\
-Rfam 41 & Exact Edlib & 16,521 & 83.8\% & 90.0\% & 93.7\% & 95.6\% & 99.3\% & 83.1 $\pm$ 8.7\% \\
-Rfam 177 (Closed) & Exact Edlib & 21,733 & 83.2\% & 89.4\% & 93.5\% & 95.7\% & 99.5\% & 81.9 $\pm$ 9.7\% \\
-Rfam 177 (Open Novel) & Exact Edlib & 7,739 & 52.9\% & 54.5\% & 56.6\% & 58.9\% & 71.1\% & 53.4 $\pm$ 3.0\% \\
+\multicolumn{10}{l}{\textit{Panel A: Primary Hash-Disjoint \& Random Stratified Benchmarks (100\% Test Query Coverage)}} \\
+Dataset 1 & Exact Edlib & 2,253 & 73.8\% & 78.3\% & 81.8\% & 84.5\% & 98.4\% & 72.7 $\pm$ 7.9\% & --- \\
+Dataset 1-ND & Exact Edlib & 2,189 & 73.6\% & 78.0\% & 81.5\% & 84.4\% & 98.4\% & 72.5 $\pm$ 7.9\% & --- \\
+Dataset 2 & Exact Edlib & 13,646 & 71.5\% & 74.8\% & 77.1\% & 78.2\% & 90.1\% & 70.7 $\pm$ 5.5\% & --- \\
+Rfam 41 & Exact Edlib & 16,521 & 83.8\% & 90.0\% & 93.7\% & 95.6\% & 99.3\% & 83.1 $\pm$ 8.7\% & --- \\
+Rfam 177 (Closed) & Exact Edlib & 21,733 & 83.2\% & 89.4\% & 93.5\% & 95.7\% & 99.5\% & 81.9 $\pm$ 9.7\% & --- \\
+Rfam 177 (Open Novel) & Exact Edlib & 7,739 & 52.9\% & 54.5\% & 56.6\% & 58.9\% & 71.1\% & 53.4 $\pm$ 3.0\% & --- \\
+\midrule
+\multicolumn{10}{l}{\textit{Panel B: Clustered \& Clan-Held-Out Controls (All-vs-All Edlib Global Identity Audit)}} \\
+Dataset 1 CD-HIT 80\% & Exact Edlib & 1,709 & 69.9\% & 75.2\% & 78.4\% & 80.8\% & 97.7\% & [43.1, 63.5]\% & 854 (116 $\ge$80\%) \\
+Dataset 1 Cluster 70\% (Edlib CC) & Exact Edlib & 1,694 & 65.0\% & 67.2\% & 68.7\% & 69.4\% & 69.9\% & [50.3, 62.3]\% & 0 (0 $\ge$80\%) \\
+Dataset 2 CD-HIT 80\% & Exact Edlib & 9,089 & 71.7\% & 75.0\% & 77.3\% & 78.3\% & 87.0\% & [44.6, 67.5]\% & 5,569 (67 $\ge$80\%) \\
+Dataset 2 Cluster 70\% & Exact Edlib & 9,101 & 70.6\% & 73.8\% & 76.0\% & 77.1\% & 85.4\% & [46.3, 66.7]\% & 4,956 (18 $\ge$80\%) \\
+Rfam 41 CD-HIT 80\% & Exact Edlib & 36,082 & 88.9\% & 93.5\% & 95.9\% & 97.5\% & 99.3\% & [45.6, 81.1]\% & 34,697 (28,182 $\ge$80\%) \\
+Rfam 41 Cluster 70\% & Exact Edlib & 33,758 & 79.2\% & 84.5\% & 90.3\% & 93.0\% & 99.2\% & [42.1, 74.8]\% & 31,214 (15,427 $\ge$80\%) \\
+Rfam 41 Clan-Held-Out & Exact Edlib & 12,122 & 53.0\% & 54.5\% & 55.9\% & 56.9\% & 63.7\% & [33.3, 51.4]\% & 0 (0 $\ge$80\%) \\
+Rfam 177 CD-HIT 80\% (Closed) & Exact Edlib & 42,831 & 86.8\% & 92.6\% & 96.1\% & 97.6\% & 99.5\% & [47.9, 78.1]\% & 39,980 (29,829 $\ge$80\%) \\
+Rfam 177 CD-HIT 80\% (Open) & Exact Edlib & 6,955 & 52.9\% & 54.4\% & 56.6\% & 58.8\% & 78.9\% & [36.6, 51.9]\% & 2 (0 $\ge$80\%) \\
+Rfam 177 Cluster 70\% (Closed) & Exact Edlib & 24,499 & 75.7\% & 79.8\% & 84.8\% & 87.8\% & 99.1\% & [44.6, 71.9]\% & 20,557 (6,076 $\ge$80\%) \\
+Rfam 177 Cluster 70\% (Open) & Exact Edlib & 7,739 & 52.9\% & 54.4\% & 56.6\% & 58.9\% & 78.9\% & [35.2, 51.7]\% & 2 (0 $\ge$80\%) \\
+Rfam 177 Clan-Held-Out (Closed) & Exact Edlib & 35,807 & 92.6\% & 97.1\% & 98.1\% & 98.9\% & 99.5\% & [43.9, 83.9]\% & 34,085 (29,448 $\ge$80\%) \\
+Rfam 177 Clan-Held-Out (Open) & Exact Edlib & 69,659 & 52.9\% & 54.1\% & 55.5\% & 56.5\% & 72.2\% & [38.2, 51.7]\% & 6 (0 $\ge$80\%) \\
 \bottomrule
-\multicolumn{9}{l}{\footnotesize 100\% of test transcripts evaluated against full training pools (zero subsampling).}
+\multicolumn{10}{p{17.8cm}}{\footnotesize $^*$Panel A reports mean $\pm$ SD; Panel B reports nonparametric $[\text{Min}, \text{P25}]$ bounds. 100\% of test transcripts evaluated against full training pools (zero subsampling). Dataset 1 Cluster 70\% uses exact Edlib $\ge 70\%$ connected components (0 test reads $\ge 70\%$); Rfam Clan-Held-Out splits enforce disjoint clans (0 reads $\ge 70\%$ in Rfam 41; 6 reads $\le 72.2\%$ across unrelated clans in Rfam 177 Open); intra-family Rfam splits separate clusters within shared families.}
 \end{tabular}

@@ -148,10 +148,12 @@ def test_pipeline_modes_hybrid_drop_view3_and_nested_tuning():
 
 
 def test_chow_thresholds_depend_on_costs():
+    from src.models.decision_rule import derive_chow_threshold
+
     t_acc1, t_rej1 = derive_chow_thresholds(C_fp=10.0, C_fn=2.0, C_review=1.0)
     t_acc2, t_rej2 = derive_chow_thresholds(C_fp=20.0, C_fn=4.0, C_review=1.0)
     assert np.isclose(t_acc1, 0.90)
-    assert np.isclose(t_rej1, 0.50)
+    assert t_rej1 is None and t_rej2 is None
+    assert np.isclose(derive_chow_threshold(C_fp=20.0, C_review=1.0), 0.95)
     assert t_acc2 > t_acc1
-    assert t_rej2 < t_rej1
 

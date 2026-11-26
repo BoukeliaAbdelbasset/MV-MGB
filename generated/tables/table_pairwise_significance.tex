@@ -12,7 +12,7 @@ ncRDeep (2-Layer CNN) & +12.92\% & [+11.36, +14.43]\% & [+9.74, +16.52]\% & 326 
 Bidirectional LSTM & +9.99\% & [+8.61, +11.45]\% & [+8.44, +11.57]\% & 252 / 27 & $6.20 \times 10^{-47}$ & $7.44 \times 10^{-46}$ & $2.00 \times 10^{-4}$ & $0.0028$ \\
 CNN-BiLSTM-Attention & +8.43\% & [+7.01, +9.76]\% & [+6.79, +9.94]\% & 223 / 33 & $8.00 \times 10^{-36}$ & $7.20 \times 10^{-35}$ & $2.00 \times 10^{-4}$ & $0.0028$ \\
 Transformer Encoder (4-Layer) & +14.47\% & [+12.92, +16.02]\% & [+12.58, +16.33]\% & 353 / 27 & $1.41 \times 10^{-73}$ & $1.98 \times 10^{-72}$ & $2.00 \times 10^{-4}$ & $0.0028$ \\
-MMnc (Creux et al., 2025) & +2.17\% & [+1.24, +3.15]\% & [+1.15, +3.19]\% & 87 / 38 & $1.39 \times 10^{-5}$ & $5.55 \times 10^{-5}$ & $2.00 \times 10^{-4}$ & $0.0028$ \\
+MMnc-reimpl (ViennaRNA + GIN) & +2.17\% & [+1.24, +3.15]\% & [+1.15, +3.19]\% & 87 / 38 & $1.39 \times 10^{-5}$ & $5.55 \times 10^{-5}$ & $2.00 \times 10^{-4}$ & $0.0028$ \\
 RiNALMo-micro (Frozen Probe) & +8.66\% & [+7.32, +10.08]\% & [+6.90, +10.46]\% & 230 / 35 & $2.39 \times 10^{-36}$ & $2.39 \times 10^{-35}$ & $2.00 \times 10^{-4}$ & $0.0028$ \\
 RiNALMo-micro (Fine-Tuned) & +1.86\% & [+0.93, +2.89]\% & [+0.67, +3.08]\% & 89 / 47 & $3.99 \times 10^{-4}$ & $0.0012$ & $0.0036$ & $0.0108$ \\
 RNA-FM (Frozen Probe) & +0.40\% & [-0.62, +1.42]\% & [-1.13, +1.84]\% & 76 / 67 & $0.5036$ & $0.5036$ & $0.6615$ & $0.6615$ \\
@@ -27,5 +27,5 @@ MV-MGB without View 3 & +0.67\% & [+0.04, +1.33]\% & [+0.04, +1.25]\% & 32 / 17 
 View 4 without $\Delta G^\circ$ (48D) & -0.13\% & [-0.62, +0.36]\% & [-0.68, +0.39]\% & 15 / 18 & $0.7283$ & $1.0000$ & $0.7560$ & $1.0000$ \\
 View 4 Permuted $\Delta G^\circ$ Table & +0.00\% & [-0.58, +0.53]\% & [-0.64, +0.57]\% & 20 / 20 & $1.0000$ & $1.0000$ & $1.0000$ & $1.0000$ \\
 \bottomrule
-\multicolumn{9}{p{18.4cm}}{\footnotesize Note: Paired comparisons evaluate canonical Seed~42 (0.9556) against each Seed-42 comparator across identical $N=2{,}253$ transcripts (differing slightly from 10-seed means in Tables~3 and~8). $b$: MV-MGB correct \& comparator wrong; $c$: vice versa. Cluster CIs, sign-permutation $p$-values, and Holm-adjusted cluster $p$-values resample the 1654 CD-HIT-EST 80\% test clusters intact via sequence-weighted sums (note \textit{Drop View 3}: nominal cluster $p=0.0368$, Cluster Holm $p=0.1840$, non-significant after multiplicity control).}
+\multicolumn{9}{p{18.4cm}}{\footnotesize Note: Paired comparisons evaluate canonical Seed~42 (0.9556) against each Seed-42 comparator across identical $N=2{,}253$ transcripts (differing slightly from 10-seed means in Tables~3 and~8). $b$: MV-MGB correct \& comparator wrong; $c$: vice versa. Cluster CIs, sign-permutation $p$-values, and Holm-adjusted cluster $p$-values resample the 1654 CD-HIT-EST 80\% test clusters intact via sequence-weighted sums (note \textit{Drop View 3}: nominal cluster $p=0.0368$, Cluster Holm $p=0.1840$, non-significant after multiplicity control). Multi-seed paired Wilcoxon tests over seeds [42..51] vs. MV-MGB Refit (0.9564): SVM (Holm $p$=$0.0332$), ncrna-deep (Holm $p$=$0.0332$), MMnc-reimpl (Holm $p$=$0.0332$), RiNALMo FT (Holm $p$=$0.0332$).}
 \end{tabular}

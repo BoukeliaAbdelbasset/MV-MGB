@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # ==============================================================================
 # MV-MGB: Multi-View Meta-Gradient Boosting for Non-Coding RNA Classification
-# Step 1: Model Training Pipeline Script (R1)
+# Step 1: Model Training Pipeline Script
 # ==============================================================================
 set -euo pipefail
 
@@ -18,7 +18,7 @@ cd "${SCRIPT_DIR}"
 
 print_banner() {
     echo -e "${BLUE}==============================================================================${NC}"
-    echo -e "${BOLD}${CYAN}   MV-MGB: Training Pipeline Script (KNOSYS-D-26-26414 R1)                   ${NC}"
+    echo -e "${BOLD}${CYAN}   MV-MGB: Training Pipeline Script (KNOSYS-D-26-26414)                      ${NC}"
     echo -e "${BLUE}==============================================================================${NC}"
 }
 

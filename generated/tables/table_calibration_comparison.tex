@@ -7,7 +7,7 @@
 \textbf{MV-MGB (Proposed Refit)} & 1.814 & 0.0276 & 0.0714 & 0.1951 & 0.0113 & 0.0655 & 0.1463 \\
 RNA-FM (Frozen Probe) & 0.970 & 0.0114 & 0.0686 & 0.1503 & 0.0112 & 0.0685 & 0.1503 \\
 RNA-FM (Fine-Tuned) & 1.262 & 0.0224 & 0.0889 & 0.2306 & 0.0148 & 0.0895 & 0.2193 \\
-MMnc (Creux et al., 2025) & 2.087 & 0.0398 & 0.1003 & 0.3003 & 0.0098 & 0.0906 & 0.2111 \\
+MMnc-reimpl (ViennaRNA + GIN) & 2.087 & 0.0398 & 0.1003 & 0.3003 & 0.0098 & 0.0906 & 0.2111 \\
 RiNALMo-micro (Fine-Tuned) & 1.707 & 0.0469 & 0.1062 & 0.3187 & 0.0137 & 0.0975 & 0.2373 \\
 RiNALMo-micro (Frozen Probe) & 1.021 & 0.0205 & 0.1800 & 0.3892 & 0.0220 & 0.1801 & 0.3894 \\
 TF-IDF Linear SVM ($k\in[3..8]$) & 0.426 & 0.0840 & 0.1113 & 0.2732 & 0.0283 & 0.1031 & 0.2493 \\
@@ -17,5 +17,5 @@ Bidirectional LSTM & 3.048 & 0.1042 & 0.2470 & 0.9250 & 0.0131 & 0.2135 & 0.4866
 ncRDeep (2-Layer CNN) & 1.683 & 0.0958 & 0.2756 & 1.0947 & 0.0346 & 0.2592 & 0.7819 \\
 Transformer (4-Layer Pre-LN) & 1.454 & 0.0562 & 0.2647 & 0.6125 & 0.0344 & 0.2597 & 0.5820 \\
 \bottomrule
-\multicolumn{8}{l}{\footnotesize Optimal scalar $T$ fit strictly on out-of-fold / inner-validation logits and evaluated on held-out Dataset 1 ($N=2{,}253$). Uniform multi-class sum-reduction Brier $\sum_k (p_k - y_k)^2 \in [0, 2]$.}
+\multicolumn{8}{p{16.5cm}}{\footnotesize Optimal scalar $T$ fit strictly on out-of-fold / inner-validation logits and evaluated on held-out Dataset 1 ($N=2{,}253$). Uniform multi-class sum-reduction Brier $\sum_k (p_k - y_k)^2 \in [0, 2]$. Note: \texttt{TF-IDF Linear SVM} uses inner Platt scaling (\texttt{CalibratedClassifierCV}), whose OOF probabilities are slightly under-confident relative to NLL, yielding $T=0.426<1$ sharpening upon logit rescaling.}
 \end{tabular}

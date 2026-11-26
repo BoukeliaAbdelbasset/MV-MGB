@@ -39,11 +39,11 @@ def main():
     parser.add_argument("--output", "-o", type=str, default=None,
                         help="Optional CSV output file path for batch results.")
     parser.add_argument("--tau-accept", type=float, default=None,
-                        help="Bayesian triage threshold tau_accept for automated acceptance (default: 0.90; C_FP=10, C_review=1).")
+                        help="Bayesian Chow triage threshold tau_accept = 1 - C_review/C_FP for automated acceptance (default: 0.90).")
     parser.add_argument("--tau-review", type=float, default=None,
                         help="Deprecated alias for --tau-accept (retained for backwards compatibility).")
-    parser.add_argument("--tau-reject", type=float, default=0.50,
-                        help="Bayesian triage threshold tau_reject for novel/OOD rejection.")
+    parser.add_argument("--tau-reject", type=float, default=None,
+                        help="Optional lower-confidence rejection override (default: None; novelty rejection uses upstream split-conformal k-NN).")
     
     args = parser.parse_args()
     tau_accept = args.tau_accept if args.tau_accept is not None else (

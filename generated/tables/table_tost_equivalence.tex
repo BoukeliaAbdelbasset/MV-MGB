@@ -2,14 +2,15 @@
 \toprule
 \textbf{Comparator vs MV-MGB (Dataset 1, 1,654 clusters)} & \textbf{$\Delta$Acc (pp)} & \textbf{Cluster 90\% CI (pp)} & \textbf{TOST $p$ ($\pm 2.0\,$pp)} & \textbf{TOST $p$ ($\pm 1.5\,$pp)} \\
 \midrule
-RNA-FM (Fine-Tuned) & +0.98 & [-0.09, +2.01] & 0.0570 (Non-eq.) & 0.2130 (Non-eq.) \\
-RiNALMo-micro (Fine-Tuned) & +1.86 & [+0.87, +2.94] & 0.4265 (Non-eq.) & 0.7195 (Non-eq.) \\
-Unreduced 35,103D LightGBM & +0.84 & [-0.05, +1.84] & 0.0182 (Equiv.) & 0.1540 (Non-eq.) \\
-Hybrid Meta (52D + OOF SVD) & -0.49 & [-0.84, -0.17] & 0.0002 (Equiv.) & 0.0002 (Equiv.) \\
-Hybrid Meta (52D + OOF PLS) & -0.04 & [-0.40, +0.31] & 0.0002 (Equiv.) & 0.0002 (Equiv.) \\
-MV-MGB without View 3 & +0.67 & [+0.18, +1.17] & 0.0002 (Equiv.) & 0.0030 (Equiv.) \\
-View 4 without $\Delta G^\circ$ (48D) & -0.13 & [-0.59, +0.30] & 0.0002 (Equiv.) & 0.0002 (Equiv.) \\
-View 4 Permuted $\Delta G^\circ$ Table & +0.00 & [-0.53, +0.51] & 0.0002 (Equiv.) & 0.0002 (Equiv.) \\
+RNA-FM (Frozen Probe) & +0.40 & [-0.87, +1.65] & 0.0154 (Equiv.) & 0.0776 (Non-eq.) \\
+RNA-FM (Fine-Tuned) & +0.98 & [-0.09, +2.06] & 0.0606 (Non-eq.) & 0.2252 (Non-eq.) \\
+RiNALMo-micro (Fine-Tuned) & +1.86 & [+0.83, +2.91] & 0.4159 (Non-eq.) & 0.7095 (Non-eq.) \\
+Unreduced 35,103D LightGBM & +0.84 & [-0.05, +1.86] & 0.0182 (Equiv.) & 0.1556 (Non-eq.) \\
+Hybrid Meta (52D + OOF SVD) & -0.49 & [-0.82, -0.17] & 0.0002 (Equiv.) & 0.0002 (Equiv.) \\
+Hybrid Meta (52D + OOF PLS) & -0.04 & [-0.40, +0.30] & 0.0002 (Equiv.) & 0.0002 (Equiv.) \\
+MV-MGB without View 3 & +0.67 & [+0.18, +1.16] & 0.0002 (Equiv.) & 0.0032 (Equiv.) \\
+View 4 without $\Delta G^\circ$ (48D) & -0.13 & [-0.59, +0.32] & 0.0002 (Equiv.) & 0.0002 (Equiv.) \\
+View 4 Permuted $\Delta G^\circ$ Table & +0.00 & [-0.53, +0.52] & 0.0002 (Equiv.) & 0.0002 (Equiv.) \\
 \bottomrule
 \multicolumn{5}{p{15.8cm}}{\footnotesize Post-hoc Two One-Sided Tests (TOST, $\alpha=0.05$) using CD-HIT-EST 80\% cluster-block bootstrap 90\% CIs and shifted cluster sign-flip permutations ($B=5{,}000$). Statistical equivalence at margin $\Delta_{\text{eq}}$ holds iff the 90\% cluster CI lies strictly inside $[-\Delta_{\text{eq}}, +\Delta_{\text{eq}}]$ ($p_{\text{TOST}}<0.05$).}
 \end{tabular}

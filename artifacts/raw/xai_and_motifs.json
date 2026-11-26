@@ -56,10 +56,10 @@
         0.12901580601221355
       ],
       [
-        0.6630695650642416,
-        0.09217260771948528,
-        0.10994266809714617,
-        0.1348151591191269
+        0.6635953085997603,
+        0.09177783996780227,
+        0.11061212225207435,
+        0.13401472918036303
       ],
       [
         0.6693369830618365,
@@ -118,10 +118,10 @@
         0.1269018811469658
       ],
       [
-        0.65073116638176,
-        0.08676829780368865,
-        0.12009251895018422,
-        0.14240801686436702
+        0.6509767571245038,
+        0.08683058386145386,
+        0.11996300773456287,
+        0.1422296512794796
       ],
       [
         0.6582570268933414,
@@ -131,28 +131,28 @@
       ]
     ],
     "mean_shares_52d": {
-      "view1_tfidf": 0.669054273850659,
-      "view2_nv": 0.0946772433601194,
-      "view3_bsf": 0.10735739701475325,
-      "view4_bsp": 0.12891108577446847
+      "view1_tfidf": 0.6691068482042108,
+      "view2_nv": 0.0946377665849511,
+      "view3_bsf": 0.10742434243024605,
+      "view4_bsp": 0.1288310427805921
     },
     "std_shares_52d": {
-      "view1_tfidf": 0.006254583086302555,
-      "view2_nv": 0.004379286523960621,
-      "view3_bsf": 0.004757963757279227,
-      "view4_bsp": 0.0050669175378973965
+      "view1_tfidf": 0.006200664910376251,
+      "view2_nv": 0.0044060704376242404,
+      "view3_bsf": 0.0048028783609956995,
+      "view4_bsp": 0.004968656258871517
     },
     "mean_shares_48d": {
-      "view1_tfidf": 0.657875166238888,
-      "view2_nv": 0.09380018559666124,
-      "view3_bsf": 0.11904524272327247,
-      "view4_bsp": 0.12927940544117827
+      "view1_tfidf": 0.6578997253131623,
+      "view2_nv": 0.09380641420243777,
+      "view3_bsf": 0.11903229160171032,
+      "view4_bsp": 0.12926156888268953
     },
     "std_shares_48d": {
-      "view1_tfidf": 0.007773095255681938,
-      "view2_nv": 0.005002203143509692,
-      "view3_bsf": 0.004240130719631295,
-      "view4_bsp": 0.005925503899897134
+      "view1_tfidf": 0.007748364498070457,
+      "view2_nv": 0.004992503725693751,
+      "view3_bsf": 0.004236772939672182,
+      "view4_bsp": 0.0058817005869659135
     },
     "spearman_52d_vs_48d_mean": 0.9800000000000001
   },
@@ -188,6 +188,38 @@
       0.6886456437646067,
       0.8987485624235069,
       0.9835276744333554
+    ],
+    "au_del_treeshap_inmanifold": 0.25151896765910126,
+    "au_del_random_inmanifold": 0.5200756394530548,
+    "au_ins_treeshap_inmanifold": 0.7935683318619738,
+    "au_ins_random_inmanifold": 0.5188907249991155,
+    "deletion_curve_shap_inmanifold": [
+      0.9835276744333558,
+      0.2802241907870441,
+      0.11213389997607306,
+      0.08281331060024075,
+      0.07828126411273865
+    ],
+    "deletion_curve_random_inmanifold": [
+      0.9835276744333558,
+      0.7750561225242761,
+      0.5127439090166941,
+      0.2615980569982021,
+      0.07828126411273865
+    ],
+    "insertion_curve_shap_inmanifold": [
+      0.07000031906845934,
+      0.7650773261928407,
+      0.9161534795804014,
+      0.9662785249237454,
+      0.9835276744333558
+    ],
+    "insertion_curve_random_inmanifold": [
+      0.07000031906845934,
+      0.2569271385702331,
+      0.5087240167176144,
+      0.7831477479577071,
+      0.9835276744333558
     ]
   },
   "in_silico_motif_masking": [
@@ -247,12 +279,12 @@
     },
     {
       "class": "5S_rRNA",
-      "motif": "CCAUAC",
-      "n_test_hits": 23,
-      "full_mvmgb_delta_prob": -3.976376953707117e-06,
-      "no_view3_mvmgb_delta_prob": -6.986324473046146e-06,
-      "full_orig_prob": 0.9999965500341768,
-      "nov3_orig_prob": 0.9999969426841311
+      "motif": "GUACU",
+      "n_test_hits": 110,
+      "full_mvmgb_delta_prob": -0.0013878819386503594,
+      "no_view3_mvmgb_delta_prob": -0.002495794800698947,
+      "full_orig_prob": 0.9872195895985202,
+      "nov3_orig_prob": 0.990890099549908
     }
   ],
   "cluster_aware_enrichment": [
@@ -266,8 +298,8 @@
       "cluster_fisher_or": 11.979584653291095,
       "cluster_fisher_p": 1.2217266366270259e-139,
       "cluster_perm_p": 0.0004997501249375312,
-      "dinuc_shuffled_cluster_or": 2.1525467059980334,
-      "dinuc_shuffled_cluster_p": 3.188194682009203e-13
+      "dinuc_shuffled_cluster_or": 1.8526697535861154,
+      "dinuc_shuffled_cluster_p": 8.85339043008301e-09
     },
     {
       "motif": "CUGA",
@@ -279,8 +311,8 @@
       "cluster_fisher_or": 5.034286301933361,
       "cluster_fisher_p": 9.381110615481192e-52,
       "cluster_perm_p": 0.0004997501249375312,
-      "dinuc_shuffled_cluster_or": 1.4926802305959819,
-      "dinuc_shuffled_cluster_p": 1.3383024713126142e-05
+      "dinuc_shuffled_cluster_or": 1.543240730997229,
+      "dinuc_shuffled_cluster_p": 2.683984567952948e-06
     },
     {
       "motif": "UUCGA",
@@ -292,8 +324,8 @@
       "cluster_fisher_or": 8.395261262747038,
       "cluster_fisher_p": 1.647373038012638e-89,
       "cluster_perm_p": 0.0004997501249375312,
-      "dinuc_shuffled_cluster_or": 0.5446435640001439,
-      "dinuc_shuffled_cluster_p": 0.9996970732483208
+      "dinuc_shuffled_cluster_or": 0.5365336684915749,
+      "dinuc_shuffled_cluster_p": 0.9997842877763027
     },
     {
       "motif": "UCAC",
@@ -305,21 +337,21 @@
       "cluster_fisher_or": 1.3172928070583712,
       "cluster_fisher_p": 0.002287742663132262,
       "cluster_perm_p": 0.0034982508745627187,
-      "dinuc_shuffled_cluster_or": 0.9425981873111783,
-      "dinuc_shuffled_cluster_p": 0.7411534546846638
+      "dinuc_shuffled_cluster_or": 1.2307371556217424,
+      "dinuc_shuffled_cluster_p": 0.01759621851611606
     },
     {
-      "motif": "CCAUAC",
+      "motif": "GUACU",
       "class": "5S_rRNA",
       "n_train_seqs": 6320,
       "n_clusters_80": 6309,
-      "naive_fisher_or": 9.545533642691415,
-      "naive_fisher_p": 3.573421429474772e-34,
-      "cluster_fisher_or": 9.527189675174014,
-      "cluster_fisher_p": 3.982306139521892e-34,
+      "naive_fisher_or": 17.537214988343663,
+      "naive_fisher_p": 9.007774741019087e-161,
+      "cluster_fisher_or": 17.501563654972422,
+      "cluster_fisher_p": 1.4535091875472987e-160,
       "cluster_perm_p": 0.0004997501249375312,
-      "dinuc_shuffled_cluster_or": 1.0055028983236722,
-      "dinuc_shuffled_cluster_p": 0.5448082396873195
+      "dinuc_shuffled_cluster_or": 1.3179550264095108,
+      "dinuc_shuffled_cluster_p": 0.038605918553472646
     }
   ],
   "stockholm_ss_cons_grounding": [
@@ -327,12 +359,12 @@
       "rfam_acc": "RF00001",
       "rfam_id": "5S_rRNA",
       "class": "5S_rRNA",
-      "motif": "CCAUAC",
+      "motif": "GUACU",
       "alignment_seqs_checked": 200,
-      "motif_hits_in_seed": 74,
-      "ss_cons_paired_fraction": 0.3355855855855856,
-      "ss_cons_unpaired_fraction": 0.6644144144144144,
-      "mean_normalized_position": 0.09617449878573305
+      "motif_hits_in_seed": 156,
+      "ss_cons_paired_fraction": 0.5923076923076923,
+      "ss_cons_unpaired_fraction": 0.4076923076923077,
+      "mean_normalized_position": 0.6359208437888123
     },
     {
       "rfam_acc": "RF00005",

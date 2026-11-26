@@ -3,12 +3,12 @@ PYTHON ?= python3
 .PHONY: help install test benchmarks visuals demo predict eval train quick all clean
 
 help:
-	@echo "MV-MGB Standalone Repository Targets (R1):"
+	@echo "MV-MGB Standalone Repository Targets:"
 	@echo "  make install     Install requirements and editable package"
 	@echo "  make test        Run unit tests and SSOT invariant checks"
 	@echo "  make benchmarks  Verify SSOT invariants, export CSV/MD results, and regenerate figures/tables"
 	@echo "  make visuals     Regenerate generated/ LaTeX tables & visualizations/ 600 DPI figures"
-	@echo "  make demo        Run CLI inference + calibrated triage (tau=0.90/0.50) on demo FASTA"
+	@echo "  make demo        Run CLI inference + Option A calibrated triage (tau_accept=0.90) on demo FASTA"
 	@echo "  make predict     Run prediction pipeline (./run_predict.sh)"
 	@echo "  make eval        Evaluate model on Dataset 1 held-out split (./run_evaluate.sh)"
 	@echo "  make train       Train calibrated Seed-42 model on Dataset 1 (./run_training.sh)"

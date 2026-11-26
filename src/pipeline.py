@@ -17,7 +17,12 @@ from .views.view2_natural_vectors import NaturalVectorEncoder
 from .views.view3_structural_fingerprints import BSFEncoder
 from .views.view4_stacking_profiles import StackingPropensityEncoder
 from .models.stacking import MultiViewStacking
-from .models.decision_rule import apply_chow_triage, derive_chow_thresholds, TriageResult
+from .models.decision_rule import (
+    apply_chow_triage,
+    derive_chow_threshold,
+    derive_chow_thresholds,
+    TriageResult,
+)
 
 
 class MVMGBClassifier:
@@ -155,18 +160,19 @@ class MVMGBClassifier:
         C_fp: float | None = None,
         C_fn: float | None = None,
         C_review: float | None = None,
+        ood_flags: Sequence[bool] | np.ndarray | None = None,
     ) -> list[TriageResult]:
+        _ = C_fn
         eff_accept = tau_accept if tau_accept is not None else tau_review
-        if eff_accept is None or tau_reject is None:
-            t_acc, t_rej = derive_chow_thresholds(C_fp=C_fp, C_fn=C_fn, C_review=C_review)
-            eff_accept = t_acc if eff_accept is None else eff_accept
-            tau_reject = t_rej if tau_reject is None else tau_reject
+        if eff_accept is None:
+            eff_accept = derive_chow_threshold(C_fp=C_fp, C_review=C_review)
         probs = self.predict_proba(sequences)
         return apply_chow_triage(
             probs,
             self.classes_,
             tau_accept=eff_accept,
             tau_reject=tau_reject,
+            ood_flags=ood_flags,
         )
 
     def predict_dataframe(
@@ -175,7 +181,8 @@ class MVMGBClassifier:
         seq_ids: Sequence[str] | None = None,
         tau_accept: float | None = None,
         tau_review: float = 0.90,
-        tau_reject: float = 0.50,
+        tau_reject: float | None = None,
+        ood_flags: Sequence[bool] | np.ndarray | None = None,
     ) -> pd.DataFrame:
         if seq_ids is None:
             seq_ids = [f"seq_{i+1:04d}" for i in range(len(sequences))]
@@ -187,6 +194,7 @@ class MVMGBClassifier:
             self.classes_,
             tau_accept=eff_accept,
             tau_reject=tau_reject,
+            ood_flags=ood_flags,
         )
 
         rows = []
@@ -202,6 +210,87 @@ class MVMGBClassifier:
             rows.append(row)
 
         return pd.DataFrame(rows)
+
+    def explain_instance(self, sequence: str, top_k: int = 10) -> dict:
+        """Trace per-sequence View 1 motif contributions alongside Tier-1 view probabilities
+        and Tier-2 TreeSHAP view attribution shares.
+
+        Motif contribution scores compute:
+          c_t = x_t * w_{c_hat, t} * S_v1
+        where x_t is the normalized sublinear TF-IDF weight, w_{c_hat, t} is the fitted
+        View 1 multinomial LogisticRegression weight for predicted class c_hat, and S_v1 is
+        this instance's normalized Tier-2 |TreeSHAP| attribution share for View 1.
+        """
+        if not self.is_fitted_:
+            raise RuntimeError("Model is not fitted yet. Call fit() or load().")
+        clean_seq = canonicalize_rna(sequence)
+        views = self.extract_features([clean_seq])
+        probs = self.stacker.predict_proba(views)[0]
+        pred_idx = int(np.argmax(probs))
+        pred_cls = str(self.classes_[pred_idx])
+        K = len(self.classes_)
+
+        Z = self.stacker._get_tier1_test_meta_features(views)
+        view_names = list(self.stacker.view_names_)
+        view_shares: dict[str, float] = {}
+        try:
+            import shap
+            exp = shap.TreeExplainer(self.stacker.meta_learner_)
+            sv = exp.shap_values(Z)
+            if isinstance(sv, list):
+                sv = np.stack(sv, axis=-1)
+            sv_pred = np.abs(sv[0, :, pred_idx])
+            v_sums = [float(sv_pred[v_i * K : (v_i + 1) * K].sum()) for v_i in range(len(view_names))]
+            tot_sv = max(sum(v_sums), 1e-12)
+            view_shares = {v: s / tot_sv for v, s in zip(view_names, v_sums)}
+        except Exception:
+            v_sums = [float(Z[0, v_i * K + pred_idx]) for v_i in range(len(view_names))]
+            tot_z = max(sum(v_sums), 1e-12)
+            view_shares = {v: s / tot_z for v, s in zip(view_names, v_sums)}
+
+        s_v1 = float(view_shares.get("view1_tfidf", 0.25))
+        v1_pipe = self.stacker.refit_models_.get("view1_tfidf") or self.stacker.fold_models_["view1_tfidf"][0]
+        vec = v1_pipe.steps[0][1]
+        clf = v1_pipe.steps[-1][1]
+        x_sp = vec.transform([clean_seq])
+        feat_names = vec.get_feature_names_out()
+        cls_row_idx = int(np.where(clf.classes_ == pred_idx)[0][0]) if pred_idx in clf.classes_ else pred_idx
+        coefs = clf.coef_[cls_row_idx]
+
+        nz_cols = x_sp.indices
+        nz_vals = x_sp.data
+        motif_items = []
+        for col_i, x_val in zip(nz_cols, nz_vals):
+            w_val = float(coefs[col_i])
+            raw_prod = float(x_val * w_val)
+            motif_str = str(feat_names[col_i])
+            positions = [p for p in range(len(clean_seq) - len(motif_str) + 1) if clean_seq.startswith(motif_str, p)]
+            motif_items.append({
+                "motif": motif_str,
+                "k": len(motif_str),
+                "tfidf_weight": float(x_val),
+                "lr_class_weight": w_val,
+                "unscaled_logit_contrib": raw_prod,
+                "treeshap_scaled_contrib": raw_prod * s_v1,
+                "positions_0based": positions,
+            })
+        motif_items.sort(key=lambda r: r["treeshap_scaled_contrib"], reverse=True)
+
+        tier1_pred_probs = {
+            v: float(Z[0, v_i * K + pred_idx]) for v_i, v in enumerate(view_names)
+        }
+        return {
+            "predicted_class": pred_cls,
+            "confidence": float(probs[pred_idx]),
+            "sequence_length": len(clean_seq),
+            "tier1_predicted_class_probs": tier1_pred_probs,
+            "view_treeshap_shares": view_shares,
+            "top_positive_motifs": [m for m in motif_items if m["treeshap_scaled_contrib"] > 0][:top_k],
+            "top_negative_motifs": sorted(
+                [m for m in motif_items if m["treeshap_scaled_contrib"] < 0],
+                key=lambda r: r["treeshap_scaled_contrib"],
+            )[:top_k],
+        }
 
     def save(self, filepath: str) -> None:
         os.makedirs(os.path.dirname(os.path.abspath(filepath)), exist_ok=True)

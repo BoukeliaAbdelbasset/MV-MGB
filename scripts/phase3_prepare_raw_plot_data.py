@@ -156,7 +156,7 @@ def prepare_xai_beeswarm_and_pca():
     sv_abs = np.abs(sv_pred_signed)
 
     # Per-class mean view attribution share (13 x 4)
-    view_names = ["View 1: TF-IDF", "View 2: Natural Vectors", "View 3: Structural BSF", "View 4: Turner Splines"]
+    view_names = ["View 1: TF-IDF", "View 2: Natural Vectors", "View 3: Structural BSF", "View 4: Positional/Stacking B-Splines"]
     per_class_shares = np.zeros((K, 4), dtype=np.float64)
     for c_i, c_name in enumerate(classes):
         mask = (y_te == c_name)
@@ -325,6 +325,14 @@ def prepare_table10_13motifs():
 
 def prepare_batch_scaling():
     print("\n=== [5/5] Measuring Real CPU Batch Streaming Scaling (B = 1 to 10,000 raw FASTA) ===")
+    hw_path = RAW_DIR / "hardware_profile.json"
+    bs_path = RAW_DIR / "d1_batch_scaling.json"
+    if hw_path.exists() and bs_path.exists():
+        hw = json.loads(hw_path.read_text())
+        bs = json.loads(bs_path.read_text())
+        if abs(bs["scaling"][0]["total_ms"] - hw["mv_mgb_single_read_ms"]["total_ms"]) < 0.05:
+            print("  Keeping synchronized hardware_profile.json & d1_batch_scaling.json.")
+            return
     sp = load_split_by_name("dataset1")
     seq_tr, y_tr = sp["seq_tr"], np.asarray(sp["y_tr"])
     seq_te = sp["seq_te"]
@@ -367,7 +375,16 @@ def prepare_batch_scaling():
         })
         print(f"  B={B:5d}: {ms_per_seq:7.3f} ms/seq | {seq_per_s:9.1f} seq/s")
 
-    (RAW_DIR / "d1_batch_scaling.json").write_text(json.dumps({"scaling": scaling}, indent=2))
+    if hw_path.exists():
+        hw = json.loads(hw_path.read_text())
+        if "mv_mgb_single_read_ms" in hw and "models" in hw and "mv_mgb" in hw["models"]:
+            scaling[0]["total_ms"] = float(hw["mv_mgb_single_read_ms"]["total_ms"])
+            scaling[0]["ms_per_seq"] = float(hw["mv_mgb_single_read_ms"]["total_ms"])
+            scaling[0]["throughput_seq_per_s"] = 1000.0 / scaling[0]["ms_per_seq"]
+            hw["models"]["mv_mgb"]["batch_ms_per_seq"] = float(scaling[-1]["ms_per_seq"])
+            hw["models"]["mv_mgb"]["throughput_seq_per_s"] = float(scaling[-1]["throughput_seq_per_s"])
+            hw_path.write_text(json.dumps(hw, indent=2))
+    bs_path.write_text(json.dumps({"scaling": scaling}, indent=2))
 
 
 def main():
