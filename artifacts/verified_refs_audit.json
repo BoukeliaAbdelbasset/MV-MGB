@@ -1,0 +1,112 @@
+{
+  "creux2025mmnc": {
+    "doi": "10.1093/bioinformatics/btaf051",
+    "title": "MMnc: multi-modal interpretable representation for non-coding RNA classification and class annotation",
+    "authors": [
+      "Creux, Constance",
+      "Zehraoui, Farida",
+      "Radvanyi, Fran\u00e7ois",
+      "Tahi, Fariza"
+    ],
+    "container": "Bioinformatics",
+    "year": 2025
+  },
+  "li2026identity": {
+    "doi": "10.1016/j.compag.2026.112568",
+    "title": "Registration-assisted adaptive RGB\u2013infrared feature fusion for dairy cow hoof disease detection in rotary milking parlors",
+    "authors": [
+      "Li, Sicheng",
+      "Liu, Xiaowen",
+      "Xu, Cifu",
+      "Zhao, Xuyang",
+      "Ahmed, Arshed",
+      "Zhang, Kun",
+      "Liu, Gang"
+    ],
+    "container": "Computers and Electronics in Agriculture",
+    "year": 2027
+  },
+  "li2026latency": {
+    "doi": "10.1016/j.compag.2026.112445",
+    "title": "Vision-guided real-time hoof spraying robot for lameness prevention in rotary milking parlors",
+    "authors": [
+      "Li, Sicheng",
+      "Ye, Wenshuai",
+      "Xu, Cifu",
+      "Ahmed, Arshed",
+      "Liu, Xiaowen",
+      "Zhang, Kun",
+      "Liu, Gang"
+    ],
+    "container": "Computers and Electronics in Agriculture",
+    "year": 2027
+  },
+  "ahmed2026xai": {
+    "doi": "10.1016/j.compag.2026.112443",
+    "title": "DAC-Grad-CAM: Defect-aware explainable AI for automated mango quality classification",
+    "authors": [
+      "Ahmed, Arshed",
+      "Zhang, Zhao",
+      "Li, Ming",
+      "Manzoor, Shahram Hamza",
+      "Zhu, Zhanjiang",
+      "Ahmed, Rashed",
+      "Gul, Noor",
+      "Mhamed, Mustafa",
+      "Liu, Bing",
+      "Abdelhamid, Mahmoud A."
+    ],
+    "container": "Computers and Electronics in Agriculture",
+    "year": 2027
+  },
+  "nayanajith2026edge": {
+    "doi": "10.1007/s11694-026-04869-8",
+    "title": "BSQG-YOLO: non-destructive real-time quality grading of Brasenia schreberi",
+    "authors": [
+      "J, Nayanajith",
+      "Jie, Wang",
+      "Manzoor, Shahram Hamza",
+      "Liu, Xuran",
+      "Ahmed, Arshed",
+      "Zhang, Zhao",
+      "Saeed, Alaa",
+      "Jing, Jianping",
+      "Abdelhamid, Mahmoud A."
+    ],
+    "container": "Journal of Food Measurement and Characterization",
+    "year": 2026
+  },
+  "manzoor2026temporal": {
+    "doi": "10.1016/j.aiia.2026.03.001",
+    "title": "PII-CNN-LSTM: A multi-modal deep learning framework integrating novel pollination importance index for predicting optimal apple pollination windows",
+    "authors": [
+      "Manzoor, Shahram Hamza",
+      "Zhang, Zhao",
+      "Li, Hongwen",
+      "Zhang, Qu",
+      "Ahmed, Arshed",
+      "Yu, Shinning",
+      "Abid, Fazeel",
+      "Tahir, Naveed",
+      "Ye, Dapeng",
+      "Abdelhamid, Mahmoud A."
+    ],
+    "container": "Artificial Intelligence in Agriculture",
+    "year": 2026
+  },
+  "hou2026diffusion": {
+    "doi": "10.1364/AO.589146",
+    "title": "Data-driven learning of atmospheric turbulence phase screens via diffusion models",
+    "authors": [
+      "Hou, Jiale",
+      "Tian, Qinghua",
+      "Cai, Haobo",
+      "Ji, Qinbao",
+      "Li, Jiaqi",
+      "Manzoor, Shahram Hamza",
+      "Ahmed, Arshed"
+    ],
+    "container": "Applied Optics",
+    "year": 2026
+  }
+}

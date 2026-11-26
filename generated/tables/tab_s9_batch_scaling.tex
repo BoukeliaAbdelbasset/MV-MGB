@@ -1,0 +1,14 @@
+\begin{tabular}{lrrr}
+\toprule
+\textbf{Batch Size ($B$ Sequences)} & \textbf{Median Batch Time (ms)} & \textbf{Amortized Latency (ms/seq)} & \textbf{Throughput (seq/s)} \\
+\midrule
+$B=1$ & 94.27 & 94.2676 & 10.6 \\
+$B=10$ & 80.87 & 8.0871 & 123.7 \\
+$B=100$ & 154.66 & 1.5466 & 646.6 \\
+$B=1,000$ & 944.18 & 0.9442 & 1,059.1 \\
+$B=5,000$ & 3703.07 & 0.7406 & 1,350.2 \\
+$B=10,000$ & 7139.99 & 0.7140 & 1,400.6 \\
+\midrule
+\multicolumn{4}{l}{\footnotesize 4-Core Edge Constrained (\texttt{taskset -c 0-3}, $B=5{,}000$): 0.770 ms/seq (1,298.5 seq/s), Peak RSS = 3.261 GB.} \\
+\bottomrule
+\end{tabular}

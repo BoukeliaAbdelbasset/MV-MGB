@@ -1,0 +1,302 @@
+{
+  "table7_nested_oof_selection": {
+    "view1_tfidf": {
+      "LogisticRegression": {
+        "oof_accuracy": 0.8667721518987341,
+        "oof_macro_f1": 0.8647842781158193,
+        "oof_nll": 0.9872812733814724
+      },
+      "LinearSVC_Calibrated": {
+        "oof_accuracy": 0.8963607594936709,
+        "oof_macro_f1": 0.8936207764962384,
+        "oof_nll": 0.576678583701851
+      }
+    },
+    "view2_nv": {
+      "LogisticRegression": {
+        "oof_accuracy": 0.5506329113924051,
+        "oof_macro_f1": 0.5353843411989566,
+        "oof_nll": 1.409049297975879
+      },
+      "HistGradientBoostingClassifier": {
+        "oof_accuracy": 0.6895569620253165,
+        "oof_macro_f1": 0.6857461794027622,
+        "oof_nll": 1.559914546597168
+      },
+      "RandomForestClassifier": {
+        "oof_accuracy": 0.6757911392405064,
+        "oof_macro_f1": 0.6692713348225092,
+        "oof_nll": 1.1526580715441659
+      },
+      "MLPClassifier": {
+        "oof_accuracy": 0.6501582278481013,
+        "oof_macro_f1": 0.6407245277138673,
+        "oof_nll": 1.0694229811364002
+      }
+    },
+    "view3_bsf": {
+      "LogisticRegression": {
+        "oof_accuracy": 0.5433544303797468,
+        "oof_macro_f1": 0.5365090802474617,
+        "oof_nll": 1.404059720257307
+      },
+      "HistGradientBoostingClassifier": {
+        "oof_accuracy": 0.6515822784810127,
+        "oof_macro_f1": 0.6459201353433077,
+        "oof_nll": 1.7705606526641486
+      },
+      "RandomForestClassifier": {
+        "oof_accuracy": 0.6454113924050633,
+        "oof_macro_f1": 0.6373017379684209,
+        "oof_nll": 1.2076734806176015
+      },
+      "MLPClassifier": {
+        "oof_accuracy": 0.5933544303797469,
+        "oof_macro_f1": 0.588666392384003,
+        "oof_nll": 1.2593029321519877
+      }
+    },
+    "view4_bsp": {
+      "LogisticRegression": {
+        "oof_accuracy": 0.6884493670886076,
+        "oof_macro_f1": 0.6768137243842671,
+        "oof_nll": 1.0249540771595436
+      },
+      "HistGradientBoostingClassifier": {
+        "oof_accuracy": 0.7096518987341772,
+        "oof_macro_f1": 0.700217990726279,
+        "oof_nll": 1.1778507300073273
+      },
+      "RandomForestClassifier": {
+        "oof_accuracy": 0.611867088607595,
+        "oof_macro_f1": 0.5932035902058339,
+        "oof_nll": 1.576159178608737
+      },
+      "MLPClassifier": {
+        "oof_accuracy": 0.7003164556962025,
+        "oof_macro_f1": 0.6919406524355021,
+        "oof_nll": 1.0424021414486062
+      }
+    }
+  },
+  "tier2_nested_tuning_trace": [
+    {
+      "max_iter": 200,
+      "learning_rate": 0.03,
+      "max_depth": 6,
+      "oof_accuracy": 0.946993670886076,
+      "oof_nll": 0.19847146017835782
+    },
+    {
+      "max_iter": 200,
+      "learning_rate": 0.03,
+      "max_depth": 8,
+      "oof_accuracy": 0.9463607594936709,
+      "oof_nll": 0.20230156834195423
+    },
+    {
+      "max_iter": 200,
+      "learning_rate": 0.03,
+      "max_depth": null,
+      "oof_accuracy": 0.9465189873417722,
+      "oof_nll": 0.202358508087155
+    },
+    {
+      "max_iter": 200,
+      "learning_rate": 0.05,
+      "max_depth": 6,
+      "oof_accuracy": 0.946993670886076,
+      "oof_nll": 0.22137622532669193
+    },
+    {
+      "max_iter": 200,
+      "learning_rate": 0.05,
+      "max_depth": 8,
+      "oof_accuracy": 0.9465189873417722,
+      "oof_nll": 0.2238450305588231
+    },
+    {
+      "max_iter": 200,
+      "learning_rate": 0.05,
+      "max_depth": null,
+      "oof_accuracy": 0.9476265822784811,
+      "oof_nll": 0.22410532829980234
+    },
+    {
+      "max_iter": 200,
+      "learning_rate": 0.1,
+      "max_depth": 6,
+      "oof_accuracy": 0.946993670886076,
+      "oof_nll": 0.2409266549018527
+    },
+    {
+      "max_iter": 200,
+      "learning_rate": 0.1,
+      "max_depth": 8,
+      "oof_accuracy": 0.946993670886076,
+      "oof_nll": 0.24536588021956193
+    },
+    {
+      "max_iter": 200,
+      "learning_rate": 0.1,
+      "max_depth": null,
+      "oof_accuracy": 0.9463607594936709,
+      "oof_nll": 0.24469762087909602
+    },
+    {
+      "max_iter": 400,
+      "learning_rate": 0.03,
+      "max_depth": 6,
+      "oof_accuracy": 0.9462025316455697,
+      "oof_nll": 0.22888258697528108
+    },
+    {
+      "max_iter": 400,
+      "learning_rate": 0.03,
+      "max_depth": 8,
+      "oof_accuracy": 0.9463607594936709,
+      "oof_nll": 0.23069364447604504
+    },
+    {
+      "max_iter": 400,
+      "learning_rate": 0.03,
+      "max_depth": null,
+      "oof_accuracy": 0.9473101265822785,
+      "oof_nll": 0.23010857984668767
+    },
+    {
+      "max_iter": 400,
+      "learning_rate": 0.05,
+      "max_depth": 6,
+      "oof_accuracy": 0.9460443037974684,
+      "oof_nll": 0.24500313845134072
+    },
+    {
+      "max_iter": 400,
+      "learning_rate": 0.05,
+      "max_depth": 8,
+      "oof_accuracy": 0.9466772151898735,
+      "oof_nll": 0.24670187120094786
+    },
+    {
+      "max_iter": 400,
+      "learning_rate": 0.05,
+      "max_depth": null,
+      "oof_accuracy": 0.9473101265822785,
+      "oof_nll": 0.24568218263536915
+    },
+    {
+      "max_iter": 400,
+      "learning_rate": 0.1,
+      "max_depth": 6,
+      "oof_accuracy": 0.9471518987341773,
+      "oof_nll": 0.257742197058253
+    },
+    {
+      "max_iter": 400,
+      "learning_rate": 0.1,
+      "max_depth": 8,
+      "oof_accuracy": 0.946993670886076,
+      "oof_nll": 0.26209605752275367
+    },
+    {
+      "max_iter": 400,
+      "learning_rate": 0.1,
+      "max_depth": null,
+      "oof_accuracy": 0.946993670886076,
+      "oof_nll": 0.26103015399853696
+    },
+    {
+      "max_iter": 600,
+      "learning_rate": 0.03,
+      "max_depth": 6,
+      "oof_accuracy": 0.9462025316455697,
+      "oof_nll": 0.24231501904897576
+    },
+    {
+      "max_iter": 600,
+      "learning_rate": 0.03,
+      "max_depth": 8,
+      "oof_accuracy": 0.9462025316455697,
+      "oof_nll": 0.2436237223729582
+    },
+    {
+      "max_iter": 600,
+      "learning_rate": 0.03,
+      "max_depth": null,
+      "oof_accuracy": 0.9473101265822785,
+      "oof_nll": 0.24328618507250332
+    },
+    {
+      "max_iter": 600,
+      "learning_rate": 0.05,
+      "max_depth": 6,
+      "oof_accuracy": 0.9458860759493671,
+      "oof_nll": 0.25562757317482
+    },
+    {
+      "max_iter": 600,
+      "learning_rate": 0.05,
+      "max_depth": 8,
+      "oof_accuracy": 0.9466772151898735,
+      "oof_nll": 0.25714559655283586
+    },
+    {
+      "max_iter": 600,
+      "learning_rate": 0.05,
+      "max_depth": null,
+      "oof_accuracy": 0.9473101265822785,
+      "oof_nll": 0.2559757268458036
+    },
+    {
+      "max_iter": 600,
+      "learning_rate": 0.1,
+      "max_depth": 6,
+      "oof_accuracy": 0.9476265822784811,
+      "oof_nll": 0.2658370454201051
+    },
+    {
+      "max_iter": 600,
+      "learning_rate": 0.1,
+      "max_depth": 8,
+      "oof_accuracy": 0.9466772151898735,
+      "oof_nll": 0.27031276382023445
+    },
+    {
+      "max_iter": 600,
+      "learning_rate": 0.1,
+      "max_depth": null,
+      "oof_accuracy": 0.9468354430379747,
+      "oof_nll": 0.2689167695245792
+    }
+  ],
+  "nested_selected_test_metrics": {
+    "accuracy": 0.966711051930759,
+    "weighted_f1": 0.9665976880542806,
+    "macro_f1": 0.9677632563078261,
+    "mcc": 0.963885664047612,
+    "per_class_f1": {
+      "5S_rRNA": 0.9974554707379135,
+      "5_8S_rRNA": 1.0,
+      "CD-box": 0.9276807980049875,
+      "HACA-box": 0.9308510638297872,
+      "IRES": 0.963855421686747,
+      "Intron_gpI": 1.0,
+      "Intron_gpII": 0.9968847352024922,
+      "leader": 0.9793103448275862,
+      "miRNA": 0.8837209302325582,
+      "riboswitch": 0.9479166666666666,
+      "ribozyme": 0.9840425531914894,
+      "scaRNA": 0.9716981132075472,
+      "tRNA": 0.9975062344139651
+    },
+    "n_eval": 2253
+  },
+  "nested_winners": {
+    "view1_tfidf": "CalibratedClassifierCV",
+    "view2_nv": "HistGradientBoostingClassifier",
+    "view3_bsf": "HistGradientBoostingClassifier",
+    "view4_bsp": "HistGradientBoostingClassifier"
+  },
+  "nested_meta_max_iter": 200
+}

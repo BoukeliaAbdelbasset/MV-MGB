@@ -1,0 +1,23 @@
+\begin{tabular}{lcc}
+\toprule
+\textbf{Confounder Stress Test / Control} & \textbf{Evaluated Accuracy} & \textbf{Delta vs Clean Baseline (95.56\%)} \\
+\midrule
+Length-Only HistGBDT ($L$ scalar only, Seed 42) & 48.38\% & -47.18\% \\
+Length-Matched Band [70--140 nt] ($N=1,328$): MV-MGB & 94.28\% & --- \\
+Length-Matched Band [70--140 nt] ($N=1,328$): Length-Only GBDT & 43.30\% & --- \\
+Length-Ablated MV-MGB (No $L$ in Views 2 \& 3) & 94.94\% & -0.62\% \\
+Length \& Bulk Composition Ablated Stack & 94.98\% & -0.58\% \\
+Disable snoRNA Regexes in View 3 & 95.30\% & -0.27\% \\
+Drop View 3 Completely (V1+V2+V4 Only, Seed 42) & 94.90\% & -0.67\% \\
+Real-Trained Stack on Dinucleotide-Shuffled Test & 38.44\% & -57.12\% \\
+Dinucleotide-Shuffled Train \& Test (Upper Confounder) & 69.95\% & -25.61\% \\
+Flanking Genomic Noise (+25\% Random Context) & 90.01\% & -5.55\% \\
+Flanking Genomic Noise (+50\% Random Context) & 84.47\% & -11.10\% \\
+Flanking Genomic Noise (+100\% Random Context) & 72.88\% & -22.68\% \\
+Flanking Genomic Noise (+200\% Random Context) & 49.45\% & -46.12\% \\
+Point Substitutions (5\% Base Error Rate) & 93.16\% & -2.40\% \\
+Indel Perturbations (5\% Insertion/Deletion) & 92.90\% & -2.66\% \\
+Terminal Truncation (30\% Ends Lost) & 81.71\% & -13.85\% \\
+Short Fragment Sequencing (30 nt Window) & 49.00\% & -46.56\% \\
+\bottomrule
+\end{tabular}

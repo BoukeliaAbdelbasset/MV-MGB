@@ -1,0 +1,26 @@
+{
+  "blastn-short": {
+    "n_test": 2253,
+    "n_hits": 2253,
+    "coverage": 1.0,
+    "accuracy": 0.9201065246338216,
+    "macro_f1": 0.9191977716690862,
+    "weighted_f1": 0.9186379259056404,
+    "mcc": 0.913803298871596,
+    "batch_24cpu_seconds": 0.9135270668193698,
+    "batch_24cpu_ms_per_seq": 0.4054714011626142,
+    "single_read_B1_1cpu_ms_median": 57.252429076470435
+  },
+  "blastn": {
+    "n_test": 2253,
+    "n_hits": 2238,
+    "coverage": 0.9933422103861518,
+    "accuracy": 0.9351975144252108,
+    "macro_f1": 0.9371021926140821,
+    "weighted_f1": 0.9369100063763284,
+    "mcc": 0.930171986509116,
+    "batch_24cpu_seconds": 0.6395724529866129,
+    "batch_24cpu_ms_per_seq": 0.28387592231984593,
+    "single_read_B1_1cpu_ms_median": 56.39540439005941
+  }
+}

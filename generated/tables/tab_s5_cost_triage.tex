@@ -1,0 +1,25 @@
+\begin{tabular}{ccccccccccc}
+\toprule
+\textbf{$C_{\text{FP}}$} & \textbf{$C_{\text{FN}}$} & \textbf{$C_{\text{rev}}$} & \textbf{$\tau_{\text{accept}}$} & \textbf{$\tau_{\text{reject}}$} & \textbf{Accept Cov.} & \textbf{Review} & \textbf{Acc. Acc.} & \textbf{Untriaged} & \textbf{Triaged Cost} & \textbf{Hybrid Acc (ms)} \\
+\midrule
+\$10 & \$1 & \$0.5 & 0.95 & 0.500 & 86.6\% & 11.4\% & 99.64\% & \$0.4439 & \$0.0930 & 99.07\% (68.9) \\
+\$10 & \$1 & \$1.0 & 0.91 & 0.909 & 89.6\% & 0.0\% & 99.31\% & \$0.4439 & \$0.0882 & 99.02\% (53.8) \\
+\$10 & \$1 & \$2.0 & 0.91 & 0.909 & 89.6\% & 0.0\% & 99.31\% & \$0.4439 & \$0.0882 & 99.02\% (53.8) \\
+\$10 & \$2 & \$0.5 & 0.95 & 0.250 & 86.6\% & 13.3\% & 99.64\% & \$0.4439 & \$0.0979 & 99.07\% (68.9) \\
+\$10 & \$2 & \$1.0 & 0.90 & 0.500 & 90.1\% & 8.0\% & 99.26\% & \$0.4439 & \$0.1562 & 98.98\% (51.3) \\
+\$10 & \$2 & \$2.0 & 0.83 & 0.833 & 92.3\% & 0.0\% & 98.85\% & \$0.4439 & \$0.1449 & 98.58\% (39.6) \\
+\$10 & \$5 & \$0.5 & 0.95 & 0.100 & 86.6\% & 13.4\% & 99.64\% & \$0.4439 & \$0.0979 & 99.07\% (68.9) \\
+\$10 & \$5 & \$1.0 & 0.90 & 0.200 & 90.1\% & 9.9\% & 99.26\% & \$0.4439 & \$0.1660 & 98.98\% (51.3) \\
+\$10 & \$5 & \$2.0 & 0.80 & 0.400 & 93.1\% & 6.1\% & 98.57\% & \$0.4439 & \$0.2656 & 98.31\% (35.7) \\
+\$10 & \$10 & \$0.5 & 0.95 & 0.050 & 86.6\% & 13.4\% & 99.64\% & \$0.4439 & \$0.0979 & 99.07\% (68.9) \\
+\$10 & \$10 & \$1.0 & 0.90 & 0.100 & 90.1\% & 9.9\% & 99.26\% & \$0.4439 & \$0.1660 & 98.98\% (51.3) \\
+\$10 & \$10 & \$2.0 & 0.80 & 0.200 & 93.1\% & 6.9\% & 98.57\% & \$0.4439 & \$0.2716 & 98.31\% (35.7) \\
+\midrule
+\multicolumn{11}{l}{\textit{Mixed Open-Set Known/Novel Prevalence Triage Audit at Operating Threshold $\tau = 0.80$}} \\
+\multicolumn{3}{l}{Prevalence $P(\text{known}) = 100\%$} & \multicolumn{2}{c}{$N_k=2,253, N_n=0$} & 93.1\% & --- & 98.57\% & \multicolumn{3}{r}{Novel Rejection Rate: ---} \\
+\multicolumn{3}{l}{Prevalence $P(\text{known}) = 85\%$} & \multicolumn{2}{c}{$N_k=2,253, N_n=398$} & 88.5\% & --- & 88.14\% & \multicolumn{3}{r}{Novel Rejection Rate: 37.7\%} \\
+\multicolumn{3}{l}{Prevalence $P(\text{known}) = 70\%$} & \multicolumn{2}{c}{$N_k=2,253, N_n=966$} & 84.4\% & --- & 76.08\% & \multicolumn{3}{r}{Novel Rejection Rate: 35.8\%} \\
+\multicolumn{3}{l}{Prevalence $P(\text{known}) = 50\%$} & \multicolumn{2}{c}{$N_k=2,253, N_n=2,253$} & 79.1\% & --- & 58.00\% & \multicolumn{3}{r}{Novel Rejection Rate: 34.9\%} \\
+\bottomrule
+\multicolumn{11}{p{18.0cm}}{\footnotesize Hybrid MV-MGB $\to$ \texttt{cmscan} routes only uncertain reads ($p_{\max} < \tau_{\text{accept}}$) to Infernal (standalone Infernal accuracy = 98.67\% at 515.6 ms/read on 24 threads). When $\tau_{\text{reject}} \ge \tau_{\text{accept}}$, secondary review is never Bayes-optimal (0.0\% review) and triage reverts cleanly to the two-way threshold $p_{\text{switch}} = C_{\text{FP}} / (C_{\text{FP}} + C_{\text{FN}})$ (0.909 for $C_{\text{FN}}=1$; 0.833 for $C_{\text{FN}}=2$).}
+\end{tabular}

@@ -1,0 +1,36 @@
+\begin{tabular}{llcccccc}
+\toprule
+\textbf{Method / Architecture} & \textbf{Paradigm} & \textbf{Input Feature Space} & \textbf{Params} & \textbf{Accuracy} & \textbf{Weighted F1} & \textbf{Macro F1} & \textbf{MCC} \\
+\midrule
+\multicolumn{8}{l}{\textit{Tier 1A --- Reproduced Sequence/Structure Homology References (Strict Dataset 1 Split, $N_{\text{test}}=2{,}253$)}} \\
+Infernal \texttt{cmscan} v1.1.4 ($E \le 0.01$) & Covariance Model Alignment & 2,571 Rfam 13-Class CMs & 2,571 CMs & 0.9867 & 0.9911 & 0.9918 & 0.9856 \\
+BLASTN-short ($k$-mer Seed Alignment) & Local Sequence Alignment & Train FASTA DB (6,320 seqs) & Non-param. & 0.9201 & 0.9186 & 0.9192 & 0.9138 \\
+BLASTN (Standard Nucleotide Search) & Local Sequence Alignment & Train FASTA DB (6,320 seqs) & Non-param. & 0.9352 & 0.9369 & 0.9371 & 0.9302 \\
+\midrule
+\multicolumn{8}{l}{\textit{Tier 1B --- Reproduced Alignment-Free Models (10 Seeds [42..51] Mean $\pm$ SD where Stochastic)}} \\
+TF-IDF Linear SVM ($k \in [3..8]$) & Linear Maximum-Margin & 35,000D Sublinear TF-IDF & Sparse Linear & 0.9299 $\pm$ 0.0016 & 0.9287 $\pm$ 0.0016 & 0.9319 $\pm$ 0.0015 & 0.9240 $\pm$ 0.0017 \\
+$k$-mer (128D SVD) + LightGBM & Gradient Boosted Trees & 128D SVD Oligomer Spectrum & 400 Trees & 0.9124 $\pm$ 0.0016 & 0.9137 $\pm$ 0.0017 & 0.9167 $\pm$ 0.0017 & 0.9050 $\pm$ 0.0018 \\
+Biophysical-Only HistGBDT & Tabular Physical Only & 103D Views 2--4 & 400 Trees & 0.8722 $\pm$ 0.0000 & 0.8712 $\pm$ 0.0000 & 0.8687 $\pm$ 0.0000 & 0.8615 $\pm$ 0.0000 \\
+Early-Fusion SVD+Physical HistGBDT & Early Concatenated GBDT & 231D SVD+Views 2--4 & 400 Trees & 0.9299 $\pm$ 0.0000 & 0.9296 $\pm$ 0.0000 & 0.9303 $\pm$ 0.0000 & 0.9239 $\pm$ 0.0000 \\
+ncrna-deep \citep{noviello2020ncrna} & Deep 1D CNN (Tuned) & One-Hot Full Sequence & 867,853 & 0.8609 $\pm$ 0.0164 & 0.8605 $\pm$ 0.0167 & 0.8578 $\pm$ 0.0183 & 0.8500 $\pm$ 0.0174 \\
+ncRDeep \citep{chantsalnyam2020ncrdeep} & Shallow 1D CNN (Tuned) & One-Hot Full Sequence & 110,477 & 0.8378 $\pm$ 0.0105 & 0.8302 $\pm$ 0.0103 & 0.8331 $\pm$ 0.0113 & 0.8259 $\pm$ 0.0110 \\
+Bidirectional LSTM (Tuned) & Recurrent Network & Tokenized Full Sequence & 628,877 & 0.8462 $\pm$ 0.0069 & 0.8449 $\pm$ 0.0078 & 0.8464 $\pm$ 0.0083 & 0.8334 $\pm$ 0.0073 \\
+CNN-BiLSTM-Attention (Tuned) & Hybrid Conv-Recurrent-Attn & Tokenized Full Sequence & 340,750 & 0.8928 $\pm$ 0.0098 & 0.8932 $\pm$ 0.0098 & 0.8932 $\pm$ 0.0102 & 0.8838 $\pm$ 0.0106 \\
+Transformer Encoder (4-Layer, Tuned) & Pre-LN Self-Attention & Tokenized Full Sequence & 812,301 & 0.8215 $\pm$ 0.0085 & 0.8194 $\pm$ 0.0092 & 0.8173 $\pm$ 0.0096 & 0.8066 $\pm$ 0.0091 \\
+MMnc \citep{creux2025mmnc} & Multimodal CNN + GIN GNN & Seq + Predicted Struct & 2,046,378 & 0.9383 $\pm$ 0.0086 & 0.9383 $\pm$ 0.0087 & 0.9386 $\pm$ 0.0090 & 0.9330 $\pm$ 0.0093 \\
+RiNALMo-micro (Frozen Probe, $\le 1020$ nt) & RNA Foundation Probe & 480D Mean Embeddings & 33.5M (frozen) & 0.8691 [0.8549, 0.8824] & 0.8681 & 0.8593 & 0.8582 \\
+RiNALMo-micro (End-to-End Fine-Tuned) & RNA Foundation Fine-Tune & Full Seq ($\le 1020$ tokens) & 33.5M (33.2M enc.) & 0.9379 $\pm$ 0.0047 & 0.9375 $\pm$ 0.0048 & 0.9362 $\pm$ 0.0051 & 0.9328 $\pm$ 0.0050 \\
+RNA-FM (Frozen Probe, $\le 1020$ nt) & RNA Foundation Probe & 640D Mean Embeddings & 99.5M (frozen) & 0.9516 [0.9432, 0.9601] & 0.9515 & 0.9459 & 0.9475 \\
+RNA-FM (End-to-End Fine-Tuned) & RNA Foundation Fine-Tune & Full Seq ($\le 1020$ tokens) & 99.5M (98.4M enc.) & 0.9466 $\pm$ 0.0026 & 0.9463 $\pm$ 0.0027 & 0.9420 $\pm$ 0.0032 & 0.9421 $\pm$ 0.0028 \\
+\textbf{MV-MGB (Fold-Average Mode, 10 Seeds)} & \textbf{Multi-View Stacking} & \textbf{4 Views + 52D Simplex} & \textbf{35k + 400 Trees} & \textbf{0.9555 $\pm$ 0.0016} & \textbf{0.9553 $\pm$ 0.0016} & \textbf{0.9563 $\pm$ 0.0016} & \textbf{0.9517 $\pm$ 0.0017} \\
+\textbf{MV-MGB (Refit Mode, 10 Seeds)} & \textbf{Multi-View Stacking} & \textbf{4 Views + 52D Simplex} & \textbf{35k + 400 Trees} & \textbf{0.9564 $\pm$ 0.0022} & \textbf{0.9562 $\pm$ 0.0022} & \textbf{0.9572 $\pm$ 0.0022} & \textbf{0.9527 $\pm$ 0.0023} \\
+MV-MGB (Refit Mode, Canonical Seed 42) & Multi-View Stacking & 4 Views + 52D Simplex & 35k + 400 Trees & 0.9556 [0.9472, 0.9636] & 0.9555 & 0.9568 [0.9484, 0.9644] & 0.9518 \\
+\midrule
+\multicolumn{8}{l}{\textit{Tier 2 --- External Literature Reference Values (Non-Comparable Splits / Published Reports Only)}} \\
+MFPred \citep{chen2023mfpred} & Dynamic Bi-GRU + SE-ResNet & Published Literature & 1.8M & 0.8840$^*$ & 0.8820$^*$ & 0.8810$^*$ & 0.8710$^*$ \\
+RNAGCN \citep{rossi2019rnagcn} & Graph Convolutional Net & Published Literature & 0.4M & 0.8520$^*$ & 0.8500$^*$ & 0.8490$^*$ & 0.8380$^*$ \\
+nRC \citep{fiannaca2017nrc} & 2-Layer CNN (CPU) & Published Literature & 0.1M & 0.7840$^*$ & 0.7810$^*$ & 0.7790$^*$ & 0.7650$^*$ \\
+\bottomrule
+\multicolumn{8}{l}{\footnotesize Note: Nested inner-CV Tier-1/Tier-2 selection variant achieves 0.9667 test accuracy (reported transparently as exploratory).} \\
+\multicolumn{8}{l}{\footnotesize $^*$Published external literature metrics from prior partitions; not directly comparable to Tier 1 identical-split runs.} \\
+\end{tabular}

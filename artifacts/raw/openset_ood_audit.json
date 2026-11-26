@@ -1,0 +1,176 @@
+{
+  "rfam177": {
+    "split": "rfam177",
+    "positive_class": "novel_unseen_family",
+    "n_known_evaluated": 21733,
+    "n_novel_evaluated": 7739,
+    "detectors": {
+      "msp": {
+        "auroc": 0.9419704019022058,
+        "fpr_at_95_tpr": 0.1645424009570699,
+        "operating_point": {
+          "tpr_novel_rejection": 0.29564543222638584,
+          "fpr_known_false_reject": 0.013573827819445083,
+          "known_retention": 0.986426172180555,
+          "novel_rejection": 0.29564543222638584
+        }
+      },
+      "entropy": {
+        "auroc": 0.9413705387234745,
+        "fpr_at_95_tpr": 0.17259467169741868,
+        "operating_point": {
+          "tpr_novel_rejection": 0.9194986432355602,
+          "fpr_known_false_reject": 0.10127455942575807,
+          "known_retention": 0.898725440574242,
+          "novel_rejection": 0.9194986432355602
+        }
+      },
+      "tier1_energy": {
+        "auroc": 0.8017226202148744,
+        "fpr_at_95_tpr": 0.3871991901716284,
+        "operating_point": {
+          "tpr_novel_rejection": 0.9514149114872723,
+          "fpr_known_false_reject": 0.38779735885519717,
+          "known_retention": 0.6122026411448028,
+          "novel_rejection": 0.9514149114872723
+        }
+      },
+      "mahalanobis_103d": {
+        "auroc": 0.7486756881153109,
+        "fpr_at_95_tpr": 0.6515897483090232,
+        "operating_point": {
+          "tpr_novel_rejection": 0.8287892492570099,
+          "fpr_known_false_reject": 0.4926609303823678,
+          "known_retention": 0.5073390696176322,
+          "novel_rejection": 0.8287892492570099
+        }
+      },
+      "knn_5_joint": {
+        "auroc": 0.8712841021684978,
+        "fpr_at_95_tpr": 0.4521695118023283,
+        "operating_point": {
+          "tpr_novel_rejection": 0.833699444372658,
+          "fpr_known_false_reject": 0.2402337459163484,
+          "known_retention": 0.7597662540836516,
+          "novel_rejection": 0.833699444372658
+        }
+      }
+    }
+  },
+  "rfam177_cdhit80": {
+    "split": "rfam177_cdhit80",
+    "positive_class": "novel_unseen_family",
+    "n_known_evaluated": 42831,
+    "n_novel_evaluated": 6955,
+    "detectors": {
+      "msp": {
+        "auroc": 0.9537942017144238,
+        "fpr_at_95_tpr": 0.24823142116691183,
+        "operating_point": {
+          "tpr_novel_rejection": 0.4434219985621855,
+          "fpr_known_false_reject": 0.0035254838784992176,
+          "known_retention": 0.9964745161215007,
+          "novel_rejection": 0.4434219985621855
+        }
+      },
+      "entropy": {
+        "auroc": 0.9527062986974656,
+        "fpr_at_95_tpr": 0.2534612780462749,
+        "operating_point": {
+          "tpr_novel_rejection": 0.9181883537023724,
+          "fpr_known_false_reject": 0.05061754336812122,
+          "known_retention": 0.9493824566318788,
+          "novel_rejection": 0.9181883537023724
+        }
+      },
+      "tier1_energy": {
+        "auroc": 0.8688258356648598,
+        "fpr_at_95_tpr": 0.2626368751605146,
+        "operating_point": {
+          "tpr_novel_rejection": 0.9649173256649892,
+          "fpr_known_false_reject": 0.27351684527561815,
+          "known_retention": 0.7264831547243819,
+          "novel_rejection": 0.9649173256649892
+        }
+      },
+      "mahalanobis_103d": {
+        "auroc": 0.7426492341013378,
+        "fpr_at_95_tpr": 0.5904601807102332,
+        "operating_point": {
+          "tpr_novel_rejection": 0.8723220704529115,
+          "fpr_known_false_reject": 0.49550559174429737,
+          "known_retention": 0.5044944082557026,
+          "novel_rejection": 0.8723220704529115
+        }
+      },
+      "knn_5_joint": {
+        "auroc": 0.9208684791132606,
+        "fpr_at_95_tpr": 0.29887231211038734,
+        "operating_point": {
+          "tpr_novel_rejection": 0.8851186196980589,
+          "fpr_known_false_reject": 0.1888118418902197,
+          "known_retention": 0.8111881581097803,
+          "novel_rejection": 0.8851186196980589
+        }
+      }
+    }
+  },
+  "rfam177_clan_held_out": {
+    "split": "rfam177_clan_held_out",
+    "positive_class": "novel_unseen_family",
+    "n_known_evaluated": 35807,
+    "n_novel_evaluated": 69659,
+    "detectors": {
+      "msp": {
+        "auroc": 0.9200761201846764,
+        "fpr_at_95_tpr": 0.9355154020163655,
+        "operating_point": {
+          "tpr_novel_rejection": 0.2871560028137068,
+          "fpr_known_false_reject": 0.0025693300192699753,
+          "known_retention": 0.99743066998073,
+          "novel_rejection": 0.2871560028137068
+        }
+      },
+      "entropy": {
+        "auroc": 0.9167852648615409,
+        "fpr_at_95_tpr": 0.9324154494931158,
+        "operating_point": {
+          "tpr_novel_rejection": 0.8781492700153606,
+          "fpr_known_false_reject": 0.05275504789566286,
+          "known_retention": 0.9472449521043371,
+          "novel_rejection": 0.8781492700153606
+        }
+      },
+      "tier1_energy": {
+        "auroc": 0.8784185730007349,
+        "fpr_at_95_tpr": 0.2453151618398637,
+        "operating_point": {
+          "tpr_novel_rejection": 0.9852280394493174,
+          "fpr_known_false_reject": 0.26455720948417905,
+          "known_retention": 0.735442790515821,
+          "novel_rejection": 0.9852280394493174
+        }
+      },
+      "mahalanobis_103d": {
+        "auroc": 0.6765309927158522,
+        "fpr_at_95_tpr": 0.6003295445024716,
+        "operating_point": {
+          "tpr_novel_rejection": 0.9231972896538854,
+          "fpr_known_false_reject": 0.565587734241908,
+          "known_retention": 0.434412265758092,
+          "novel_rejection": 0.9231972896538854
+        }
+      },
+      "knn_5_joint": {
+        "auroc": 0.926845663005011,
+        "fpr_at_95_tpr": 0.15016616862624627,
+        "operating_point": {
+          "tpr_novel_rejection": 0.94941070069912,
+          "fpr_known_false_reject": 0.14910492361828692,
+          "known_retention": 0.8508950763817131,
+          "novel_rejection": 0.94941070069912
+        }
+      }
+    }
+  }
+}

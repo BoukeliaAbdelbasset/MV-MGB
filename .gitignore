@@ -1,0 +1,25 @@
+# Python bytecode and caches
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Build artifacts
+dist/
+build/
+*.egg-info/
+
+# Environments & scratch
+venv/
+env/
+.env
+*.tmp
+*Zone.Identifier
+
+# Raw execution logs & oversized (>100 MB GitHub limit) binary caches
+artifacts/raw/*.log
+artifacts/raw/*openset_artifacts.npz
+models/*.joblib

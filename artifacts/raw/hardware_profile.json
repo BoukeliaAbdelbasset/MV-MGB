@@ -1,0 +1,111 @@
+{
+  "mv_mgb_single_read_ms": {
+    "stages": {
+      "view1_tfidf_transform": 0.8137323893606663,
+      "view2_natural_vectors": 0.11274940334260464,
+      "view3_structural_fingerprints": 0.14133297372609377,
+      "view4_stacking_profiles": 0.56092394515872,
+      "tier1_base_inference": 39.117307984270155,
+      "tier2_meta_histgbdt": 34.89231294952333,
+      "pipeline_dispatch_wrapper": 18.629284808412194
+    },
+    "total_ms": 94.26764445379376
+  },
+  "models": {
+    "mv_mgb": {
+      "end_to_end_from_fasta": true,
+      "single_read_b1_ms": 94.26764445379376,
+      "batch_ms_per_seq": 0.7139989017043262,
+      "throughput_seq_per_s": 1400.5623784756317,
+      "device": "CPU (i7-14700K)",
+      "train_d1_s": 88.35001132613979
+    },
+    "tfidf_logistic_svm": {
+      "end_to_end_from_fasta": true,
+      "single_read_b1_ms": 0.8051849436014891,
+      "batch_ms_per_seq": 0.16119669761974365,
+      "throughput_seq_per_s": 6203.60103380628,
+      "device": "CPU (i7-14700K)",
+      "train_d1_s": 3.2203303140122443
+    },
+    "ncrna_deep": {
+      "end_to_end_from_fasta": true,
+      "single_read_b1_ms": 2.04997300170362,
+      "batch_ms_per_seq": 0.2737822857685387,
+      "throughput_seq_per_s": 3652.5372603741826,
+      "gpu_energy_kwh_per_100k": 0.00013584316513485535,
+      "gpu_avg_power_watts": 17.8622,
+      "device": "RTX A2000 12GB",
+      "train_d1_s": 18.643513573799282
+    },
+    "transformer": {
+      "end_to_end_from_fasta": true,
+      "single_read_b1_ms": 1.0354690020903945,
+      "batch_ms_per_seq": 0.21659526997245848,
+      "throughput_seq_per_s": 4616.905993040184,
+      "gpu_energy_kwh_per_100k": 0.00020872382287760025,
+      "gpu_avg_power_watts": 34.691697674418606,
+      "device": "RTX A2000 12GB",
+      "train_d1_s": 122.78247560281307
+    },
+    "rinalmo_micro": {
+      "end_to_end_from_fasta": true,
+      "single_read_b1_ms": 5.557711469009519,
+      "batch_ms_per_seq": 2.8926177856046706,
+      "throughput_seq_per_s": 345.7076164630443,
+      "gpu_energy_kwh_per_100k": 0.005205562545885394,
+      "gpu_avg_power_watts": 64.7856943231441,
+      "device": "RTX A2000 12GB",
+      "train_d1_s": 382.01029390096664
+    },
+    "rnafm": {
+      "end_to_end_from_fasta": true,
+      "single_read_b1_ms": 5.695192143321037,
+      "batch_ms_per_seq": 3.346830196562223,
+      "throughput_seq_per_s": 298.7901809381229,
+      "gpu_energy_kwh_per_100k": 0.00615669130785194,
+      "gpu_avg_power_watts": 66.22412075471698,
+      "device": "RTX A2000 12GB",
+      "train_d1_s": 377.808263377985
+    },
+    "infernal_cmscan": {
+      "end_to_end_from_fasta": true,
+      "single_read_b1_ms": 940.8996715210378,
+      "batch_ms_per_seq": 515.5631182511712,
+      "throughput_seq_per_s": 1.9396267199874093,
+      "device": "24 CPU Threads"
+    },
+    "blastn_short": {
+      "end_to_end_from_fasta": true,
+      "single_read_b1_ms": 57.252429076470435,
+      "batch_ms_per_seq": 0.4054714011626142,
+      "throughput_seq_per_s": 2466.2651845054547,
+      "device": "24 CPU Threads"
+    },
+    "mmnc": {
+      "end_to_end_from_fasta": true,
+      "single_read_b1_ms": 9.76949604228139,
+      "batch_ms_per_seq": 20.479475178057328,
+      "throughput_seq_per_s": 48.829376305084566,
+      "gpu_energy_kwh_per_100k": 0.01502394641846817,
+      "gpu_avg_power_watts": 26.409957597173147,
+      "device": "RTX A2000 12GB (Fold+Graph)",
+      "train_d1_s": 139.06271290010773
+    }
+  },
+  "edge_4core": {
+    "edge_throughput_seq_per_s": 1298.4589745369005,
+    "edge_ms_per_seq": 0.7701437008101493,
+    "peak_rss_gb": 3.26123046875
+  },
+  "energy_per_100k_seqs": {
+    "mv_mgb": {
+      "sensor": "intel_rapl_blocked_permission_denied",
+      "status": "BLOCKED: Permission denied reading /sys/class/powercap/intel-rapl:0/energy_uj (mode 0400 root:root) and kernel.perf_event_paranoid=4",
+      "measured_throughput_seq_per_s": 1400.5623784756317,
+      "avg_package_power_watts": null,
+      "energy_kwh_per_100k": null,
+      "energy_uJ_per_seq": null
+    }
+  }
+}

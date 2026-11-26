@@ -1,0 +1,187 @@
+{
+  "ncrna_deep": {
+    "best_config": {
+      "lr": 0.002,
+      "dropout": 0.3,
+      "weight_decay": 0.001,
+      "optimizer": "adamw"
+    },
+    "grid": [
+      {
+        "config": {
+          "lr": 0.001,
+          "dropout": 0.2,
+          "weight_decay": 0.0001,
+          "optimizer": "amsgrad"
+        },
+        "inner_val_accuracy": 0.790084388185654
+      },
+      {
+        "config": {
+          "lr": 0.002,
+          "dropout": 0.3,
+          "weight_decay": 0.001,
+          "optimizer": "adamw"
+        },
+        "inner_val_accuracy": 0.8132911392405063
+      },
+      {
+        "config": {
+          "lr": 0.0005,
+          "dropout": 0.2,
+          "weight_decay": 0.001,
+          "optimizer": "adamw"
+        },
+        "inner_val_accuracy": 0.7805907172995781
+      }
+    ]
+  },
+  "ncrdeep": {
+    "best_config": {
+      "lr": 0.002,
+      "dropout": 0.3,
+      "weight_decay": 0.001,
+      "optimizer": "adamw"
+    },
+    "grid": [
+      {
+        "config": {
+          "lr": 0.001,
+          "dropout": 0.2,
+          "weight_decay": 0.0001,
+          "optimizer": "adamw"
+        },
+        "inner_val_accuracy": 0.7215189873417721
+      },
+      {
+        "config": {
+          "lr": 0.002,
+          "dropout": 0.3,
+          "weight_decay": 0.001,
+          "optimizer": "adamw"
+        },
+        "inner_val_accuracy": 0.759493670886076
+      },
+      {
+        "config": {
+          "lr": 0.0005,
+          "dropout": 0.2,
+          "weight_decay": 0.0001,
+          "optimizer": "adamw"
+        },
+        "inner_val_accuracy": 0.6867088607594937
+      }
+    ]
+  },
+  "bilstm": {
+    "best_config": {
+      "lr": 0.002,
+      "dropout": 0.25,
+      "weight_decay": 0.001,
+      "hidden_dim": 128
+    },
+    "grid": [
+      {
+        "config": {
+          "lr": 0.001,
+          "dropout": 0.2,
+          "weight_decay": 0.0001,
+          "hidden_dim": 128
+        },
+        "inner_val_accuracy": 0.8280590717299579
+      },
+      {
+        "config": {
+          "lr": 0.002,
+          "dropout": 0.25,
+          "weight_decay": 0.001,
+          "hidden_dim": 128
+        },
+        "inner_val_accuracy": 0.8649789029535865
+      },
+      {
+        "config": {
+          "lr": 0.001,
+          "dropout": 0.2,
+          "weight_decay": 0.001,
+          "hidden_dim": 192
+        },
+        "inner_val_accuracy": 0.859704641350211
+      }
+    ]
+  },
+  "cnn_bilstm_attn": {
+    "best_config": {
+      "lr": 0.002,
+      "dropout": 0.25,
+      "weight_decay": 0.001,
+      "hidden_dim": 128
+    },
+    "grid": [
+      {
+        "config": {
+          "lr": 0.001,
+          "dropout": 0.2,
+          "weight_decay": 0.0001,
+          "hidden_dim": 128
+        },
+        "inner_val_accuracy": 0.8786919831223629
+      },
+      {
+        "config": {
+          "lr": 0.002,
+          "dropout": 0.25,
+          "weight_decay": 0.001,
+          "hidden_dim": 128
+        },
+        "inner_val_accuracy": 0.8860759493670886
+      },
+      {
+        "config": {
+          "lr": 0.001,
+          "dropout": 0.2,
+          "weight_decay": 0.001,
+          "hidden_dim": 192
+        },
+        "inner_val_accuracy": 0.8565400843881856
+      }
+    ]
+  },
+  "transformer": {
+    "best_config": {
+      "lr": 0.001,
+      "dropout": 0.15,
+      "weight_decay": 0.01,
+      "d_model": 128
+    },
+    "grid": [
+      {
+        "config": {
+          "lr": 0.0005,
+          "dropout": 0.1,
+          "weight_decay": 0.001,
+          "d_model": 128
+        },
+        "inner_val_accuracy": 0.7341772151898734
+      },
+      {
+        "config": {
+          "lr": 0.001,
+          "dropout": 0.15,
+          "weight_decay": 0.01,
+          "d_model": 128
+        },
+        "inner_val_accuracy": 0.7489451476793249
+      },
+      {
+        "config": {
+          "lr": 0.0015,
+          "dropout": 0.2,
+          "weight_decay": 0.01,
+          "d_model": 192
+        },
+        "inner_val_accuracy": 0.6740506329113924
+      }
+    ]
+  }
+}

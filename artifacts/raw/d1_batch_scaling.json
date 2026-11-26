@@ -1,0 +1,40 @@
+{
+  "scaling": [
+    {
+      "batch_size": 1,
+      "total_ms": 94.26764445379376,
+      "ms_per_seq": 94.26764445379376,
+      "throughput_seq_per_s": 10.608093644369783
+    },
+    {
+      "batch_size": 10,
+      "total_ms": 80.87136002723128,
+      "ms_per_seq": 8.087136002723128,
+      "throughput_seq_per_s": 123.65316963425329
+    },
+    {
+      "batch_size": 100,
+      "total_ms": 154.65746202971786,
+      "ms_per_seq": 1.5465746202971786,
+      "throughput_seq_per_s": 646.5902044919418
+    },
+    {
+      "batch_size": 1000,
+      "total_ms": 944.1777549218386,
+      "ms_per_seq": 0.9441777549218386,
+      "throughput_seq_per_s": 1059.1226014245406
+    },
+    {
+      "batch_size": 5000,
+      "total_ms": 3703.0747570097446,
+      "ms_per_seq": 0.7406149514019489,
+      "throughput_seq_per_s": 1350.22929000697
+    },
+    {
+      "batch_size": 10000,
+      "total_ms": 7139.989017043263,
+      "ms_per_seq": 0.7139989017043262,
+      "throughput_seq_per_s": 1400.5623784756317
+    }
+  ]
+}

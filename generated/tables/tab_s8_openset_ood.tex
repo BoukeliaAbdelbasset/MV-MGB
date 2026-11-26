@@ -1,0 +1,23 @@
+\begin{tabular}{lccccc}
+\toprule
+\textbf{Open-Set Benchmark} & \textbf{Known / Novel $N$} & \textbf{OOD Detector} & \textbf{AUROC} & \textbf{FPR@95\%TPR} & \textbf{Retain / Reject (Op. Pt)} \\
+\midrule
+Rfam 177 (Standard) & 21,733 / 7,739 & MSP ($1 - \max p$) & 0.9420 & 0.1645 & 98.6\% / 29.6\% \\
+ &  & Shannon Entropy & 0.9414 & 0.1726 & 89.9\% / 91.9\% \\
+ &  & $k$-NN Joint Physical+Simplex & 0.8713 & 0.4522 & 76.0\% / 83.4\% \\
+ &  & Tier-1 Free Energy & 0.8017 & 0.3872 & 61.2\% / 95.1\% \\
+ &  & Mahalanobis (103D Ledoit-Wolf) & 0.7487 & 0.6516 & 50.7\% / 82.9\% \\
+\midrule
+Rfam 177 (CD-HIT 80\%) & 42,831 / 6,955 & MSP ($1 - \max p$) & 0.9538 & 0.2482 & 99.6\% / 44.3\% \\
+ &  & Shannon Entropy & 0.9527 & 0.2535 & 94.9\% / 91.8\% \\
+ &  & $k$-NN Joint Physical+Simplex & 0.9209 & 0.2989 & 81.1\% / 88.5\% \\
+ &  & Tier-1 Free Energy & 0.8688 & 0.2626 & 72.6\% / 96.5\% \\
+ &  & Mahalanobis (103D Ledoit-Wolf) & 0.7426 & 0.5905 & 50.4\% / 87.2\% \\
+\midrule
+Rfam 177 (Clan Held-Out) & 35,807 / 69,659 & MSP ($1 - \max p$) & 0.9201 & 0.9355 & 99.7\% / 28.7\% \\
+ &  & Shannon Entropy & 0.9168 & 0.9324 & 94.7\% / 87.8\% \\
+ &  & $k$-NN Joint Physical+Simplex & 0.9268 & 0.1502 & 85.1\% / 94.9\% \\
+ &  & Tier-1 Free Energy & 0.8784 & 0.2453 & 73.5\% / 98.5\% \\
+ &  & Mahalanobis (103D Ledoit-Wolf) & 0.6765 & 0.6003 & 43.4\% / 92.3\% \\
+\bottomrule
+\end{tabular}

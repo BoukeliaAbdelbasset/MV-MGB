@@ -1,0 +1,13 @@
+\begin{tabular}{lcccc}
+\toprule
+\textbf{Train-to-Test Identity Bin} & \textbf{Test Samples ($N$)} & \textbf{Accuracy} & \textbf{Macro F1} & \textbf{MCC} \\
+\midrule
+$<50\%$ & 1 & 1.0000 & 1.0000 & --- \\
+50\%--70\% & 767 & 0.9113 & 0.8978 & 0.9004 \\
+70\%--80\% & 1,100 & 0.9764 & 0.9754 & 0.9741 \\
+80\%--100\% & 385 & 0.9844 & 0.9610 & 0.9824 \\
+\midrule
+\textbf{Overall Dataset 1 Test Set (Seed 42)} & \textbf{2,253} & \textbf{0.9556} & \textbf{0.9568} & \textbf{0.9518} \\
+\bottomrule
+\multicolumn{5}{l}{\footnotesize Counts conserve exact test split ($N=2{,}253$). $<50\%$ bin contains $n=1$ singleton transcript, leaving MCC undefined (---).}
+\end{tabular}

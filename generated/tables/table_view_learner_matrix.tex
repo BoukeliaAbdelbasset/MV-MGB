@@ -1,0 +1,24 @@
+\begin{tabular}{llccc}
+\toprule
+\textbf{Feature View} & \textbf{Candidate Tier-1 Classifier (Inner-CV OOF)} & \textbf{OOF Accuracy} & \textbf{OOF Macro F1} & \textbf{OOF Log-Loss} \\
+\midrule
+View 1: TF-IDF (35,000D) & Logistic Regression & 0.8668 & 0.8648 & 0.9873 \\
+ & Calibrated LinearSVC (Winner) & \textbf{0.8964} & 0.8936 & 0.5767 \\
+\midrule
+View 2: Natural Vectors (21D) & Logistic Regression & 0.5506 & 0.5354 & 1.4090 \\
+ & \textbf{HistGradientBoosting (Inner-CV Winner)} & \textbf{0.6896} & 0.6857 & 1.5599 \\
+ & Random Forest & 0.6758 & 0.6693 & 1.1527 \\
+ & Multi-Layer Perceptron & 0.6502 & 0.6407 & 1.0694 \\
+\midrule
+View 3: Structural Fingerprints (22D) & Logistic Regression & 0.5434 & 0.5365 & 1.4041 \\
+ & \textbf{HistGradientBoosting (Inner-CV Winner)} & \textbf{0.6516} & 0.6459 & 1.7706 \\
+ & Random Forest & 0.6454 & 0.6373 & 1.2077 \\
+ & Multi-Layer Perceptron & 0.5934 & 0.5887 & 1.2593 \\
+\midrule
+View 4: Stacking Splines (60D) & Logistic Regression & 0.6884 & 0.6768 & 1.0250 \\
+ & \textbf{HistGradientBoosting (Inner-CV Winner)} & \textbf{0.7097} & 0.7002 & 1.1779 \\
+ & Random Forest & 0.6119 & 0.5932 & 1.5762 \\
+ & Multi-Layer Perceptron & 0.7003 & 0.6919 & 1.0424 \\
+\bottomrule
+\multicolumn{5}{l}{\footnotesize Strictly out-of-fold inner cross-validation scores within Dataset 1 training fold ($N_{\text{train}}=6{,}320$); zero test leakage.}
+\end{tabular}

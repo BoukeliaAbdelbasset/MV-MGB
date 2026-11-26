@@ -1,0 +1,382 @@
+{
+  "treeshap_10seed_stability": {
+    "view_names": [
+      "view1_tfidf",
+      "view2_nv",
+      "view3_bsf",
+      "view4_bsp"
+    ],
+    "per_seed_shares_52d": [
+      [
+        0.6621476342347365,
+        0.10007719172432074,
+        0.10454118299741214,
+        0.1332339910435306
+      ],
+      [
+        0.6675084000032507,
+        0.09034125726537777,
+        0.10982595302149953,
+        0.13232438970987204
+      ],
+      [
+        0.6832709595324516,
+        0.09514041099175644,
+        0.10134293785887678,
+        0.12024569161691522
+      ],
+      [
+        0.674676385734787,
+        0.1012985844970123,
+        0.10199364005631788,
+        0.12203138971188285
+      ],
+      [
+        0.6686739706053721,
+        0.09373203324498904,
+        0.11244661376624861,
+        0.12514738238339032
+      ],
+      [
+        0.66432539503237,
+        0.09808187076889942,
+        0.10332142073225513,
+        0.13427131346647564
+      ],
+      [
+        0.6665649466211252,
+        0.08838486953031477,
+        0.11552830717857047,
+        0.12952187666998943
+      ],
+      [
+        0.6709684986164175,
+        0.09056285281670433,
+        0.10945284255466448,
+        0.12901580601221355
+      ],
+      [
+        0.6630695650642416,
+        0.09217260771948528,
+        0.10994266809714617,
+        0.1348151591191269
+      ],
+      [
+        0.6693369830618365,
+        0.09698075504233393,
+        0.10517840388454124,
+        0.1285038580112882
+      ]
+    ],
+    "per_seed_shares_48d_noncollinear": [
+      [
+        0.6544128659594288,
+        0.09907521730437902,
+        0.11637333880589694,
+        0.1301385779302953
+      ],
+      [
+        0.659801547703214,
+        0.0900522431831277,
+        0.12236007085618505,
+        0.12778613825747334
+      ],
+      [
+        0.6755990945385038,
+        0.09031674658231466,
+        0.11364822548443686,
+        0.12043593339474482
+      ],
+      [
+        0.6631899220031107,
+        0.09874941209057674,
+        0.11385552940186464,
+        0.12420513650444785
+      ],
+      [
+        0.6572112408526575,
+        0.09355631046522797,
+        0.12102931868594614,
+        0.12820312999616848
+      ],
+      [
+        0.6464499124465825,
+        0.10186087030964108,
+        0.11719959975180884,
+        0.13448961749196756
+      ],
+      [
+        0.6566749394384301,
+        0.09200266443821754,
+        0.1210459920792272,
+        0.1302764040441251
+      ],
+      [
+        0.6564239461718514,
+        0.0891342671253963,
+        0.1275399055557866,
+        0.1269018811469658
+      ],
+      [
+        0.65073116638176,
+        0.08676829780368865,
+        0.12009251895018422,
+        0.14240801686436702
+      ],
+      [
+        0.6582570268933414,
+        0.09648582666404275,
+        0.1173079276613883,
+        0.1279492187812275
+      ]
+    ],
+    "mean_shares_52d": {
+      "view1_tfidf": 0.669054273850659,
+      "view2_nv": 0.0946772433601194,
+      "view3_bsf": 0.10735739701475325,
+      "view4_bsp": 0.12891108577446847
+    },
+    "std_shares_52d": {
+      "view1_tfidf": 0.006254583086302555,
+      "view2_nv": 0.004379286523960621,
+      "view3_bsf": 0.004757963757279227,
+      "view4_bsp": 0.0050669175378973965
+    },
+    "mean_shares_48d": {
+      "view1_tfidf": 0.657875166238888,
+      "view2_nv": 0.09380018559666124,
+      "view3_bsf": 0.11904524272327247,
+      "view4_bsp": 0.12927940544117827
+    },
+    "std_shares_48d": {
+      "view1_tfidf": 0.007773095255681938,
+      "view2_nv": 0.005002203143509692,
+      "view3_bsf": 0.004240130719631295,
+      "view4_bsp": 0.005925503899897134
+    },
+    "spearman_52d_vs_48d_mean": 0.9800000000000001
+  },
+  "faithfulness_curves": {
+    "au_del_treeshap": 0.4329922438730036,
+    "au_del_random": 0.6202123708759226,
+    "au_ins_treeshap": 0.8396752529640538,
+    "au_ins_random": 0.6242421397688366,
+    "deletion_curve_shap": [
+      0.9835276744333554,
+      0.6124689721013183,
+      0.4134357138649266,
+      0.1776195314818861,
+      0.0733618416544111
+    ],
+    "deletion_curve_random": [
+      0.9835276744333554,
+      0.8760105799869669,
+      0.6936883227087484,
+      0.38270582276409215,
+      0.0733618416544111
+    ],
+    "insertion_curve_shap": [
+      0.0733618416544111,
+      0.9083197364991972,
+      0.9498785311652905,
+      0.9720579861478441,
+      0.9835276744333554
+    ],
+    "insertion_curve_random": [
+      0.0733618416544111,
+      0.3811295948433495,
+      0.6886456437646067,
+      0.8987485624235069,
+      0.9835276744333554
+    ]
+  },
+  "in_silico_motif_masking": [
+    {
+      "class": "CD-box",
+      "motif": "UGAUG",
+      "n_test_hits": 138,
+      "full_mvmgb_delta_prob": -0.17774800289985182,
+      "no_view3_mvmgb_delta_prob": -0.2363316842611386,
+      "full_orig_prob": 0.9692277124895937,
+      "nov3_orig_prob": 0.9569666301954918
+    },
+    {
+      "class": "CD-box",
+      "motif": "CUGA",
+      "n_test_hits": 153,
+      "full_mvmgb_delta_prob": -0.1202760153392396,
+      "no_view3_mvmgb_delta_prob": -0.130913817017829,
+      "full_orig_prob": 0.9671108601631582,
+      "nov3_orig_prob": 0.9555400415143354
+    },
+    {
+      "class": "HACA-box",
+      "motif": "UGGCA",
+      "n_test_hits": 55,
+      "full_mvmgb_delta_prob": -0.0017557405048230779,
+      "no_view3_mvmgb_delta_prob": -0.028978468320573825,
+      "full_orig_prob": 0.9247930129790879,
+      "nov3_orig_prob": 0.9305603686995341
+    },
+    {
+      "class": "ribozyme",
+      "motif": "CUGAUGAG",
+      "n_test_hits": 17,
+      "full_mvmgb_delta_prob": -0.21670543069976633,
+      "no_view3_mvmgb_delta_prob": -0.22107468515277384,
+      "full_orig_prob": 0.9989933967792505,
+      "nov3_orig_prob": 0.99956608684687
+    },
+    {
+      "class": "tRNA",
+      "motif": "UUCGA",
+      "n_test_hits": 77,
+      "full_mvmgb_delta_prob": -0.06420636965569892,
+      "no_view3_mvmgb_delta_prob": -0.06895946576985601,
+      "full_orig_prob": 0.9951635229152904,
+      "nov3_orig_prob": 0.9967541844731408
+    },
+    {
+      "class": "miRNA",
+      "motif": "UCAC",
+      "n_test_hits": 65,
+      "full_mvmgb_delta_prob": -0.055967343957343374,
+      "no_view3_mvmgb_delta_prob": -0.07567319900947644,
+      "full_orig_prob": 0.9080971040958307,
+      "nov3_orig_prob": 0.9158283921001363
+    },
+    {
+      "class": "5S_rRNA",
+      "motif": "CCAUAC",
+      "n_test_hits": 23,
+      "full_mvmgb_delta_prob": -3.976376953707117e-06,
+      "no_view3_mvmgb_delta_prob": -6.986324473046146e-06,
+      "full_orig_prob": 0.9999965500341768,
+      "nov3_orig_prob": 0.9999969426841311
+    }
+  ],
+  "cluster_aware_enrichment": [
+    {
+      "motif": "UGAUG",
+      "class": "CD-box",
+      "n_train_seqs": 6320,
+      "n_clusters_80": 6309,
+      "naive_fisher_or": 11.96140350877193,
+      "naive_fisher_p": 1.6124102166161516e-139,
+      "cluster_fisher_or": 11.979584653291095,
+      "cluster_fisher_p": 1.2217266366270259e-139,
+      "cluster_perm_p": 0.0004997501249375312,
+      "dinuc_shuffled_cluster_or": 2.1525467059980334,
+      "dinuc_shuffled_cluster_p": 3.188194682009203e-13
+    },
+    {
+      "motif": "CUGA",
+      "class": "CD-box",
+      "n_train_seqs": 6320,
+      "n_clusters_80": 6309,
+      "naive_fisher_or": 5.028806499928189,
+      "naive_fisher_p": 1.0939843357100231e-51,
+      "cluster_fisher_or": 5.034286301933361,
+      "cluster_fisher_p": 9.381110615481192e-52,
+      "cluster_perm_p": 0.0004997501249375312,
+      "dinuc_shuffled_cluster_or": 1.4926802305959819,
+      "dinuc_shuffled_cluster_p": 1.3383024713126142e-05
+    },
+    {
+      "motif": "UUCGA",
+      "class": "tRNA",
+      "n_train_seqs": 6320,
+      "n_clusters_80": 6309,
+      "naive_fisher_or": 8.395741878841088,
+      "naive_fisher_p": 1.5572380560938554e-89,
+      "cluster_fisher_or": 8.395261262747038,
+      "cluster_fisher_p": 1.647373038012638e-89,
+      "cluster_perm_p": 0.0004997501249375312,
+      "dinuc_shuffled_cluster_or": 0.5446435640001439,
+      "dinuc_shuffled_cluster_p": 0.9996970732483208
+    },
+    {
+      "motif": "UCAC",
+      "class": "miRNA",
+      "n_train_seqs": 6320,
+      "n_clusters_80": 6309,
+      "naive_fisher_or": 1.3211140678383402,
+      "naive_fisher_p": 0.0020809659799491905,
+      "cluster_fisher_or": 1.3172928070583712,
+      "cluster_fisher_p": 0.002287742663132262,
+      "cluster_perm_p": 0.0034982508745627187,
+      "dinuc_shuffled_cluster_or": 0.9425981873111783,
+      "dinuc_shuffled_cluster_p": 0.7411534546846638
+    },
+    {
+      "motif": "CCAUAC",
+      "class": "5S_rRNA",
+      "n_train_seqs": 6320,
+      "n_clusters_80": 6309,
+      "naive_fisher_or": 9.545533642691415,
+      "naive_fisher_p": 3.573421429474772e-34,
+      "cluster_fisher_or": 9.527189675174014,
+      "cluster_fisher_p": 3.982306139521892e-34,
+      "cluster_perm_p": 0.0004997501249375312,
+      "dinuc_shuffled_cluster_or": 1.0055028983236722,
+      "dinuc_shuffled_cluster_p": 0.5448082396873195
+    }
+  ],
+  "stockholm_ss_cons_grounding": [
+    {
+      "rfam_acc": "RF00001",
+      "rfam_id": "5S_rRNA",
+      "class": "5S_rRNA",
+      "motif": "CCAUAC",
+      "alignment_seqs_checked": 200,
+      "motif_hits_in_seed": 74,
+      "ss_cons_paired_fraction": 0.3355855855855856,
+      "ss_cons_unpaired_fraction": 0.6644144144144144,
+      "mean_normalized_position": 0.09617449878573305
+    },
+    {
+      "rfam_acc": "RF00005",
+      "rfam_id": "tRNA",
+      "class": "tRNA",
+      "motif": "UUCGA",
+      "alignment_seqs_checked": 200,
+      "motif_hits_in_seed": 105,
+      "ss_cons_paired_fraction": 0.01904761904761905,
+      "ss_cons_unpaired_fraction": 0.9809523809523809,
+      "mean_normalized_position": 0.7562551651266706
+    },
+    {
+      "rfam_acc": "RF00008",
+      "rfam_id": "Hammerhead_3",
+      "class": "ribozyme",
+      "motif": "CUGA",
+      "alignment_seqs_checked": 85,
+      "motif_hits_in_seed": 85,
+      "ss_cons_paired_fraction": 0.22941176470588234,
+      "ss_cons_unpaired_fraction": 0.7705882352941177,
+      "mean_normalized_position": 0.42078311028416454
+    },
+    {
+      "rfam_acc": "RF00016",
+      "rfam_id": "SNORD14",
+      "class": "CD-box",
+      "motif": "UGAUG",
+      "alignment_seqs_checked": 18,
+      "motif_hits_in_seed": 18,
+      "ss_cons_paired_fraction": 0.0,
+      "ss_cons_unpaired_fraction": 1.0,
+      "mean_normalized_position": 0.11705427255190307
+    },
+    {
+      "rfam_acc": "RF00644",
+      "rfam_id": "mir-27",
+      "class": "miRNA",
+      "motif": "UCAC",
+      "alignment_seqs_checked": 82,
+      "motif_hits_in_seed": 82,
+      "ss_cons_paired_fraction": 0.9115853658536586,
+      "ss_cons_unpaired_fraction": 0.08841463414634143,
+      "mean_normalized_position": 0.6547788079314965
+    }
+  ]
+}

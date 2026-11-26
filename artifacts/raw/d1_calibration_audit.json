@@ -1,0 +1,173 @@
+{
+  "temperature_fit_split": "oof_validation_only",
+  "models": {
+    "mv_mgb_refit": {
+      "temperature_T": 1.8142694493305225,
+      "brier_reduction": "sum",
+      "uncalibrated": {
+        "ece": 0.027550524063609423,
+        "brier": 0.07144476670039374,
+        "nll": 0.19507361576401172
+      },
+      "calibrated": {
+        "ece": 0.011282999559969911,
+        "brier": 0.06554658792279305,
+        "nll": 0.14627739810657936
+      }
+    },
+    "tfidf_linear_svm": {
+      "temperature_T": 0.42559277085160163,
+      "brier_reduction": "sum",
+      "uncalibrated": {
+        "ece": 0.08400237161065063,
+        "brier": 0.11130424548830846,
+        "nll": 0.2731787442836895
+      },
+      "calibrated": {
+        "ece": 0.028291428723754897,
+        "brier": 0.10312413014337499,
+        "nll": 0.249292768139233
+      }
+    },
+    "ncrna_deep": {
+      "temperature_T": 1.73554580149774,
+      "brier_reduction": "sum",
+      "uncalibrated": {
+        "ece": 0.060988584523871334,
+        "brier": 0.17159114977980414,
+        "nll": 0.5957232361724178
+      },
+      "calibrated": {
+        "ece": 0.040932504528875924,
+        "brier": 0.16380055710913508,
+        "nll": 0.4243620030068673
+      }
+    },
+    "ncrdeep": {
+      "temperature_T": 1.682956342450073,
+      "brier_reduction": "sum",
+      "uncalibrated": {
+        "ece": 0.09575504643256683,
+        "brier": 0.2755577569422432,
+        "nll": 1.0947270557461797
+      },
+      "calibrated": {
+        "ece": 0.03460032844765968,
+        "brier": 0.2592401220852317,
+        "nll": 0.7818705405497035
+      }
+    },
+    "bilstm": {
+      "temperature_T": 3.0477617206300662,
+      "brier_reduction": "sum",
+      "uncalibrated": {
+        "ece": 0.10416591730996724,
+        "brier": 0.24699955274887198,
+        "nll": 0.9250291035985752
+      },
+      "calibrated": {
+        "ece": 0.013090866604787633,
+        "brier": 0.21346618580241872,
+        "nll": 0.4866477558027047
+      }
+    },
+    "cnn_bilstm_attn": {
+      "temperature_T": 1.6420369124446548,
+      "brier_reduction": "sum",
+      "uncalibrated": {
+        "ece": 0.048408653717608136,
+        "brier": 0.19797487521256954,
+        "nll": 0.45965077644292934
+      },
+      "calibrated": {
+        "ece": 0.02361000646560973,
+        "brier": 0.19165721484409187,
+        "nll": 0.41494444703966876
+      }
+    },
+    "transformer": {
+      "temperature_T": 1.4544153245417502,
+      "brier_reduction": "sum",
+      "uncalibrated": {
+        "ece": 0.05624993530549902,
+        "brier": 0.26469920479371883,
+        "nll": 0.6125122522202568
+      },
+      "calibrated": {
+        "ece": 0.03435039865571146,
+        "brier": 0.2596938686514508,
+        "nll": 0.5820255803154933
+      }
+    },
+    "mmnc": {
+      "temperature_T": 2.087023186627629,
+      "brier_reduction": "sum",
+      "uncalibrated": {
+        "ece": 0.039848386182706044,
+        "brier": 0.10030447150962016,
+        "nll": 0.3002998239723008
+      },
+      "calibrated": {
+        "ece": 0.009831103297938685,
+        "brier": 0.09059415724481844,
+        "nll": 0.211104225108839
+      }
+    },
+    "rinalmo_micro_frozen": {
+      "temperature_T": 1.0210442310809382,
+      "brier_reduction": "sum",
+      "uncalibrated": {
+        "ece": 0.020497400445899514,
+        "brier": 0.1800375475309699,
+        "nll": 0.3891591349967631
+      },
+      "calibrated": {
+        "ece": 0.02198026269843642,
+        "brier": 0.18006445014391298,
+        "nll": 0.389370772026635
+      }
+    },
+    "rinalmo_micro_finetuned": {
+      "temperature_T": 1.706713367573099,
+      "brier_reduction": "sum",
+      "uncalibrated": {
+        "ece": 0.04691364636528579,
+        "brier": 0.10620059580486918,
+        "nll": 0.3187443465831137
+      },
+      "calibrated": {
+        "ece": 0.013734819988109784,
+        "brier": 0.09752826650627044,
+        "nll": 0.23725734394931125
+      }
+    },
+    "rnafm_frozen": {
+      "temperature_T": 0.9697873176282538,
+      "brier_reduction": "sum",
+      "uncalibrated": {
+        "ece": 0.011419027171448035,
+        "brier": 0.06858533821840328,
+        "nll": 0.15034569879037948
+      },
+      "calibrated": {
+        "ece": 0.011180925844823468,
+        "brier": 0.0685096072129202,
+        "nll": 0.15033025331198283
+      }
+    },
+    "rnafm_finetuned": {
+      "temperature_T": 1.2624715250956517,
+      "brier_reduction": "sum",
+      "uncalibrated": {
+        "ece": 0.022417880264284845,
+        "brier": 0.08888891955681479,
+        "nll": 0.2305981154517294
+      },
+      "calibrated": {
+        "ece": 0.014766621872369169,
+        "brier": 0.08952803559889935,
+        "nll": 0.21930573369554981
+      }
+    }
+  }
+}

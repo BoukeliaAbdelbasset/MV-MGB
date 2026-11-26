@@ -1,0 +1,89 @@
+{
+  "n_total": 2253,
+  "bins": [
+    {
+      "label": "<50%",
+      "n": 1,
+      "n_classes_present": 1,
+      "accuracy": 1.0,
+      "macro_f1": 1.0,
+      "weighted_f1": 1.0,
+      "mcc": null,
+      "class_composition": {
+        "Intron_gpI": 1
+      }
+    },
+    {
+      "label": "50-70%",
+      "n": 767,
+      "n_classes_present": 13,
+      "accuracy": 0.9113428943937418,
+      "macro_f1": 0.897849865025512,
+      "weighted_f1": 0.9122992343979914,
+      "mcc": 0.900350020623626,
+      "class_composition": {
+        "5S_rRNA": 18,
+        "5_8S_rRNA": 28,
+        "CD-box": 115,
+        "HACA-box": 102,
+        "IRES": 19,
+        "Intron_gpI": 75,
+        "Intron_gpII": 33,
+        "leader": 54,
+        "miRNA": 71,
+        "riboswitch": 145,
+        "ribozyme": 39,
+        "scaRNA": 7,
+        "tRNA": 61
+      }
+    },
+    {
+      "label": "70-80%",
+      "n": 1100,
+      "n_classes_present": 13,
+      "accuracy": 0.9763636363636363,
+      "macro_f1": 0.9754048067247265,
+      "weighted_f1": 0.9764134580471125,
+      "mcc": 0.9741105945911369,
+      "class_composition": {
+        "5S_rRNA": 159,
+        "5_8S_rRNA": 101,
+        "CD-box": 73,
+        "HACA-box": 84,
+        "IRES": 38,
+        "Intron_gpI": 66,
+        "Intron_gpII": 93,
+        "leader": 64,
+        "miRNA": 108,
+        "riboswitch": 44,
+        "ribozyme": 103,
+        "scaRNA": 31,
+        "tRNA": 136
+      }
+    },
+    {
+      "label": "80-100%",
+      "n": 385,
+      "n_classes_present": 13,
+      "accuracy": 0.9844155844155844,
+      "macro_f1": 0.9610238419904541,
+      "weighted_f1": 0.9853506102477796,
+      "mcc": 0.9824170715246092,
+      "class_composition": {
+        "5S_rRNA": 20,
+        "5_8S_rRNA": 55,
+        "CD-box": 7,
+        "HACA-box": 8,
+        "IRES": 67,
+        "Intron_gpI": 32,
+        "Intron_gpII": 34,
+        "leader": 27,
+        "miRNA": 17,
+        "riboswitch": 4,
+        "ribozyme": 46,
+        "scaRNA": 65,
+        "tRNA": 3
+      }
+    }
+  ]
+}
