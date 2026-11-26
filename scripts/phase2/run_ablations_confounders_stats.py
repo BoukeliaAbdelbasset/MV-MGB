@@ -750,8 +750,10 @@ def compute_statistical_tests():
 
     # Derive real MMseqs2 / CD-HIT cluster IDs for Dataset 1 test sequences on the fly via CD-HIT 80% on test set
     import subprocess
-    fa = Path("/tmp/phase2_d1_test_clusters.fasta")
-    out_cl = Path("/tmp/phase2_d1_test_80")
+    import tempfile
+    work_tmp = Path(tempfile.gettempdir())
+    fa = work_tmp / "phase2_d1_test_clusters.fasta"
+    out_cl = work_tmp / "phase2_d1_test_80"
     _, _, _, ids_te, seq_te, _ = __import__("src.data_loader", fromlist=["load_dataset"]).load_dataset("dataset1", return_ids=True)
     with open(fa, "w") as f:
         for sid, s in zip(ids_te, seq_te):

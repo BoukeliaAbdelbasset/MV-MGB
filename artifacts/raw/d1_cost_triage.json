@@ -5,6 +5,8 @@
     "C_review": 1.0
   },
   "reference_tau_star": 0.9,
+  "reference_tau_reject": 0.5,
+  "reject_penalty_accounting": "exact_1.0_C_FN_on_closed_set_known_reads",
   "sensitivity_grid": [
     {
       "C_FP": 10.0,
@@ -17,14 +19,24 @@
       "review_rate": 0.11407012871726586,
       "reject_rate": 0.019529516200621395,
       "accepted_accuracy": 0.9964139344262295,
-      "triaged_cost_per_read": 0.09298712827341322,
+      "triaged_cost_per_read": 0.10763426542387927,
       "untriaged_cost_per_read": 0.4438526409232135,
-      "cost_reduction_pct": 79.05000000000001,
+      "cost_reduction_pct": 75.75,
+      "reject_penalty_multiplier": 1.0,
       "hybrid_mvmgb_cmscan_acc": 0.9906790945406125,
       "cmscan_alone_acc": 0.9866844207723036,
       "cmscan_fraction_routed": 0.13359964491788726,
       "hybrid_cmscan_ms_per_read": 68.87904953111519,
-      "cmscan_alone_ms_per_read": 515.5631182511712
+      "hybrid_e2e_ms_per_read": 69.59304843281951,
+      "cmscan_alone_ms_per_read": 515.5631182511712,
+      "review_only_fallback": {
+        "review_band_fraction": 0.11407012871726586,
+        "reject_abstained_fraction": 0.019529516200621395,
+        "overall_acc_with_abstained_as_error": 0.9715934309809143,
+        "selective_acc_among_non_abstained": 0.9909461294703485,
+        "review_only_cmscan_ms_per_read": 58.810351260786064,
+        "review_only_e2e_ms_per_read": 59.52435016249039
+      }
     },
     {
       "C_FP": 10.0,
@@ -37,14 +49,24 @@
       "review_rate": 0.0,
       "reject_rate": 0.10430537061695518,
       "accepted_accuracy": 0.9930624380574826,
-      "triaged_cost_per_read": 0.08821571238348869,
+      "triaged_cost_per_read": 0.16644474034620507,
       "untriaged_cost_per_read": 0.4438526409232135,
-      "cost_reduction_pct": 80.125,
+      "cost_reduction_pct": 62.500000000000014,
+      "reject_penalty_multiplier": 1.0,
       "hybrid_mvmgb_cmscan_acc": 0.9902352418996893,
       "cmscan_alone_acc": 0.9866844207723036,
       "cmscan_fraction_routed": 0.10430537061695518,
       "hybrid_cmscan_ms_per_read": 53.7760021256215,
-      "cmscan_alone_ms_per_read": 515.5631182511712
+      "hybrid_e2e_ms_per_read": 54.49000102732583,
+      "cmscan_alone_ms_per_read": 515.5631182511712,
+      "review_only_fallback": {
+        "review_band_fraction": 0.0,
+        "reject_abstained_fraction": 0.10430537061695518,
+        "overall_acc_with_abstained_as_error": 0.8894806924101198,
+        "selective_acc_among_non_abstained": 0.9930624380574826,
+        "review_only_cmscan_ms_per_read": 0.0,
+        "review_only_e2e_ms_per_read": 0.7139989017043262
+      }
     },
     {
       "C_FP": 10.0,
@@ -57,14 +79,24 @@
       "review_rate": 0.0,
       "reject_rate": 0.10430537061695518,
       "accepted_accuracy": 0.9930624380574826,
-      "triaged_cost_per_read": 0.08821571238348869,
+      "triaged_cost_per_read": 0.16644474034620507,
       "untriaged_cost_per_read": 0.4438526409232135,
-      "cost_reduction_pct": 80.125,
+      "cost_reduction_pct": 62.500000000000014,
+      "reject_penalty_multiplier": 1.0,
       "hybrid_mvmgb_cmscan_acc": 0.9902352418996893,
       "cmscan_alone_acc": 0.9866844207723036,
       "cmscan_fraction_routed": 0.10430537061695518,
       "hybrid_cmscan_ms_per_read": 53.7760021256215,
-      "cmscan_alone_ms_per_read": 515.5631182511712
+      "hybrid_e2e_ms_per_read": 54.49000102732583,
+      "cmscan_alone_ms_per_read": 515.5631182511712,
+      "review_only_fallback": {
+        "review_band_fraction": 0.0,
+        "reject_abstained_fraction": 0.10430537061695518,
+        "overall_acc_with_abstained_as_error": 0.8894806924101198,
+        "selective_acc_among_non_abstained": 0.9930624380574826,
+        "review_only_cmscan_ms_per_read": 0.0,
+        "review_only_e2e_ms_per_read": 0.7139989017043262
+      }
     },
     {
       "C_FP": 10.0,
@@ -77,14 +109,24 @@
       "review_rate": 0.13315579227696406,
       "reject_rate": 0.0004438526409232135,
       "accepted_accuracy": 0.9964139344262295,
-      "triaged_cost_per_read": 0.09786950732356857,
+      "triaged_cost_per_read": 0.0985352862849534,
       "untriaged_cost_per_read": 0.4438526409232135,
-      "cost_reduction_pct": 77.95,
+      "cost_reduction_pct": 77.8,
+      "reject_penalty_multiplier": 1.0,
       "hybrid_mvmgb_cmscan_acc": 0.9906790945406125,
       "cmscan_alone_acc": 0.9866844207723036,
       "cmscan_fraction_routed": 0.13359964491788726,
       "hybrid_cmscan_ms_per_read": 68.87904953111519,
-      "cmscan_alone_ms_per_read": 515.5631182511712
+      "hybrid_e2e_ms_per_read": 69.59304843281951,
+      "cmscan_alone_ms_per_read": 515.5631182511712,
+      "review_only_fallback": {
+        "review_band_fraction": 0.13315579227696406,
+        "reject_abstained_fraction": 0.0004438526409232135,
+        "overall_acc_with_abstained_as_error": 0.9902352418996893,
+        "selective_acc_among_non_abstained": 0.9906749555950266,
+        "review_only_cmscan_ms_per_read": 68.65021547951682,
+        "review_only_e2e_ms_per_read": 69.36421438122115
+      }
     },
     {
       "C_FP": 10.0,
@@ -97,14 +139,24 @@
       "review_rate": 0.07989347536617843,
       "reject_rate": 0.019529516200621395,
       "accepted_accuracy": 0.9926071956628881,
-      "triaged_cost_per_read": 0.15623612960497116,
+      "triaged_cost_per_read": 0.18553040390590325,
       "untriaged_cost_per_read": 0.4438526409232135,
-      "cost_reduction_pct": 64.8,
+      "cost_reduction_pct": 58.199999999999996,
+      "reject_penalty_multiplier": 1.0,
       "hybrid_mvmgb_cmscan_acc": 0.9897913892587661,
       "cmscan_alone_acc": 0.9866844207723036,
       "cmscan_fraction_routed": 0.09942299156679982,
       "hybrid_cmscan_ms_per_read": 51.258827558039215,
-      "cmscan_alone_ms_per_read": 515.5631182511712
+      "hybrid_e2e_ms_per_read": 51.972826459743544,
+      "cmscan_alone_ms_per_read": 515.5631182511712,
+      "review_only_fallback": {
+        "review_band_fraction": 0.07989347536617843,
+        "reject_abstained_fraction": 0.019529516200621395,
+        "overall_acc_with_abstained_as_error": 0.9707057256990679,
+        "selective_acc_among_non_abstained": 0.9900407424173834,
+        "review_only_cmscan_ms_per_read": 41.19012928771008,
+        "review_only_e2e_ms_per_read": 41.90412818941441
+      }
     },
     {
       "C_FP": 10.0,
@@ -117,14 +169,24 @@
       "review_rate": 0.0,
       "reject_rate": 0.07678650687971593,
       "accepted_accuracy": 0.9884615384615385,
-      "triaged_cost_per_read": 0.1449178872614292,
+      "triaged_cost_per_read": 0.2600976475810031,
       "untriaged_cost_per_read": 0.4438526409232135,
-      "cost_reduction_pct": 67.35000000000001,
+      "cost_reduction_pct": 41.400000000000006,
+      "reject_penalty_multiplier": 1.0,
       "hybrid_mvmgb_cmscan_acc": 0.9857967154904572,
       "cmscan_alone_acc": 0.9866844207723036,
       "cmscan_fraction_routed": 0.07678650687971593,
       "hybrid_cmscan_ms_per_read": 39.58829092652135,
-      "cmscan_alone_ms_per_read": 515.5631182511712
+      "hybrid_e2e_ms_per_read": 40.30228982822568,
+      "cmscan_alone_ms_per_read": 515.5631182511712,
+      "review_only_fallback": {
+        "review_band_fraction": 0.0,
+        "reject_abstained_fraction": 0.07678650687971593,
+        "overall_acc_with_abstained_as_error": 0.9125610297381269,
+        "selective_acc_among_non_abstained": 0.9884615384615385,
+        "review_only_cmscan_ms_per_read": 0.0,
+        "review_only_e2e_ms_per_read": 0.7139989017043262
+      }
     },
     {
       "C_FP": 10.0,
@@ -140,11 +202,21 @@
       "triaged_cost_per_read": 0.09786950732356857,
       "untriaged_cost_per_read": 0.4438526409232135,
       "cost_reduction_pct": 77.95,
+      "reject_penalty_multiplier": 1.0,
       "hybrid_mvmgb_cmscan_acc": 0.9906790945406125,
       "cmscan_alone_acc": 0.9866844207723036,
       "cmscan_fraction_routed": 0.13359964491788726,
       "hybrid_cmscan_ms_per_read": 68.87904953111519,
-      "cmscan_alone_ms_per_read": 515.5631182511712
+      "hybrid_e2e_ms_per_read": 69.59304843281951,
+      "cmscan_alone_ms_per_read": 515.5631182511712,
+      "review_only_fallback": {
+        "review_band_fraction": 0.13359964491788726,
+        "reject_abstained_fraction": 0.0,
+        "overall_acc_with_abstained_as_error": 0.9906790945406125,
+        "selective_acc_among_non_abstained": 0.9906790945406125,
+        "review_only_cmscan_ms_per_read": 68.87904953111519,
+        "review_only_e2e_ms_per_read": 69.59304843281951
+      }
     },
     {
       "C_FP": 10.0,
@@ -160,11 +232,21 @@
       "triaged_cost_per_read": 0.16600088770528185,
       "untriaged_cost_per_read": 0.4438526409232135,
       "cost_reduction_pct": 62.6,
+      "reject_penalty_multiplier": 1.0,
       "hybrid_mvmgb_cmscan_acc": 0.9897913892587661,
       "cmscan_alone_acc": 0.9866844207723036,
       "cmscan_fraction_routed": 0.09942299156679982,
       "hybrid_cmscan_ms_per_read": 51.258827558039215,
-      "cmscan_alone_ms_per_read": 515.5631182511712
+      "hybrid_e2e_ms_per_read": 51.972826459743544,
+      "cmscan_alone_ms_per_read": 515.5631182511712,
+      "review_only_fallback": {
+        "review_band_fraction": 0.09942299156679982,
+        "reject_abstained_fraction": 0.0,
+        "overall_acc_with_abstained_as_error": 0.9897913892587661,
+        "selective_acc_among_non_abstained": 0.9897913892587661,
+        "review_only_cmscan_ms_per_read": 51.258827558039215,
+        "review_only_e2e_ms_per_read": 51.972826459743544
+      }
     },
     {
       "C_FP": 10.0,
@@ -177,14 +259,24 @@
       "review_rate": 0.06125166444740346,
       "reject_rate": 0.007989347536617843,
       "accepted_accuracy": 0.9856938483547926,
-      "triaged_cost_per_read": 0.26564580559254325,
+      "triaged_cost_per_read": 0.2956058588548602,
       "untriaged_cost_per_read": 0.4438526409232135,
-      "cost_reduction_pct": 40.150000000000006,
+      "cost_reduction_pct": 33.400000000000006,
+      "reject_penalty_multiplier": 1.0,
       "hybrid_mvmgb_cmscan_acc": 0.9831335996449179,
       "cmscan_alone_acc": 0.9866844207723036,
       "cmscan_fraction_routed": 0.0692410119840213,
       "hybrid_cmscan_ms_per_read": 35.69811204934874,
-      "cmscan_alone_ms_per_read": 515.5631182511712
+      "hybrid_e2e_ms_per_read": 36.412110951053066,
+      "cmscan_alone_ms_per_read": 515.5631182511712,
+      "review_only_fallback": {
+        "review_band_fraction": 0.06125166444740346,
+        "reject_abstained_fraction": 0.007989347536617843,
+        "overall_acc_with_abstained_as_error": 0.9751442521083,
+        "selective_acc_among_non_abstained": 0.9829977628635347,
+        "review_only_cmscan_ms_per_read": 31.57909912057773,
+        "review_only_e2e_ms_per_read": 32.29309802228206
+      }
     },
     {
       "C_FP": 10.0,
@@ -200,11 +292,21 @@
       "triaged_cost_per_read": 0.09786950732356857,
       "untriaged_cost_per_read": 0.4438526409232135,
       "cost_reduction_pct": 77.95,
+      "reject_penalty_multiplier": 1.0,
       "hybrid_mvmgb_cmscan_acc": 0.9906790945406125,
       "cmscan_alone_acc": 0.9866844207723036,
       "cmscan_fraction_routed": 0.13359964491788726,
       "hybrid_cmscan_ms_per_read": 68.87904953111519,
-      "cmscan_alone_ms_per_read": 515.5631182511712
+      "hybrid_e2e_ms_per_read": 69.59304843281951,
+      "cmscan_alone_ms_per_read": 515.5631182511712,
+      "review_only_fallback": {
+        "review_band_fraction": 0.13359964491788726,
+        "reject_abstained_fraction": 0.0,
+        "overall_acc_with_abstained_as_error": 0.9906790945406125,
+        "selective_acc_among_non_abstained": 0.9906790945406125,
+        "review_only_cmscan_ms_per_read": 68.87904953111519,
+        "review_only_e2e_ms_per_read": 69.59304843281951
+      }
     },
     {
       "C_FP": 10.0,
@@ -220,11 +322,21 @@
       "triaged_cost_per_read": 0.16600088770528185,
       "untriaged_cost_per_read": 0.4438526409232135,
       "cost_reduction_pct": 62.6,
+      "reject_penalty_multiplier": 1.0,
       "hybrid_mvmgb_cmscan_acc": 0.9897913892587661,
       "cmscan_alone_acc": 0.9866844207723036,
       "cmscan_fraction_routed": 0.09942299156679982,
       "hybrid_cmscan_ms_per_read": 51.258827558039215,
-      "cmscan_alone_ms_per_read": 515.5631182511712
+      "hybrid_e2e_ms_per_read": 51.972826459743544,
+      "cmscan_alone_ms_per_read": 515.5631182511712,
+      "review_only_fallback": {
+        "review_band_fraction": 0.09942299156679982,
+        "reject_abstained_fraction": 0.0,
+        "overall_acc_with_abstained_as_error": 0.9897913892587661,
+        "selective_acc_among_non_abstained": 0.9897913892587661,
+        "review_only_cmscan_ms_per_read": 51.258827558039215,
+        "review_only_e2e_ms_per_read": 51.972826459743544
+      }
     },
     {
       "C_FP": 10.0,
@@ -240,49 +352,332 @@
       "triaged_cost_per_read": 0.27163781624500666,
       "untriaged_cost_per_read": 0.4438526409232135,
       "cost_reduction_pct": 38.800000000000004,
+      "reject_penalty_multiplier": 1.0,
       "hybrid_mvmgb_cmscan_acc": 0.9831335996449179,
       "cmscan_alone_acc": 0.9866844207723036,
       "cmscan_fraction_routed": 0.0692410119840213,
       "hybrid_cmscan_ms_per_read": 35.69811204934874,
-      "cmscan_alone_ms_per_read": 515.5631182511712
+      "hybrid_e2e_ms_per_read": 36.412110951053066,
+      "cmscan_alone_ms_per_read": 515.5631182511712,
+      "review_only_fallback": {
+        "review_band_fraction": 0.0692410119840213,
+        "reject_abstained_fraction": 0.0,
+        "overall_acc_with_abstained_as_error": 0.9831335996449179,
+        "selective_acc_among_non_abstained": 0.9831335996449179,
+        "review_only_cmscan_ms_per_read": 35.69811204934874,
+        "review_only_e2e_ms_per_read": 36.412110951053066
+      }
     }
   ],
-  "prevalence_triage_tau080": [
-    {
-      "known_prevalence": 1.0,
-      "tau": 0.8,
-      "n_known": 2253,
-      "n_novel_unseen": 0,
-      "accepted_fraction": 0.9307589880159787,
-      "selective_precision_overall": 0.9856938483547926,
-      "novel_rejection_rate": null
-    },
-    {
-      "known_prevalence": 0.85,
-      "tau": 0.8,
-      "n_known": 2253,
-      "n_novel_unseen": 398,
-      "accepted_fraction": 0.8845718596755942,
-      "selective_precision_overall": 0.8814498933901919,
-      "novel_rejection_rate": 0.3768844221105528
-    },
-    {
-      "known_prevalence": 0.7,
-      "tau": 0.8,
-      "n_known": 2253,
-      "n_novel_unseen": 966,
-      "accepted_fraction": 0.8440509474992234,
-      "selective_precision_overall": 0.7607655502392344,
-      "novel_rejection_rate": 0.3581780538302277
-    },
-    {
-      "known_prevalence": 0.5,
-      "tau": 0.8,
-      "n_known": 2253,
-      "n_novel_unseen": 2253,
-      "accepted_fraction": 0.7909454061251664,
-      "selective_precision_overall": 0.57996632996633,
-      "novel_rejection_rate": 0.3488681757656458
-    }
-  ]
+  "single_model_open_world_prevalence": {
+    "rfam177": [
+      {
+        "split": "rfam177",
+        "known_prevalence": 1.0,
+        "n_known": 21733,
+        "n_novel_unseen": 0,
+        "q90_threshold": 0.1838468313217163,
+        "q95_threshold": 0.23385387659072876,
+        "strategies": {
+          "msp_only_tau080": {
+            "accepted_fraction": 0.986426172180555,
+            "known_accepted_coverage": 0.986426172180555,
+            "selective_precision_overall": 0.978962589793824,
+            "novel_rejection_rate": null,
+            "novel_false_accept_rate": null
+          },
+          "msp_only_tau050_reject": {
+            "accepted_fraction": 0.986426172180555,
+            "known_accepted_coverage": 0.986426172180555,
+            "selective_precision_overall": 0.978962589793824,
+            "novel_rejection_rate": null,
+            "novel_false_accept_rate": null
+          },
+          "conformal_knn_q90_plus_tau080": {
+            "accepted_fraction": 0.7179404592094971,
+            "known_accepted_coverage": 0.7179404592094971,
+            "selective_precision_overall": 0.9935909760943409,
+            "novel_rejection_rate": null,
+            "novel_false_accept_rate": null
+          },
+          "conformal_knn_q95_plus_tau080": {
+            "accepted_fraction": 0.8260249390328073,
+            "known_accepted_coverage": 0.8260249390328073,
+            "selective_precision_overall": 0.9910873440285205,
+            "novel_rejection_rate": null,
+            "novel_false_accept_rate": null
+          }
+        }
+      },
+      {
+        "split": "rfam177",
+        "known_prevalence": 0.85,
+        "n_known": 21733,
+        "n_novel_unseen": 3835,
+        "q90_threshold": 0.1838468313217163,
+        "q95_threshold": 0.23385387659072876,
+        "strategies": {
+          "msp_only_tau080": {
+            "accepted_fraction": 0.9440316020025031,
+            "known_accepted_coverage": 0.986426172180555,
+            "selective_precision_overall": 0.8694949662344119,
+            "novel_rejection_rate": 0.29621903520208603,
+            "novel_false_accept_rate": 0.703780964797914
+          },
+          "msp_only_tau050_reject": {
+            "accepted_fraction": 0.9440316020025031,
+            "known_accepted_coverage": 0.986426172180555,
+            "selective_precision_overall": 0.8694949662344119,
+            "novel_rejection_rate": 0.08813559322033898,
+            "novel_false_accept_rate": 0.703780964797914
+          },
+          "conformal_knn_q90_plus_tau080": {
+            "accepted_fraction": 0.6260951188986232,
+            "known_accepted_coverage": 0.7179404592094971,
+            "selective_precision_overall": 0.9684532733633183,
+            "novel_rejection_rate": 0.8670143415906127,
+            "novel_false_accept_rate": 0.10560625814863103
+          },
+          "conformal_knn_q95_plus_tau080": {
+            "accepted_fraction": 0.7304051939924906,
+            "known_accepted_coverage": 0.8260249390328073,
+            "selective_precision_overall": 0.9527175368139223,
+            "novel_rejection_rate": 0.7514993481095176,
+            "novel_false_accept_rate": 0.18852672750977836
+          }
+        }
+      },
+      {
+        "split": "rfam177",
+        "known_prevalence": 0.7,
+        "n_known": 21733,
+        "n_novel_unseen": 9314,
+        "q90_threshold": 0.1838468313217163,
+        "q95_threshold": 0.23385387659072876,
+        "strategies": {
+          "msp_only_tau080": {
+            "accepted_fraction": 0.8999903372306503,
+            "known_accepted_coverage": 0.986426172180555,
+            "selective_precision_overall": 0.7510915467754634,
+            "novel_rejection_rate": 0.30169637105432684,
+            "novel_false_accept_rate": 0.6983036289456732
+          },
+          "msp_only_tau050_reject": {
+            "accepted_fraction": 0.8999903372306503,
+            "known_accepted_coverage": 0.986426172180555,
+            "selective_precision_overall": 0.7510915467754634,
+            "novel_rejection_rate": 0.09040154605969508,
+            "novel_false_accept_rate": 0.6983036289456732
+          },
+          "conformal_knn_q90_plus_tau080": {
+            "accepted_fraction": 0.531194640383934,
+            "known_accepted_coverage": 0.7179404592094971,
+            "selective_precision_overall": 0.9400315304390007,
+            "novel_rejection_rate": 0.8788919905518574,
+            "novel_false_accept_rate": 0.09544771312003436
+          },
+          "conformal_knn_q95_plus_tau080": {
+            "accepted_fraction": 0.6315908139272716,
+            "known_accepted_coverage": 0.8260249390328073,
+            "selective_precision_overall": 0.9073384670304452,
+            "novel_rejection_rate": 0.7656216448357311,
+            "novel_false_accept_rate": 0.17790423019111015
+          }
+        }
+      },
+      {
+        "split": "rfam177",
+        "known_prevalence": 0.5,
+        "n_known": 21733,
+        "n_novel_unseen": 21733,
+        "q90_threshold": 0.1838468313217163,
+        "q95_threshold": 0.23385387659072876,
+        "strategies": {
+          "msp_only_tau080": {
+            "accepted_fraction": 0.8461556158836792,
+            "known_accepted_coverage": 0.986426172180555,
+            "selective_precision_overall": 0.5706245411783898,
+            "novel_rejection_rate": 0.2941149404131965,
+            "novel_false_accept_rate": 0.7058850595868035
+          },
+          "msp_only_tau050_reject": {
+            "accepted_fraction": 0.8461556158836792,
+            "known_accepted_coverage": 0.986426172180555,
+            "selective_precision_overall": 0.5706245411783898,
+            "novel_rejection_rate": 0.08820687433856347,
+            "novel_false_accept_rate": 0.7058850595868035
+          },
+          "conformal_knn_q90_plus_tau080": {
+            "accepted_fraction": 0.4092394055123545,
+            "known_accepted_coverage": 0.7179404592094971,
+            "selective_precision_overall": 0.8715426129975264,
+            "novel_rejection_rate": 0.875718952744674,
+            "novel_false_accept_rate": 0.1005383518152119
+          },
+          "conformal_knn_q95_plus_tau080": {
+            "accepted_fraction": 0.5066718814705747,
+            "known_accepted_coverage": 0.8260249390328073,
+            "selective_precision_overall": 0.807882668119693,
+            "novel_rejection_rate": 0.7593521373027193,
+            "novel_false_accept_rate": 0.18731882390834215
+          }
+        }
+      }
+    ],
+    "rfam177_clan_held_out": [
+      {
+        "split": "rfam177_clan_held_out",
+        "known_prevalence": 1.0,
+        "n_known": 35807,
+        "n_novel_unseen": 0,
+        "q90_threshold": 0.20965312719345094,
+        "q95_threshold": 0.25584231019020065,
+        "strategies": {
+          "msp_only_tau080": {
+            "accepted_fraction": 0.99743066998073,
+            "known_accepted_coverage": 0.99743066998073,
+            "selective_precision_overall": 0.9951840963180736,
+            "novel_rejection_rate": null,
+            "novel_false_accept_rate": null
+          },
+          "msp_only_tau050_reject": {
+            "accepted_fraction": 0.99743066998073,
+            "known_accepted_coverage": 0.99743066998073,
+            "selective_precision_overall": 0.9951840963180736,
+            "novel_rejection_rate": null,
+            "novel_false_accept_rate": null
+          },
+          "conformal_knn_q90_plus_tau080": {
+            "accepted_fraction": 0.8804423716033178,
+            "known_accepted_coverage": 0.8804423716033178,
+            "selective_precision_overall": 0.9980968089830616,
+            "novel_rejection_rate": null,
+            "novel_false_accept_rate": null
+          },
+          "conformal_knn_q95_plus_tau080": {
+            "accepted_fraction": 0.9366045745245343,
+            "known_accepted_coverage": 0.9366045745245343,
+            "selective_precision_overall": 0.9970182186838418,
+            "novel_rejection_rate": null,
+            "novel_false_accept_rate": null
+          }
+        }
+      },
+      {
+        "split": "rfam177_clan_held_out",
+        "known_prevalence": 0.85,
+        "n_known": 35807,
+        "n_novel_unseen": 6319,
+        "q90_threshold": 0.20965312719345094,
+        "q95_threshold": 0.25584231019020065,
+        "strategies": {
+          "msp_only_tau080": {
+            "accepted_fraction": 0.9540901106205194,
+            "known_accepted_coverage": 0.99743066998073,
+            "selective_precision_overall": 0.8843302149681529,
+            "novel_rejection_rate": 0.29150181990821333,
+            "novel_false_accept_rate": 0.7084981800917867
+          },
+          "msp_only_tau050_reject": {
+            "accepted_fraction": 0.9540901106205194,
+            "known_accepted_coverage": 0.99743066998073,
+            "selective_precision_overall": 0.8843302149681529,
+            "novel_rejection_rate": 0.11046051590441526,
+            "novel_false_accept_rate": 0.7084981800917867
+          },
+          "conformal_knn_q90_plus_tau080": {
+            "accepted_fraction": 0.7599344822674833,
+            "known_accepted_coverage": 0.8804423716033178,
+            "selective_precision_overall": 0.9829131915159467,
+            "novel_rejection_rate": 0.9058395315714511,
+            "novel_false_accept_rate": 0.07706915651210634
+          },
+          "conformal_knn_q95_plus_tau080": {
+            "accepted_fraction": 0.849926411242463,
+            "known_accepted_coverage": 0.9366045745245343,
+            "selective_precision_overall": 0.9338900681488101,
+            "novel_rejection_rate": 0.5502452919765786,
+            "novel_false_accept_rate": 0.35875929735717677
+          }
+        }
+      },
+      {
+        "split": "rfam177_clan_held_out",
+        "known_prevalence": 0.7,
+        "n_known": 35807,
+        "n_novel_unseen": 15346,
+        "q90_threshold": 0.20965312719345094,
+        "q95_threshold": 0.25584231019020065,
+        "strategies": {
+          "msp_only_tau080": {
+            "accepted_fraction": 0.9100346020761245,
+            "known_accepted_coverage": 0.99743066998073,
+            "selective_precision_overall": 0.7635281734012159,
+            "novel_rejection_rate": 0.2938876580216343,
+            "novel_false_accept_rate": 0.7061123419783657
+          },
+          "msp_only_tau050_reject": {
+            "accepted_fraction": 0.9100346020761245,
+            "known_accepted_coverage": 0.99743066998073,
+            "selective_precision_overall": 0.7635281734012159,
+            "novel_rejection_rate": 0.110973543594422,
+            "novel_false_accept_rate": 0.7061123419783657
+          },
+          "conformal_knn_q90_plus_tau080": {
+            "accepted_fraction": 0.6387504154204054,
+            "known_accepted_coverage": 0.8804423716033178,
+            "selective_precision_overall": 0.9630287078410968,
+            "novel_rejection_rate": 0.9088361788088101,
+            "novel_false_accept_rate": 0.074807767496416
+          },
+          "conformal_knn_q95_plus_tau080": {
+            "accepted_fraction": 0.7623208804957676,
+            "known_accepted_coverage": 0.9366045745245343,
+            "selective_precision_overall": 0.8574689062700346,
+            "novel_rejection_rate": 0.552391502671706,
+            "novel_false_accept_rate": 0.35566271341066075
+          }
+        }
+      },
+      {
+        "split": "rfam177_clan_held_out",
+        "known_prevalence": 0.5,
+        "n_known": 35807,
+        "n_novel_unseen": 35807,
+        "q90_threshold": 0.20965312719345094,
+        "q95_threshold": 0.25584231019020065,
+        "strategies": {
+          "msp_only_tau080": {
+            "accepted_fraction": 0.8541486301561148,
+            "known_accepted_coverage": 0.99743066998073,
+            "selective_precision_overall": 0.5810623028004381,
+            "novel_rejection_rate": 0.2891334096685006,
+            "novel_false_accept_rate": 0.7108665903314995
+          },
+          "msp_only_tau050_reject": {
+            "accepted_fraction": 0.8541486301561148,
+            "known_accepted_coverage": 0.99743066998073,
+            "selective_precision_overall": 0.5810623028004381,
+            "novel_rejection_rate": 0.11084424833133186,
+            "novel_false_accept_rate": 0.7108665903314995
+          },
+          "conformal_knn_q90_plus_tau080": {
+            "accepted_fraction": 0.47926383109447873,
+            "known_accepted_coverage": 0.8804423716033178,
+            "selective_precision_overall": 0.9167880659635219,
+            "novel_rejection_rate": 0.9063032367972743,
+            "novel_false_accept_rate": 0.07808529058563968
+          },
+          "conformal_knn_q95_plus_tau080": {
+            "accepted_fraction": 0.6503756248778172,
+            "known_accepted_coverage": 0.9366045745245343,
+            "selective_precision_overall": 0.7179019237375472,
+            "novel_rejection_rate": 0.5465691065992683,
+            "novel_false_accept_rate": 0.36414667523110006
+          }
+        }
+      }
+    ]
+  },
+  "cross_corpus_mixing_removed_in_r2": true
 }

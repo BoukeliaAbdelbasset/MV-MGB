@@ -13,6 +13,12 @@
           "fpr_known_false_reject": 0.013573827819445083,
           "known_retention": 0.986426172180555,
           "novel_rejection": 0.29564543222638584
+        },
+        "operating_point_tau050": {
+          "tpr_novel_rejection": 0.0883835120816643,
+          "fpr_known_false_reject": 0.002576726636911609,
+          "known_retention": 0.9974232733630883,
+          "novel_rejection": 0.0883835120816643
         }
       },
       "entropy": {
@@ -53,6 +59,39 @@
           "fpr_known_false_reject": 0.2402337459163484,
           "known_retention": 0.7597662540836516,
           "novel_rejection": 0.833699444372658
+        },
+        "conformal_loo_thresholds": {
+          "n_train_loo": 219221,
+          "q90": 0.1838468313217163,
+          "q95": 0.23385387659072876
+        },
+        "conformal_q90": {
+          "alpha": 0.1,
+          "threshold": 0.1838468313217163,
+          "tpr_novel_rejection": 0.8676831631993798,
+          "fpr_known_false_reject": 0.2790686973726591,
+          "known_retention": 0.720931302627341,
+          "novel_rejection": 0.8676831631993798
+        },
+        "conformal_q95": {
+          "alpha": 0.05,
+          "threshold": 0.23385387659072876,
+          "tpr_novel_rejection": 0.7414394624628505,
+          "fpr_known_false_reject": 0.1687755947177104,
+          "known_retention": 0.8312244052822896,
+          "novel_rejection": 0.7414394624628505
+        },
+        "conformal_p10": {
+          "tpr_novel_rejection": 0.8676831631993798,
+          "fpr_known_false_reject": 0.2790686973726591,
+          "known_retention": 0.720931302627341,
+          "novel_rejection": 0.8676831631993798
+        },
+        "msp050_plus_conformal_q90": {
+          "tpr_novel_rejection": 0.8750484558728517,
+          "fpr_known_false_reject": 0.27957484010490957,
+          "known_retention": 0.7204251598950904,
+          "novel_rejection": 0.8750484558728517
         }
       }
     }
@@ -71,6 +110,12 @@
           "fpr_known_false_reject": 0.0035254838784992176,
           "known_retention": 0.9964745161215007,
           "novel_rejection": 0.4434219985621855
+        },
+        "operating_point_tau050": {
+          "tpr_novel_rejection": 0.2504672897196262,
+          "fpr_known_false_reject": 0.0018211108776353575,
+          "known_retention": 0.9981788891223646,
+          "novel_rejection": 0.2504672897196262
         }
       },
       "entropy": {
@@ -111,6 +156,136 @@
           "fpr_known_false_reject": 0.1888118418902197,
           "known_retention": 0.8111881581097803,
           "novel_rejection": 0.8851186196980589
+        },
+        "conformal_loo_thresholds": {
+          "n_train_loo": 198123,
+          "q90": 0.19324727058410657,
+          "q95": 0.24545633792877197
+        },
+        "conformal_q90": {
+          "alpha": 0.1,
+          "threshold": 0.19324727058410657,
+          "tpr_novel_rejection": 0.7861969805895039,
+          "fpr_known_false_reject": 0.12785132264014382,
+          "known_retention": 0.8721486773598561,
+          "novel_rejection": 0.7861969805895039
+        },
+        "conformal_q95": {
+          "alpha": 0.05,
+          "threshold": 0.24545633792877197,
+          "tpr_novel_rejection": 0.6169662113587348,
+          "fpr_known_false_reject": 0.06413578949826061,
+          "known_retention": 0.9358642105017394,
+          "novel_rejection": 0.6169662113587348
+        },
+        "conformal_p10": {
+          "tpr_novel_rejection": 0.7861969805895039,
+          "fpr_known_false_reject": 0.12780462748943522,
+          "known_retention": 0.8721953725105648,
+          "novel_rejection": 0.7861969805895039
+        },
+        "msp050_plus_conformal_q90": {
+          "tpr_novel_rejection": 0.8465851905104241,
+          "fpr_known_false_reject": 0.12836496929793842,
+          "known_retention": 0.8716350307020616,
+          "novel_rejection": 0.8465851905104241
+        }
+      }
+    }
+  },
+  "rfam177_clust70": {
+    "split": "rfam177_clust70",
+    "positive_class": "novel_unseen_family",
+    "n_known_evaluated": 24499,
+    "n_novel_evaluated": 7739,
+    "detectors": {
+      "msp": {
+        "auroc": 0.925605152584054,
+        "fpr_at_95_tpr": 0.2577656230866566,
+        "operating_point": {
+          "tpr_novel_rejection": 0.26192014472154024,
+          "fpr_known_false_reject": 0.014408751377607248,
+          "known_retention": 0.9855912486223928,
+          "novel_rejection": 0.26192014472154024
+        },
+        "operating_point_tau050": {
+          "tpr_novel_rejection": 0.09923762760046517,
+          "fpr_known_false_reject": 0.0036736193314012818,
+          "known_retention": 0.9963263806685987,
+          "novel_rejection": 0.09923762760046517
+        }
+      },
+      "entropy": {
+        "auroc": 0.925120075653214,
+        "fpr_at_95_tpr": 0.27543981386995386,
+        "operating_point": {
+          "tpr_novel_rejection": 0.9003747254167205,
+          "fpr_known_false_reject": 0.1273521368219111,
+          "known_retention": 0.872647863178089,
+          "novel_rejection": 0.9003747254167205
+        }
+      },
+      "tier1_energy": {
+        "auroc": 0.7460866481434872,
+        "fpr_at_95_tpr": 0.46165149597942773,
+        "operating_point": {
+          "tpr_novel_rejection": 0.9515441271482104,
+          "fpr_known_false_reject": 0.46279439977141923,
+          "known_retention": 0.5372056002285808,
+          "novel_rejection": 0.9515441271482104
+        }
+      },
+      "mahalanobis_103d": {
+        "auroc": 0.7100383268766555,
+        "fpr_at_95_tpr": 0.6757418670149802,
+        "operating_point": {
+          "tpr_novel_rejection": 0.838609639488306,
+          "fpr_known_false_reject": 0.5353687905628801,
+          "known_retention": 0.4646312094371199,
+          "novel_rejection": 0.838609639488306
+        }
+      },
+      "knn_5_joint": {
+        "auroc": 0.8048526005536532,
+        "fpr_at_95_tpr": 0.34417731335972895,
+        "operating_point": {
+          "tpr_novel_rejection": 0.9673084377826593,
+          "fpr_known_false_reject": 0.3558512592350708,
+          "known_retention": 0.6441487407649291,
+          "novel_rejection": 0.9673084377826593
+        },
+        "conformal_loo_thresholds": {
+          "n_train_loo": 216455,
+          "q90": 0.18994119167327886,
+          "q95": 0.24168949723243713
+        },
+        "conformal_q90": {
+          "alpha": 0.1,
+          "threshold": 0.18994119167327886,
+          "tpr_novel_rejection": 0.9828143170952319,
+          "fpr_known_false_reject": 0.3754847136617821,
+          "known_retention": 0.624515286338218,
+          "novel_rejection": 0.9828143170952319
+        },
+        "conformal_q95": {
+          "alpha": 0.05,
+          "threshold": 0.24168949723243713,
+          "tpr_novel_rejection": 0.5361157772322005,
+          "fpr_known_false_reject": 0.217845626352096,
+          "known_retention": 0.782154373647904,
+          "novel_rejection": 0.5361157772322005
+        },
+        "conformal_p10": {
+          "tpr_novel_rejection": 0.9828143170952319,
+          "fpr_known_false_reject": 0.375443895669211,
+          "known_retention": 0.624556104330789,
+          "novel_rejection": 0.9828143170952319
+        },
+        "msp050_plus_conformal_q90": {
+          "tpr_novel_rejection": 0.9847525520093036,
+          "fpr_known_false_reject": 0.376096983550349,
+          "known_retention": 0.6239030164496511,
+          "novel_rejection": 0.9847525520093036
         }
       }
     }
@@ -129,6 +304,12 @@
           "fpr_known_false_reject": 0.0025693300192699753,
           "known_retention": 0.99743066998073,
           "novel_rejection": 0.2871560028137068
+        },
+        "operating_point_tau050": {
+          "tpr_novel_rejection": 0.11124190700412007,
+          "fpr_known_false_reject": 0.0007540425056553187,
+          "known_retention": 0.9992459574943446,
+          "novel_rejection": 0.11124190700412007
         }
       },
       "entropy": {
@@ -169,6 +350,39 @@
           "fpr_known_false_reject": 0.14910492361828692,
           "known_retention": 0.8508950763817131,
           "novel_rejection": 0.94941070069912
+        },
+        "conformal_loo_thresholds": {
+          "n_train_loo": 143227,
+          "q90": 0.20965312719345094,
+          "q95": 0.25584231019020065
+        },
+        "conformal_q90": {
+          "alpha": 0.1,
+          "threshold": 0.20965312719345094,
+          "tpr_novel_rejection": 0.8974576149528417,
+          "fpr_known_false_reject": 0.11871980339039853,
+          "known_retention": 0.8812801966096014,
+          "novel_rejection": 0.8974576149528417
+        },
+        "conformal_q95": {
+          "alpha": 0.05,
+          "threshold": 0.25584231019020065,
+          "tpr_novel_rejection": 0.4876182546404628,
+          "fpr_known_false_reject": 0.06208283296562125,
+          "known_retention": 0.9379171670343788,
+          "novel_rejection": 0.4876182546404628
+        },
+        "conformal_p10": {
+          "tpr_novel_rejection": 0.897400192365667,
+          "fpr_known_false_reject": 0.11869187589018906,
+          "known_retention": 0.881308124109811,
+          "novel_rejection": 0.897400192365667
+        },
+        "msp050_plus_conformal_q90": {
+          "tpr_novel_rejection": 0.9073917225340588,
+          "fpr_known_false_reject": 0.11891529589186473,
+          "known_retention": 0.8810847041081353,
+          "novel_rejection": 0.9073917225340588
         }
       }
     }

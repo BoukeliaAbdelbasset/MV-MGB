@@ -26,15 +26,17 @@ sys.path.insert(0, str(ROOT))
 
 from src.data_loader import load_dataset  # noqa: E402
 
-CMSCAN_BIN = "/home/abdelbasset/anaconda3/envs/amr/bin/cmscan"
-CMPRESS_BIN = "/home/abdelbasset/anaconda3/envs/amr/bin/cmpress"
-BLASTN_BIN = "/home/abdelbasset/anaconda3/envs/amr/bin/blastn"
-MAKEBLASTDB_BIN = "/home/abdelbasset/anaconda3/envs/amr/bin/makeblastdb"
-RFAM_SEED_GZ = "/home/abdelbasset/Downloads/Rfam.seed.gz"
-RFAM_CM_DIR = "/media/abdelbasset/New Volume/Precision Medicine Project/Abdelbasset/Validated/RFAM Database/Rfam"
+import tempfile
+
+CMSCAN_BIN = os.environ.get("CMSCAN_BIN", "cmscan")
+CMPRESS_BIN = os.environ.get("CMPRESS_BIN", "cmpress")
+BLASTN_BIN = os.environ.get("BLASTN_BIN", "blastn")
+MAKEBLASTDB_BIN = os.environ.get("MAKEBLASTDB_BIN", "makeblastdb")
+RFAM_SEED_GZ = os.environ.get("MV_MGB_RFAM_SEED", "/home/abdelbasset/Downloads/Rfam.seed.gz")
+RFAM_CM_DIR = os.environ.get("MV_MGB_RFAM_CM_DIR", "/media/abdelbasset/New Volume/Precision Medicine Project/Abdelbasset/Validated/RFAM Database/Rfam")
 
 OUT_DIR = ROOT / "artifacts" / "raw"
-WORK_DIR = Path("/tmp/phase2_homology_ref")
+WORK_DIR = Path(os.environ.get("MV_MGB_WORK_DIR", str(Path(tempfile.gettempdir()) / "phase2_homology_ref")))
 
 
 def load_rfam_ac_to_d1_class() -> dict[str, str]:

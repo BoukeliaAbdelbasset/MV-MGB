@@ -28,6 +28,12 @@ FORBIDDEN_PATTERNS = [
     (r"1\.93\s*\\times\s*10\^\{-11\}", "Stale Table 9 ncRDeep exponent typo."),
     (r"CLIA/CAP|clinical oncology", "Unsupported clinical/CLIA framing."),
     (r"Canonical\s+5'\s+Guide\s+Seed", "Unsupported miRNA UCAC 'Canonical 5' Guide Seed' claim."),
+    (r"\bcausally\b|\bcausal\b", "Forbidden causal claim outside correlational/feature-ablation framing."),
+    (r"\bautonomous(ly)?\b", "Forbidden 'autonomous' exaggeration for decision-support triage."),
+    (r"Constitutional Law|MVBDSource|claims_turner_improves_tier1", "Leaked internal engineering/prompt artifact."),
+    (r"0\.1758|60\.6\\%|358\.9|550\.4", "Stale R1 triage/cost calculation (replaced by 1.0 * C_FN & single-corpus OOD)."),
+    (r"10\.1016/j\.compag\.2026|10\.1007/s11694-026|10\.1016/j\.optlaseng\.2026", "Off-topic agricultural/optics DOI still present outside verbatim quote."),
+    (r"li2026identity|li2026latency|ahmed2026xai|nayanajith2026edge|manzoor2026temporal|hou2026diffusion", "Off-topic R1 BibTeX key still cited."),
 ]
 
 # Mandatory verbatim anchor phrases from the REAL Reviewer 1 (12 pts) & Reviewer 2 (6 pts) PDF
@@ -121,25 +127,57 @@ def check_compiled_pdfs(pdf_paths: list[Path]) -> list[str]:
 
 def main():
     root = Path(__file__).resolve().parents[1]
-    if (root / "Manuscript" / "manuscript_R1.tex").exists():
-        tex_base = root / "Manuscript"
-        pdf_base = root / "Manuscript"
+    r2_dir = root.parent / "Manuscripts" / "Revision_R2"
+    if (r2_dir / "latex_source" / "manuscript_R2.tex").exists():
+        tex_base = r2_dir / "latex_source"
+        pdf_base = r2_dir
+        tex_files = [
+            tex_base / "manuscript_R2.tex",
+            tex_base / "supplement_R2.tex",
+            tex_base / "cover_letter_R2.tex",
+            tex_base / "title_page_R2.tex",
+            tex_base / "manuscript_R2_blinded.tex",
+        ]
+        bib_file = tex_base / "references_R2.bib"
+        reb_file = tex_base / "response_to_reviewers_R2.tex"
+        pdf_files = [
+            pdf_base / "manuscript_R2.pdf",
+            pdf_base / "manuscript_R2_blinded.pdf",
+            pdf_base / "manuscript_R2_diff.pdf",
+            pdf_base / "supplement_R2.pdf",
+            pdf_base / "response_to_reviewers_R2.pdf",
+            pdf_base / "cover_letter_R2.pdf",
+            pdf_base / "title_page_R2.pdf",
+        ]
     elif (root.parent / "Manuscripts" / "Revision_R1" / "latex_source" / "manuscript_R1.tex").exists():
         tex_base = root.parent / "Manuscripts" / "Revision_R1" / "latex_source"
         pdf_base = root.parent / "Manuscripts" / "Revision_R1"
+        tex_files = [tex_base / "manuscript_R1.tex", tex_base / "supplement_R1.tex", tex_base / "cover_letter_R1.tex"]
+        bib_file = tex_base / "references.bib"
+        reb_file = tex_base / "response_to_reviewers.tex"
+        pdf_files = [
+            pdf_base / "manuscript_R1.pdf",
+            pdf_base / "supplement_R1.pdf",
+            pdf_base / "response_to_reviewers.pdf",
+            pdf_base / "cover_letter_R1.pdf",
+        ]
     else:
         tex_base = Path(".")
         pdf_base = Path(".")
+        tex_files = [tex_base / "manuscript_R1.tex", tex_base / "supplement_R1.tex", tex_base / "cover_letter_R1.tex"]
+        bib_file = tex_base / "references.bib"
+        reb_file = tex_base / "response_to_reviewers.tex"
+        pdf_files = [
+            pdf_base / "manuscript_R1.pdf",
+            pdf_base / "supplement_R1.pdf",
+            pdf_base / "response_to_reviewers.pdf",
+            pdf_base / "cover_letter_R1.pdf",
+        ]
     errors = []
-    errors += check_tex_files([tex_base / "manuscript_R1.tex", tex_base / "supplement_R1.tex", tex_base / "cover_letter_R1.tex"])
-    errors += check_bibtex(tex_base / "references.bib")
-    errors += check_rebuttal_verbatim(tex_base / "response_to_reviewers.tex")
-    errors += check_compiled_pdfs([
-        pdf_base / "manuscript_R1.pdf",
-        pdf_base / "supplement_R1.pdf",
-        pdf_base / "response_to_reviewers.pdf",
-        pdf_base / "cover_letter_R1.pdf",
-    ])
+    errors += check_tex_files(tex_files)
+    errors += check_bibtex(bib_file)
+    errors += check_rebuttal_verbatim(reb_file)
+    errors += check_compiled_pdfs(pdf_files)
 
     if errors:
         print(f"\nAUDIT FAILED ({len(errors)} violation(s)):", file=sys.stderr)

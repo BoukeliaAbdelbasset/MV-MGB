@@ -7,7 +7,7 @@ View 4 Without $\Delta G^\circ$ Channel & 4 Channels (GC, $Z_x$, $Z_y$, $\Psi_{\
 Permuted $\Delta G^\circ$ Turner Table (10-Seed Mean) & Channel 4 Shuffled Table ($\Psi_{\text{pair}}$ Fixed) (60D) & 77.42\% & 95.68\% \\
 Positional-Composition Only Control & Nucleotide Indicator B-Splines (60D) & 74.98\% & 95.64\% \\
 \midrule
-\multicolumn{4}{p{13.4cm}}{\footnotesize ViennaRNA v2.7.2 ($N=2{,}253$): Channel 4 $\Delta G^\circ$ vs MFE/$L$ Pearson $r=0.5756$ (permuted table $r=0.2018$); Channel 5 $\Psi_{\text{pair}}$ vs paired fraction $r=0.3976$.} \\
-\multicolumn{4}{p{13.4cm}}{\footnotesize Honest Negative Finding: Channel 4 physical $\Delta G^\circ$ tracks ViennaRNA MFE/$L$ ($r=0.5756$), yet removing or permuting $\Delta G^\circ$ yields equal/higher Tier-1 and full-stack accuracy ($p_{\text{perm}}>0.75$), indicating View 4's discriminative gain stems mainly from smoothed positional dinucleotide geometry rather than exact Turner energy magnitudes.} \\
+\multicolumn{4}{p{13.8cm}}{\footnotesize ViennaRNA v2.7.2 ($N=2{,}253$): 12-basis B-spline channel mean yields $r=0.5756$ (Channel~4 $\Delta G^\circ$ vs MFE/$L$; permuted table $r=0.2018$) and $r=0.3976$ (Channel~5 $\Psi_{\text{pair}}$ vs paired fraction); raw per-nucleotide pre-spline profile means yield $r=0.6105$ and $r=0.4332$, respectively.} \\
+\multicolumn{4}{p{13.8cm}}{\footnotesize Honest Negative Finding: Channel~4 physical $\Delta G^\circ$ tracks ViennaRNA MFE/$L$ ($r=0.5756$ B-spline / 0.6105 raw), yet removing or permuting $\Delta G^\circ$ yields equal/higher Tier-1 and full-stack accuracy (cluster $p_{\text{perm}}=0.756$ for \texttt{No-dG} and $1.000$ for permuted-$\Delta G^\circ$), indicating View~4's discriminative gain stems from smoothed positional dinucleotide geometry rather than exact Turner energy magnitudes.} \\
 \bottomrule
 \end{tabular}

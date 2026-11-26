@@ -199,8 +199,10 @@ def prepare_table10_13motifs():
 
     # CD-HIT-80% clusters on Dataset 1 train (strictly with -d 0)
     id_tr, _, _, _, _, _ = __import__("src.data_loader", fromlist=["load_dataset"]).load_dataset("dataset1", return_ids=True)
-    fa_tr = Path("/tmp/phase3_d1_train_cl.fasta")
-    out_cl = Path("/tmp/phase3_d1_train_80")
+    import tempfile
+    work_tmp = Path(tempfile.gettempdir())
+    fa_tr = work_tmp / "phase3_d1_train_cl.fasta"
+    out_cl = work_tmp / "phase3_d1_train_80"
     with open(fa_tr, "w") as f:
         for sid, s in zip(id_tr, seq_tr):
             f.write(f">{sid}\n{s}\n")

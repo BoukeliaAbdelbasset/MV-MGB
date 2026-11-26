@@ -19,6 +19,8 @@
 \newcommand{\DOneAUROC}{0.9986}
 \newcommand{\DOneErrorRatePct}{4.44\%}
 \newcommand{\DOneNestedAccuracyPct}{96.67\%}
+\newcommand{\DOneClassStrictWinsCount}{2}
+\newcommand{\DOneClassTiesCount}{2}
 \newcommand{\DOneClassWinsCount}{4}
 
 %% --- 10-Seed Metrics (Seeds 42..51) ---
@@ -106,6 +108,10 @@
 %% --- ViennaRNA Biophysical Validation (N=2,253) ---
 \newcommand{\ViennaPearsonMean}{0.5756}
 \newcommand{\ViennaChFivePearson}{0.3976}
+\newcommand{\ViennaBSplineDGPearson}{0.5756}
+\newcommand{\ViennaBSplinePsiPearson}{0.3976}
+\newcommand{\ViennaRawSignalDGPearson}{0.6105}
+\newcommand{\ViennaRawSignalPsiPearson}{0.4332}
 \newcommand{\ViennaPermutedMean}{0.2018}
 \newcommand{\ViennaPearsonStd}{0.0000}
 \newcommand{\ViennaPermutedStd}{0.0000}
@@ -329,12 +335,12 @@
 \newcommand{\TriageDefaultCmscanPct}{9.9\%}
 \newcommand{\TriageDefaultAccAccPct}{99.26\%}
 \newcommand{\TriageUntriagedCost}{\$0.4439}
-\newcommand{\TriageDefaultCost}{\$0.1562}
-\newcommand{\TriageDefaultRedPct}{64.8\%}
+\newcommand{\TriageDefaultCost}{\$0.1855}
+\newcommand{\TriageDefaultRedPct}{58.2\%}
 \newcommand{\TriageDefaultHybridAccPct}{98.98\%}
 \newcommand{\TriageDefaultHybridMs}{\ensuremath{51.3\,\text{ms}}}
-\newcommand{\TriageMinRedPct}{38.8\%}
-\newcommand{\TriageMaxRedPct}{80.1\%}
+\newcommand{\TriageMinRedPct}{33.4\%}
+\newcommand{\TriageMaxRedPct}{78.0\%}
 
 %% --- TreeSHAP 10-Seed Stability & Per-Class Breakdown (Dataset 1) ---
 \newcommand{\TreeSHAPShareVOnePct}{66.91\%}
@@ -478,13 +484,52 @@
 \newcommand{\UnreducedExactP}{\ensuremath{0.0586}}
 \newcommand{\UnreducedPermP}{\ensuremath{0.1768}}
 \newcommand{\WithoutVThreePermP}{\ensuremath{0.0368}}
+\newcommand{\WithoutVThreeHolmPermP}{\ensuremath{0.1840}}
 \newcommand{\VFourNoDGPermP}{\ensuremath{0.7560}}
 \newcommand{\VFourPermDGPermP}{\ensuremath{1.0000}}
 \newcommand{\HybridSVDPermP}{\ensuremath{0.0258}}
 \newcommand{\HybridSVDHolmPermP}{\ensuremath{0.1548}}
 \newcommand{\HybridPLSPermP}{\ensuremath{1.0000}}
+\newcommand{\HybridPLSHolmPermP}{\ensuremath{1.0000}}
 \newcommand{\RNAFMFrozenPermP}{\ensuremath{0.6615}}
 \newcommand{\RNAFMFineTunedPermP}{\ensuremath{0.1450}}
 \newcommand{\RiNALMoFTPermP}{\ensuremath{0.0036}}
 \newcommand{\MMncPermP}{\ensuremath{2.00 \times 10^{-4}}}
 \newcommand{\NcRDeepClusterCI}{\ensuremath{[+9.74, +16.52]\%}}
+
+%% --- Round-2 Uncertainty, TOST Equivalence, Conformal OOD & Corrected Triage ---
+\newcommand{\DTwoAccuracyCI}{[96.52, 97.11]\%}
+\newcommand{\DTwoMacroFOneCI}{[96.58, 97.52]\%}
+\newcommand{\RfamFourOneWilsonCI}{[98.35, 98.72]\%}
+\newcommand{\RfamOneSevenSevenFamAccCI}{[94.41, 98.44]\%}
+\newcommand{\RfamOneSevenSevenFamKNNAUROCCI}{[0.8324, 0.9139]}
+\newcommand{\RfamOneSevenSevenClanFamAccCI}{[98.99, 99.62]\%}
+\newcommand{\RfamOneSevenSevenClanFamKNNAUROCCI}{[0.9073, 0.9451]}
+\newcommand{\RfamOneSevenSevenMSPZeroFiveZeroRejPct}{8.84\%}
+\newcommand{\RfamOneSevenSevenKNNConformalQNinetyRetainPct}{72.09\%}
+\newcommand{\RfamOneSevenSevenKNNConformalQNinetyRejPct}{86.77\%}
+\newcommand{\RfamOneSevenSevenClanKNNQNinetyRetainPct}{88.13\%}
+\newcommand{\RfamOneSevenSevenClanKNNQNinetyRejPct}{89.75\%}
+\newcommand{\RfamOneSevenSevenClanMSPZeroFiveZeroRejPct}{11.12\%}
+\newcommand{\TriageDefaultHybridEtoEMs}{\ensuremath{51.97\,\text{ms}}}
+\newcommand{\TriageReviewOnlyBandPct}{7.99\%}
+\newcommand{\TriageReviewOnlyAbstainPct}{1.95\%}
+\newcommand{\TriageReviewOnlyOverallAccPct}{97.07\%}
+\newcommand{\TriageReviewOnlySelAccPct}{99.00\%}
+\newcommand{\TriageReviewOnlyCmscanMs}{\ensuremath{41.19\,\text{ms}}}
+\newcommand{\TriageReviewOnlyEtoEMs}{\ensuremath{41.90\,\text{ms}}}
+\newcommand{\PrevSeventyMSPRejPct}{30.17\%}
+\newcommand{\PrevSeventyMSPPrecPct}{75.11\%}
+\newcommand{\PrevSeventyKNNRejPct}{87.89\%}
+\newcommand{\PrevSeventyKNNPrecPct}{94.00\%}
+\newcommand{\DemoDecoyProbPct}{90.19\%}
+\newcommand{\DemoDecoyKNNDist}{0.3223}
+\newcommand{\DemoDecoyConformalP}{0.4599}
+\newcommand{\DemoDOneQNinety}{0.4732}
+\newcommand{\RNAFMFTOneClusterCINinety}{\ensuremath{[-0.09, +2.01]\%}}
+\newcommand{\RNAFMFTTOSTTwoP}{0.0570}
+\newcommand{\RiNALMoFTOneClusterCINinety}{\ensuremath{[+0.87, +2.94]\%}}
+\newcommand{\RiNALMoFTTOSTTwoP}{0.4265}
+\newcommand{\HybridSVDOneClusterCINinety}{\ensuremath{[-0.84, -0.17]\%}}
+\newcommand{\HybridSVDTOSTTwoP}{0.0002}
+\newcommand{\VFourNoDGTOSTTwoP}{0.0002}

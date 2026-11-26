@@ -32,7 +32,8 @@ print_help() {
     echo "  -d, --demo                Run inference on bundled demo transcripts (default)"
     echo "  -m, --model <path>        Path to serialized model (.joblib) [default: models/mvmgb_dataset1.joblib]"
     echo "  -o, --output <path>       Save predictions and triage decisions to CSV"
-    echo "  --tau-review <float>      Chow accept threshold tau_accept (default: 0.90)"
+    echo "  --tau-accept <float>      Chow accept threshold tau_accept (default: 0.90)"
+    echo "  --tau-review <float>      Deprecated alias for --tau-accept"
     echo "  --tau-reject <float>      Chow reject threshold tau_reject (default: 0.50)"
     echo "  -h, --help                Display help and exit"
 }
@@ -43,7 +44,7 @@ INPUT_CSV=""
 RUN_DEMO=false
 MODEL_PATH=""
 OUTPUT_CSV=""
-TAU_REVIEW="0.90"
+TAU_ACCEPT="0.90"
 TAU_REJECT="0.50"
 
 while [[ $# -gt 0 ]]; do
@@ -54,7 +55,7 @@ while [[ $# -gt 0 ]]; do
         -d|--demo) RUN_DEMO=true; shift ;;
         -m|--model) MODEL_PATH="$2"; shift 2 ;;
         -o|--output) OUTPUT_CSV="$2"; shift 2 ;;
-        --tau-review) TAU_REVIEW="$2"; shift 2 ;;
+        --tau-accept|--tau-review) TAU_ACCEPT="$2"; shift 2 ;;
         --tau-reject) TAU_REJECT="$2"; shift 2 ;;
         -h|--help) print_banner; print_help; exit 0 ;;
         *) echo -e "${RED}[ERROR] Unknown argument: $1${NC}"; print_help; exit 1 ;;
@@ -82,7 +83,7 @@ if [[ -z "${INPUT_FASTA}" && -z "${INPUT_SEQ}" && -z "${INPUT_CSV}" && "${RUN_DE
     RUN_DEMO=true
 fi
 
-CMD=(python3 scripts/predict_cli.py --model "${MODEL_PATH}" --tau-review "${TAU_REVIEW}" --tau-reject "${TAU_REJECT}")
+CMD=(python3 scripts/predict_cli.py --model "${MODEL_PATH}" --tau-accept "${TAU_ACCEPT}" --tau-reject "${TAU_REJECT}")
 if [[ -n "${INPUT_SEQ}" ]]; then
     CMD+=(--sequence "${INPUT_SEQ}")
 elif [[ "${RUN_DEMO}" = true ]]; then

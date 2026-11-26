@@ -149,21 +149,23 @@ class MVMGBClassifier:
     def predict_triage(
         self,
         sequences: Sequence[str],
+        tau_accept: float | None = None,
         tau_review: float | None = None,
         tau_reject: float | None = None,
         C_fp: float | None = None,
         C_fn: float | None = None,
         C_review: float | None = None,
     ) -> list[TriageResult]:
-        if tau_review is None or tau_reject is None:
+        eff_accept = tau_accept if tau_accept is not None else tau_review
+        if eff_accept is None or tau_reject is None:
             t_acc, t_rej = derive_chow_thresholds(C_fp=C_fp, C_fn=C_fn, C_review=C_review)
-            tau_review = t_acc if tau_review is None else tau_review
+            eff_accept = t_acc if eff_accept is None else eff_accept
             tau_reject = t_rej if tau_reject is None else tau_reject
         probs = self.predict_proba(sequences)
         return apply_chow_triage(
             probs,
             self.classes_,
-            tau_review=tau_review,
+            tau_accept=eff_accept,
             tau_reject=tau_reject,
         )
 
@@ -171,14 +173,21 @@ class MVMGBClassifier:
         self,
         sequences: Sequence[str],
         seq_ids: Sequence[str] | None = None,
+        tau_accept: float | None = None,
         tau_review: float = 0.90,
         tau_reject: float = 0.50,
     ) -> pd.DataFrame:
         if seq_ids is None:
             seq_ids = [f"seq_{i+1:04d}" for i in range(len(sequences))]
 
+        eff_accept = float(tau_review if tau_accept is None else tau_accept)
         probs = self.predict_proba(sequences)
-        triage = apply_chow_triage(probs, self.classes_, tau_review, tau_reject)
+        triage = apply_chow_triage(
+            probs,
+            self.classes_,
+            tau_accept=eff_accept,
+            tau_reject=tau_reject,
+        )
 
         rows = []
         for sid, seq, res in zip(seq_ids, sequences, triage):

@@ -38,12 +38,17 @@ def main():
                         help="Path to pre-trained MV-MGB model (.joblib).")
     parser.add_argument("--output", "-o", type=str, default=None,
                         help="Optional CSV output file path for batch results.")
-    parser.add_argument("--tau-review", type=float, default=0.90,
-                        help="Bayesian triage threshold for automated acceptance (C_FP=10, C_review=1).")
+    parser.add_argument("--tau-accept", type=float, default=None,
+                        help="Bayesian triage threshold tau_accept for automated acceptance (default: 0.90; C_FP=10, C_review=1).")
+    parser.add_argument("--tau-review", type=float, default=None,
+                        help="Deprecated alias for --tau-accept (retained for backwards compatibility).")
     parser.add_argument("--tau-reject", type=float, default=0.50,
-                        help="Bayesian triage threshold for novel/OOD rejection.")
+                        help="Bayesian triage threshold tau_reject for novel/OOD rejection.")
     
     args = parser.parse_args()
+    tau_accept = args.tau_accept if args.tau_accept is not None else (
+        args.tau_review if args.tau_review is not None else 0.90
+    )
 
     print("=" * 75)
     print("  MV-MGB: Multi-View Meta-Gradient Boosting for ncRNA Classification")
@@ -89,7 +94,7 @@ def main():
     df_results = model.predict_dataframe(
         sequences=seqs,
         seq_ids=seq_ids,
-        tau_review=args.tau_review,
+        tau_accept=tau_accept,
         tau_reject=args.tau_reject
     )
     elapsed = time.time() - t0

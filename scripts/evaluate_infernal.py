@@ -35,7 +35,11 @@ def parse_cmscan_tbl(tbl_path):
     return pd.DataFrame(hits)
 
 def main():
-    tbl_path = "/tmp/cm_d1/d1_test_all.tbl"
+    import tempfile
+    tbl_path = os.environ.get(
+        "MV_MGB_CMSCAN_TBL",
+        os.path.join(tempfile.gettempdir(), "cm_d1", "d1_test_all.tbl"),
+    )
     fasta_path = "datasets/dataset1/test.fasta"
     
     # Read test set true labels

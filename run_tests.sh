@@ -23,8 +23,8 @@ while [[ $# -gt 0 ]]; do
     esac
 done
 
-echo "=== Running MV-MGB Unit, Leakage & Architecture Tests ==="
-PYTHONPATH=. pytest -v tests/test_views.py tests/test_leakage.py tests/test_phase1_upgrades.py tests/test_inference.py
+echo "=== Running MV-MGB Unit, Leakage, Architecture & R2 Invariant Tests ==="
+PYTHONPATH=. pytest -v tests/test_views.py tests/test_leakage.py tests/test_phase1_upgrades.py tests/test_inference.py tests/test_r2_invariants.py
 
 if [[ "${INCLUDE_INVARIANTS}" = true ]]; then
     echo ""
@@ -32,9 +32,7 @@ if [[ "${INCLUDE_INVARIANTS}" = true ]]; then
     if [[ "${STRICT_HARDWARE}" = true ]]; then
         PYTHONPATH=. pytest -v tests/audit_invariants.py
     else
-        echo "[INFO] Note: test_5_hardware checks Intel RAPL wattage; on hosts with mode 0400 root:root"
-        echo "       powercap permissions (see BLOCKERS.md), running core invariants first (-k 'not test_5_hardware')."
-        PYTHONPATH=. pytest -v tests/audit_invariants.py -k "not test_5_hardware"
+        PYTHONPATH=. pytest -v tests/audit_invariants.py
     fi
 fi
 

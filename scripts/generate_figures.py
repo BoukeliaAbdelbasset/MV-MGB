@@ -40,10 +40,15 @@ MASTER_PATH = ROOT / "artifacts" / "results_master.json"
 RAW_DIR = ROOT / "artifacts" / "raw"
 ROOT_FIG_DIR = ROOT / "visualizations"
 MS_FIG_DIR = (
-    ROOT.parent / "Manuscripts" / "Revision_R1" / "latex_source" / "figures"
-    if (ROOT.parent / "Manuscripts" / "Revision_R1" / "latex_source").exists()
-    else ROOT / "Manuscript" / "figures"
+    ROOT.parent / "Manuscripts" / "Revision_R2" / "latex_source" / "figures"
+    if (ROOT.parent / "Manuscripts" / "Revision_R2" / "latex_source").exists()
+    else (
+        ROOT.parent / "Manuscripts" / "Revision_R1" / "latex_source" / "figures"
+        if (ROOT.parent / "Manuscripts" / "Revision_R1" / "latex_source").exists()
+        else ROOT / "Manuscript" / "figures"
+    )
 )
+R2_GEN_FIG_DIR = ROOT.parent / "Manuscripts" / "Revision_R2" / "generated" / "figures"
 SUPP_FIG_DIR = ROOT / "Manuscript" / "supplementary" / "figures"
 
 plt.rcParams.update({
@@ -74,6 +79,10 @@ def save_fig(fig, base_name: str, is_supp: bool = False):
     if MS_FIG_DIR.exists():
         shutil.copy2(pdf_out, MS_FIG_DIR / f"{base_name}.pdf")
         shutil.copy2(png_out, MS_FIG_DIR / f"{base_name}.png")
+    if R2_GEN_FIG_DIR.parent.exists():
+        R2_GEN_FIG_DIR.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(pdf_out, R2_GEN_FIG_DIR / f"{base_name}.pdf")
+        shutil.copy2(png_out, R2_GEN_FIG_DIR / f"{base_name}.png")
     if is_supp and SUPP_FIG_DIR.exists():
         shutil.copy2(pdf_out, SUPP_FIG_DIR / f"{base_name}.pdf")
         shutil.copy2(png_out, SUPP_FIG_DIR / f"{base_name}.png")
@@ -457,10 +466,10 @@ def plot_figure_7_biophysical_profiles(M: dict):
 
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(13.4, 5.2), constrained_layout=True)
 
-    # Panel (a): ViennaRNA Pearson correlations + View 4 ablation controls cleanly shown
+    # Panel (a): ViennaRNA Pearson correlations (12-basis B-spline mean + raw signal annotation) & View 4 controls
     bars_a = [
-        ("Ch4 Turner dG\nvs Vienna MFE/L", float(vp["r_dG_vs_mfe"]), "#2563eb"),
-        ("Ch5 Psi_pair\nvs Paired Frac.", float(vp["r_psi_vs_paired"]), "#0f766e"),
+        ("Ch4 Turner dG\n(B-spline) vs MFE/L", float(vp["r_dG_vs_mfe"]), "#2563eb"),
+        ("Ch5 Psi_pair\n(B-spline) vs Paired", float(vp["r_psi_vs_paired"]), "#0f766e"),
         ("Permuted dG Table\nvs Vienna MFE/L", float(vp["r_perm_dG_vs_mfe"]), "#94a3b8"),
     ]
     x_a = np.arange(len(bars_a))
@@ -475,15 +484,16 @@ def plot_figure_7_biophysical_profiles(M: dict):
     ax1.set_ylabel("Pearson Correlation r Across N = 2,253 Transcripts")
     ax1.set_title("(a) Physical Fold Grounding (ViennaRNA) & View 4 Controls")
     ax1.grid(axis="y", linestyle="--", alpha=0.45)
-    # Honest View 4 Tier-1 & Stack inset box
+    vr_raw = v4["viennarna_validation_n2253"]
     note_txt = (
         "View 4 Standalone Tier-1 / Full Stack (Dataset 1):\n"
         f"• Full Turner (60D):    {v4['full_turner_tier1_acc']*100:.2f}% / {v4['full_turner_stack_acc']*100:.2f}%\n"
         f"• No dG Channel (48D):  {v4['no_dG_tier1_acc']*100:.2f}% / {v4['no_dG_stack_acc']*100:.2f}%\n"
         f"• Permuted dG (10 tbl): {v4['permuted_dG_tier1_acc']*100:.2f}% / {v4['permuted_dG_stack_acc']*100:.2f}%\n"
         f"• Pos. Comp Only (60D): {v4['positional_only_acc']*100:.2f}% / {v4['positional_only_stack_acc']*100:.2f}%\n"
-        "Honest Audit: dG tracks MFE/L, yet positional dinucleotide geometry\n"
-        "drives classification accuracy without relying on Turner dG magnitudes."
+        f"Raw pre-spline r: Ch4={vr_raw['channel4_turner_dG_vs_mfe_per_nt_r']:.4f}, "
+        f"Ch5={vr_raw['channel5_psi_pair_vs_paired_frac_r']:.4f}\n"
+        "Honest Audit: Positional dinucleotide geometry drives View 4."
     )
     ax1.text(0.97, 0.96, note_txt, transform=ax1.transAxes, va="top", ha="right", fontsize=7.4,
              bbox=dict(boxstyle="round,pad=0.38", facecolor="#f8fafc", edgecolor="#64748b"))
@@ -628,21 +638,27 @@ def plot_figure_14_openset_cost_model(M: dict):
     ax1.legend(loc="upper right", fontsize=7.5)
     ax1.grid(True, linestyle="--", alpha=0.4)
 
-    # Panel (b): Empirical ROC Curves matching openset_ood_audit.json AUROCs to 4 decimals
+    from run_calibration_openset_triage_hw_xai import compute_knn_distances_with_loo
+    knn_info = compute_knn_distances_with_loo(os_d, k=5)
+    knn_c, knn_n = knn_info["knn_c"], knn_info["knn_n"]
+
+    # Panel (b): Complete Empirical ROC Curves for all 5 detectors + Conformal q90 & Youden operating points
     det_json = M["rfam177_open_set"]["detectors"]
     roc_specs = [
         ("MSP (1 - max p)", msp_c, msp_n, det_json["msp"]["auroc"], "#dc2626"),
         ("Shannon Entropy", ent_c, ent_n, det_json["entropy"]["auroc"], "#ea580c"),
         ("Tier-1 Free Energy", en_c, en_n, det_json["tier1_energy"]["auroc"], "#2563eb"),
         ("Mahalanobis (103D)", mh_c, mh_n, det_json["mahalanobis_103d"]["auroc"], "#7c3aed"),
+        ("k-NN Joint (Physical+Simplex)", knn_c, knn_n, det_json["knn_5_joint"]["auroc"], "#16a34a"),
     ]
     for lbl, sc_k, sc_u, auroc_ref, col in roc_specs:
         fpr, tpr, _ = roc_curve(y_ood, np.concatenate([sc_k, sc_u]))
-        ax2.plot(fpr, tpr, color=col, lw=2.0, label=f"{lbl} (AUROC={auroc_ref:.4f})")
-    # Add k-NN operating point from openset_ood_audit.json alongside annotated AUROC
+        ax2.plot(fpr, tpr, color=col, lw=2.2 if "k-NN" in lbl else 1.8, label=f"{lbl} (AUROC={auroc_ref:.4f})")
     knn_d = det_json["knn_5_joint"]
-    ax2.scatter([knn_d["operating_point"]["fpr_known_false_reject"]], [knn_d["operating_point"]["tpr_novel_rejection"]],
-                color="#16a34a", s=70, marker="D", zorder=6, label=f"k-NN Joint Op.Pt (AUROC={knn_d['auroc']:.4f})")
+    cq90 = knn_d.get("conformal_q90", knn_d["operating_point"])
+    ax2.scatter([cq90["fpr_known_false_reject"]], [cq90["tpr_novel_rejection"]],
+                color="#16a34a", s=75, marker="D", edgecolor="black", zorder=6,
+                label=f"Conformal k-NN q90 ({cq90['known_retention']*100:.1f}% ret / {cq90['novel_rejection']*100:.1f}% rej)")
     ax2.plot([0, 1], [0, 1], "k--", lw=1.0, alpha=0.5)
     ax2.set_xlabel("False Positive Rate (Known Rejected)")
     ax2.set_ylabel("True Positive Rate (Novel Rejected)")

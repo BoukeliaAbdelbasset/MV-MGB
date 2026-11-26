@@ -30,7 +30,8 @@ print_help() {
     echo "  -m, --model <path>        Path to serialized model (.joblib)"
     echo "  -n, --max-test <int>      Subsample max test sequences for fast checks"
     echo "  -o, --output <path>       Save evaluation predictions & triage to CSV"
-    echo "  --tau-review <float>      Chow accept threshold tau_accept (default: 0.90)"
+    echo "  --tau-accept <float>      Chow accept threshold tau_accept (default: 0.90)"
+    echo "  --tau-review <float>      Deprecated alias for --tau-accept"
     echo "  --tau-reject <float>      Chow reject threshold tau_reject (default: 0.50)"
     echo "  -h, --help                Display help and exit"
 }
@@ -39,7 +40,7 @@ DATASET="dataset1"
 MODEL_PATH=""
 MAX_TEST=""
 OUTPUT_CSV=""
-TAU_REVIEW="0.90"
+TAU_ACCEPT="0.90"
 TAU_REJECT="0.50"
 
 while [[ $# -gt 0 ]]; do
@@ -48,7 +49,7 @@ while [[ $# -gt 0 ]]; do
         -m|--model) MODEL_PATH="$2"; shift 2 ;;
         -n|--max-test) MAX_TEST="$2"; shift 2 ;;
         -o|--output) OUTPUT_CSV="$2"; shift 2 ;;
-        --tau-review) TAU_REVIEW="$2"; shift 2 ;;
+        --tau-accept|--tau-review) TAU_ACCEPT="$2"; shift 2 ;;
         --tau-reject) TAU_REJECT="$2"; shift 2 ;;
         -h|--help) print_banner; print_help; exit 0 ;;
         *) echo -e "${RED}[ERROR] Unknown argument: $1${NC}"; print_help; exit 1 ;;
@@ -74,7 +75,7 @@ if [[ ! -f "${MODEL_PATH}" ]]; then
     exit 1
 fi
 
-CMD=(python3 scripts/evaluate_benchmark.py --dataset "${DATASET}" --model "${MODEL_PATH}" --tau-review "${TAU_REVIEW}" --tau-reject "${TAU_REJECT}")
+CMD=(python3 scripts/evaluate_benchmark.py --dataset "${DATASET}" --model "${MODEL_PATH}" --tau-accept "${TAU_ACCEPT}" --tau-reject "${TAU_REJECT}")
 [[ -n "${MAX_TEST}" ]] && CMD+=(--max-test "${MAX_TEST}")
 if [[ -n "${OUTPUT_CSV}" ]]; then
     mkdir -p "$(dirname "${OUTPUT_CSV}")"

@@ -45,8 +45,11 @@ if [[ "${MODE}" = "visuals" ]]; then
 elif [[ "${MODE}" = "verify" ]]; then
     ./run_tests.sh
     run_visuals_and_exports
-    if [[ -f "../Manuscripts/Revision_R1/latex_source/manuscript_R1.tex" ]]; then
-        echo "=== Verifying Submission TeX, BibTeX & Rebuttal Integrity ==="
+    if [[ -f "../Manuscripts/Revision_R2/latex_source/manuscript_R2.tex" ]]; then
+        echo "=== Verifying R2 Submission TeX, BibTeX & Rebuttal Integrity ==="
+        python3 scripts/verify_tex_and_rebuttal.py
+    elif [[ -f "../Manuscripts/Revision_R1/latex_source/manuscript_R1.tex" ]]; then
+        echo "=== Verifying R1 Submission TeX, BibTeX & Rebuttal Integrity ==="
         python3 scripts/verify_tex_and_rebuttal.py
     fi
 elif [[ "${MODE}" = "stage1" ]]; then

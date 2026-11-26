@@ -36,12 +36,14 @@ sys.path.insert(0, str(ROOT / "scripts" / "phase2"))
 
 
 def _import_mmnc():
-    """Import official MMnc modules from /tmp/MMnc without colliding with MVBDSource's src/ package."""
+    """Import official MMnc modules without colliding with MV-MGB's src/ package."""
     import importlib
+    import tempfile
+    mmnc_dir = os.environ.get("MV_MGB_MMNC_DIR", os.path.join(tempfile.gettempdir(), "MMnc"))
     saved_src = {k: sys.modules.pop(k) for k in list(sys.modules) if k == "src" or k.startswith("src.")}
     saved_utils = {k: sys.modules.pop(k) for k in list(sys.modules) if k == "utils" or k.startswith("utils.")}
     saved_path = sys.path[:]
-    sys.path = ["/tmp/MMnc"] + [p for p in saved_path if p not in ("", str(ROOT), str(ROOT))]
+    sys.path = [mmnc_dir] + [p for p in saved_path if p not in ("", str(ROOT), str(ROOT))]
     importlib.invalidate_caches()
     try:
         import src.MMnc as mmnc_mod  # noqa
@@ -446,8 +448,10 @@ def tune_model_on_dataset(model_name: str, seq_tr: list[str], y_tr_int: np.ndarr
 # ================= MMnc (Creux et al. 2025, Sequence+Structure) =================
 def _load_mmnc_structures_for_split(split_name: str, seq_tr: list[str], seq_te: list[str]) -> tuple[list[str], list[str]]:
     """Use MMnc/data/D1 MXfold2 dot-bracket structures where matched and ViennaRNA RNA.fold for any remaining."""
+    import tempfile
+    mmnc_dir = Path(os.environ.get("MV_MGB_MMNC_DIR", str(Path(tempfile.gettempdir()) / "MMnc")))
     seq_to_dot = {}
-    for pdot in [Path("/tmp/MMnc/data/D1/train_structure.dot"), Path("/tmp/MMnc/data/D1/test_structure.dot")]:
+    for pdot in [mmnc_dir / "data/D1/train_structure.dot", mmnc_dir / "data/D1/test_structure.dot"]:
         if pdot.exists():
             lines = pdot.read_text().splitlines()
             for s, d in zip(lines[1::3], lines[2::3]):

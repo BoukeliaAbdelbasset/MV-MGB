@@ -43,12 +43,14 @@ from src.canonicalization import (
 from src.config import DATASET_PATHS, GLOBAL_SEED
 from src.data_loader import load_csv_sequences, load_dataset, load_fasta_sequences
 
+import tempfile
+
 SPLITS_DIR = os.path.join(REPO_ROOT, "splits")
 ARTIFACTS_DIR = os.path.join(REPO_ROOT, "artifacts")
-WORK_DIR = "/tmp/phase1_work"
-MMSEQS_BIN = "/home/abdelbasset/.cache/rattler/cache/pkgs/mmseqs2-18.8cc5c-hd6d6fdc_0/bin/mmseqs"
-CDHIT_EST_BIN = "/usr/bin/cd-hit-est"
-RFAM_SEED_GZ = "/home/abdelbasset/Downloads/Rfam.seed.gz"
+WORK_DIR = os.environ.get("MV_MGB_WORK_DIR", os.path.join(tempfile.gettempdir(), "phase1_work"))
+MMSEQS_BIN = os.environ.get("MMSEQS_BIN", "mmseqs")
+CDHIT_EST_BIN = os.environ.get("CDHIT_EST_BIN", "/usr/bin/cd-hit-est")
+RFAM_SEED_GZ = os.environ.get("MV_MGB_RFAM_SEED", "/home/abdelbasset/Downloads/Rfam.seed.gz")
 
 os.makedirs(SPLITS_DIR, exist_ok=True)
 os.makedirs(ARTIFACTS_DIR, exist_ok=True)

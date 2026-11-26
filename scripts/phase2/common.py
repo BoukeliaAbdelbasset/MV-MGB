@@ -32,9 +32,11 @@ from src.config import BENCHMARK_SEEDS, DATASET_PATHS, FEATURE_DIMS, load_model_
 from src.data_loader import load_csv_sequences, load_dataset  # noqa: E402
 from src.views import BSFEncoder, NaturalVectorEncoder, StackingPropensityEncoder  # noqa: E402
 
+import tempfile
+
 RAW_DIR = ROOT / "artifacts" / "raw"
 SPLITS_DIR = ROOT / "splits"
-CACHE_DIR = Path("/tmp/phase2_feature_cache")
+CACHE_DIR = Path(os.environ.get("MV_MGB_CACHE_DIR", str(Path(tempfile.gettempdir()) / "phase2_feature_cache")))
 
 
 def ensure_dirs():

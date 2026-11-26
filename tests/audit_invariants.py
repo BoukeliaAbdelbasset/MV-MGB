@@ -35,7 +35,7 @@ def check_metadata_and_dimensions(M: dict):
     dims = meta["feature_dimensions"]
     assert dims["view1_tfidf"] == 35000
     assert dims["view2_nv"] == 21, "Natural Vectors must be 21D everywhere (not 16D)."
-    assert dims["view3_bsf"] in (22, 52)
+    assert dims["view3_bsf"] == 22, f"BSF must be 22D (got {dims['view3_bsf']})."
     assert dims["view4_bsp"] == 60
     expected_phys = dims["view2_nv"] + dims["view3_bsf"] + dims["view4_bsp"]
     assert dims["total_physical"] == expected_phys, (
@@ -124,16 +124,24 @@ def check_confusion_matrix_and_per_class_f1(M: dict):
     macro_f1 = sum(f1_from_cm.values()) / n_classes
     assert abs(macro_f1 - M["dataset1"]["mv_mgb"]["macro_f1"]) < 5e-4
 
-    # Verify honest class-win count against reproduced baselines in Table 5
+    # Verify honest class-win & tie count against reproduced baselines in Table 5
     baselines = M["dataset1"]["per_class_f1"]["baselines"]
-    wins = 0
+    strict_wins = 0
+    ties = 0
     for c in classes:
         best_base = max(b_dict[c] for b_dict in baselines.values())
-        if M["dataset1"]["per_class_f1"]["mv_mgb"][c] >= best_base - 1e-6:
-            wins += 1
+        mv_val = M["dataset1"]["per_class_f1"]["mv_mgb"][c]
+        if mv_val > best_base + 1e-6:
+            strict_wins += 1
+        elif mv_val >= best_base - 1e-6:
+            ties += 1
+    wins = strict_wins + ties
     assert M["dataset1"]["class_wins_count"] == wins, (
         f"Claimed {M['dataset1']['class_wins_count']} class wins, actual is {wins}/{n_classes}."
     )
+    if "class_strict_wins_count" in M["dataset1"]:
+        assert M["dataset1"]["class_strict_wins_count"] == strict_wins
+        assert M["dataset1"]["class_ties_count"] == ties
 
 
 # ==============================================================================
@@ -186,23 +194,28 @@ def check_latency_additivity_and_energy_physics(M: dict):
 
     pwr = M["hardware_profiling"]["energy_per_100k_seqs"]["mv_mgb"]
     throughput = pwr["measured_throughput_seq_per_s"]
-    avg_watts = pwr["avg_package_power_watts"]
-    kwh_100k = pwr["energy_kwh_per_100k"]
-    uj_per_seq = pwr["energy_uJ_per_seq"]
-
-    assert 0 < avg_watts <= 253.0, f"CPU power {avg_watts}W exceeds i7-14700K 253W TDP."
-    elapsed_sec = 100_000.0 / throughput
-    expected_kwh = (avg_watts * elapsed_sec) / 3_600_000.0
-    rel_err = abs(kwh_100k - expected_kwh) / expected_kwh
-    assert rel_err < 0.03, (
-        f"Energy/throughput physics mismatch: {avg_watts}W at {throughput} seq/s -> "
-        f"{expected_kwh:.6f} kWh, but reported {kwh_100k:.6f} kWh."
-    )
-    expected_uj = (kwh_100k * 3.6e12) / 100_000.0
-    assert abs(uj_per_seq - expected_uj) / expected_uj < 0.03, (
-        f"uJ/seq mismatch: expected {expected_uj:.2f}, reported {uj_per_seq:.2f}."
-    )
-    assert pwr["sensor"] == "intel_rapl"
+    assert throughput > 0
+    if pwr.get("sensor") == "intel_rapl_blocked_permission_denied":
+        assert pwr.get("avg_package_power_watts") is None
+        assert pwr.get("energy_kwh_per_100k") is None
+        assert pwr.get("energy_uJ_per_seq") is None
+    else:
+        avg_watts = pwr["avg_package_power_watts"]
+        kwh_100k = pwr["energy_kwh_per_100k"]
+        uj_per_seq = pwr["energy_uJ_per_seq"]
+        assert 0 < avg_watts <= 253.0, f"CPU power {avg_watts}W exceeds i7-14700K 253W TDP."
+        elapsed_sec = 100_000.0 / throughput
+        expected_kwh = (avg_watts * elapsed_sec) / 3_600_000.0
+        rel_err = abs(kwh_100k - expected_kwh) / expected_kwh
+        assert rel_err < 0.03, (
+            f"Energy/throughput physics mismatch: {avg_watts}W at {throughput} seq/s -> "
+            f"{expected_kwh:.6f} kWh, but reported {kwh_100k:.6f} kWh."
+        )
+        expected_uj = (kwh_100k * 3.6e12) / 100_000.0
+        assert abs(uj_per_seq - expected_uj) / expected_uj < 0.03, (
+            f"uJ/seq mismatch: expected {expected_uj:.2f}, reported {uj_per_seq:.2f}."
+        )
+        assert pwr["sensor"] == "intel_rapl"
 
 
 # ==============================================================================
@@ -245,6 +258,10 @@ def check_stats_rfam41_and_view4_honesty(M: dict):
             assert r["holm_p"] >= r["exact_p"] - 1e-300, (
                 f"Holm p ({r['holm_p']}) < exact p ({r['exact_p']}) in {panel_name}/{r['baseline']}."
             )
+            if "cluster_holm_p" in r and "cluster_sign_perm_p" in r:
+                assert r["cluster_holm_p"] >= r["cluster_sign_perm_p"] - 1e-300, (
+                    f"Cluster Holm p ({r['cluster_holm_p']}) < cluster perm p ({r['cluster_sign_perm_p']})."
+                )
 
     rfam41_f1s = M["rfam41"]["per_family_f1"]
     assert len(rfam41_f1s) == 41, f"Expected 41 family F1 scores, got {len(rfam41_f1s)}."

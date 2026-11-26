@@ -117,11 +117,16 @@ def compile_master() -> dict:
         pcf = entry["seed42"]["per_class_f1"] if "seed42" in entry else entry["per_class_f1"]
         af_baselines_pcf1[bkey] = pcf
 
-    wins = 0
+    strict_wins = 0
+    ties = 0
     for c in d1_classes:
         best_base = max(b[c] for b in af_baselines_pcf1.values())
-        if mv_pcf1[c] >= best_base - 1e-6:
-            wins += 1
+        if mv_pcf1[c] > best_base + 1e-6:
+            strict_wins += 1
+        elif mv_pcf1[c] >= best_base - 1e-6:
+            ties += 1
+    wins = strict_wins + ties
+    r2_uncertainty = _maybe_json(RAW_DIR / "r2_uncertainty_and_triage.json")
 
     # Homology & Clan Split Registry
     split_names = [
@@ -252,6 +257,8 @@ def compile_master() -> dict:
             },
             "confusion_matrix": d1_mv["confusion_matrix_seed42"],
             "per_class_f1": {"mv_mgb": mv_pcf1, "baselines": af_baselines_pcf1},
+            "class_strict_wins_count": strict_wins,
+            "class_ties_count": ties,
             "class_wins_count": wins,
             "reproduced_baselines": d1_repro,
             "homology_bins": d1_bins["bins"],
@@ -305,11 +312,12 @@ def compile_master() -> dict:
         "hardware_profiling": hw,
         "cost_triage": d1_cost,
         "mcnemar_tests": d1_stats,
+        "r2_uncertainty_and_triage": r2_uncertainty,
     }
 
     OUT_PATH.write_text(json.dumps(master, indent=2), encoding="utf-8")
     print(f"Wrote canonical SSOT: {OUT_PATH} ({OUT_PATH.stat().st_size / 1024:.1f} KB)")
-    print(f"Dataset 1 class wins: {wins}/{len(d1_classes)}")
+    print(f"Dataset 1 class wins: {strict_wins} strict + {ties} ties = {wins}/{len(d1_classes)}")
     return master
 
 

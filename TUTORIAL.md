@@ -148,7 +148,7 @@ To prevent catastrophic misclassification in laboratory or clinical pipelines, M
 # Perform triage
 triage = model.predict_triage(
     [rna_seq],
-    tau_review=0.90,  # Acceptance threshold (C_FP=10, C_review=1)
+    tau_accept=0.90,  # Acceptance threshold (C_FP=10, C_review=1)
     tau_reject=0.50   # OOD / Novel rejection threshold (C_FN=2, C_review=1)
 )[0]
 
@@ -180,7 +180,7 @@ python scripts/predict_cli.py --sequence "GGGCCCGUAGCUCAGUGGUAGAGCGCUCGCUUUGCAUG
 python scripts/predict_cli.py \
   --fasta datasets/demo/demo_transcripts.fasta \
   --output predictions.csv \
-  --tau-review 0.90 \
+  --tau-accept 0.90 \
   --tau-reject 0.50
 ```
 
