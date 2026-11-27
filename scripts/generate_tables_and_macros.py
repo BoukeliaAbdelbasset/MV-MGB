@@ -851,7 +851,7 @@ def generate_table_sota_accuracy(M: dict):
         row_stoch("Bidirectional LSTM (Tuned)", "Recurrent Network", "Tokenized Full Sequence", f"{bs['bilstm']['n_params']:,}", bs["bilstm"]),
         row_stoch("CNN-BiLSTM-Attention (Tuned)", "Hybrid Conv-Recurrent-Attn", "Tokenized Full Sequence", f"{bs['cnn_bilstm_attn']['n_params']:,}", bs["cnn_bilstm_attn"]),
         row_stoch("Transformer Encoder (4-Layer, Tuned)", "Pre-LN Self-Attention", "Tokenized Full Sequence", f"{bs['transformer']['n_params']:,}", bs["transformer"]),
-        row_stoch("MMnc-reimpl (ViennaRNA + GIN) \\citep{creux2025mmnc}", "Multimodal CNN + GIN GNN", "Seq + MFE Struct", f"{bs['mmnc']['n_params']:,}", bs["mmnc"]),
+        row_stoch("MMnc-reimpl (ViennaRNA + GIN) \\citep{creux2025mmnc}", "1D CNN + GIN (ViennaRNA)", "Seq + MFE Struct", f"{bs['mmnc']['n_params']:,}", bs["mmnc"]),
         row_det("RiNALMo-micro (Frozen Probe, $\\le 1020$ nt)", "RNA Foundation Probe", "480D Mean Embeddings", "33.5M (frozen)", bs["rinalmo_micro_frozen"]),
         row_stoch("RiNALMo-micro (End-to-End Fine-Tuned)", "RNA Foundation Fine-Tune", "Full Seq ($\\le 1020$ tokens)", "33.5M (33.2M enc.)", bs["rinalmo_micro_finetuned"]),
         row_det("RNA-FM (Frozen Probe, $\\le 1020$ nt)", "RNA Foundation Probe", "640D Mean Embeddings", "99.5M (frozen)", bs["rnafm_frozen"]),
@@ -1467,7 +1467,7 @@ def generate_supplementary_tables(M: dict, extra: dict):
     sum_41_tr = sum((f41_sup.get(f, {}).get("train", 0) if isinstance(f41_sup.get(f), dict) else 0) for f in fams)
     tex_41.extend([
         r"\midrule",
-        f"\\multicolumn{{9}}{{p{{17.2cm}}}}{{\\footnotesize \\textbf{{Summary (All {len(fams)} Evaluated Test Families):}} Arithmetic Macro-F1 = \\textbf{{{mean_41:.4f}}} (matches reported \\texttt{{macro\\_f1}} = {r41['macro_f1']:.4f}); Weighted F1 = {r41['weighted_f1']:.4f}; Accuracy = {r41['accuracy']:.4f} ($N_{{\\text{{test}}}}={r41['n_test']:,}$). Train support across the {len(fams)} test-present families sums to {sum_41_tr:,}; adding the remaining 1,187 training transcripts of \\texttt{{RF01734}} (0 test sequences in the canonical CSV split) equals the full {r41['n_train']:,} training pool.}} \\\\",
+        f"\\multicolumn{{9}}{{p{{12.4cm}}}}{{\\footnotesize \\textbf{{Summary (All {len(fams)} Evaluated Test Families):}} Arithmetic Macro-F1 = \\textbf{{{mean_41:.4f}}} (matches reported \\texttt{{macro\\_f1}} = {r41['macro_f1']:.4f}); Weighted F1 = {r41['weighted_f1']:.4f}; Accuracy = {r41['accuracy']:.4f} ($N_{{\\text{{test}}}}={r41['n_test']:,}$). Train support across the {len(fams)} test-present families sums to {sum_41_tr:,}; adding the remaining 1,187 training transcripts of \\texttt{{RF01734}} (0 test sequences in the canonical CSV split) equals the full {r41['n_train']:,} training pool.}} \\\\",
         r"\bottomrule",
         r"\end{tabular}",
     ])

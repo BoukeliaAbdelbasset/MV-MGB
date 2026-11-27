@@ -153,9 +153,14 @@ def check_compiled_pdfs(pdf_paths: list[Path]) -> list[str]:
         if re.search(r"\b(?:R0|R1|R2|R3)\b|Revision\s+R[0123]|BLOCKERS\.md|references_R2", full_text):
             if p.name != "manuscript_diff.pdf":
                 errors.append(f"[{p.name}] Rendered PDF leaks internal revision-round jargon!")
+        if p.name == "manuscript.pdf":
+            bad_ms = [r"exceeds MV-MGB", r"81\.10% / 83\.59", r"explain_insta(?!nce)", r"Multimodal CNN \+ GIN GNN"]
+            for bm in bad_ms:
+                if re.search(bm, full_text):
+                    errors.append(f"[{p.name}] Contains prohibited pre-hotfix phrase: {bm}")
         if p.name == "manuscript_blinded.pdf":
-            if re.search(r"(lebsir|boukelia|guelma|crbt|algeria|23724491)", full_text, re.IGNORECASE):
-                errors.append(f"[{p.name}] Blinded PDF leaks author, affiliation, or archive ID!")
+            if re.search(r"(lebsir|boukelia|guelma|crbt|constantine|algeria|23724491|github\.com|ORCID\s*\(s\):)", full_text, re.IGNORECASE):
+                errors.append(f"[{p.name}] Blinded PDF leaks author, affiliation, archive ID, or empty ORCID header!")
     return errors
 
 
