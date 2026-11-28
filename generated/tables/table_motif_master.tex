@@ -1,20 +1,21 @@
 \begin{tabular}{lccccccccl}
 \toprule
-\textbf{ncRNA Family} & \textbf{Motif} & \textbf{Cluster Penetrance} & \textbf{Cluster Bg.} & \textbf{$\log_2$ FC} & \textbf{FDR $q$-value} & \textbf{Peak $u$} & \textbf{Mask $\Delta P$ (Full)} & \textbf{Mask $\Delta P$ (No-V3)} & \textbf{Biological Context} \\
+\textbf{ncRNA Family} & \textbf{Motif} & \textbf{Train Pen. / Bg.} & \textbf{455k BH $q$} & \textbf{Held-Out Edlib-70\% OR} & \textbf{Held-Out FDR $q$} & \textbf{Peak $u$} & \textbf{Mask $\Delta P$ (Full)} & \textbf{Mask $\Delta P$ (No-V3)} & \textbf{Biological \& Control Status} \\
 \midrule
-5S\_rRNA & \texttt{GUACU} & 57.0\% & 7.0\% & +3.02 & $4.72 \times 10^{-160}$ & 0.63 & -0.14\% & -0.25\% & Loop C / Loop D conserved helical junction \citep{szymanski20025s} \\
-5\_8S\_rRNA & \texttt{CGAA} & 73.8\% & 31.5\% & +1.23 & $1.11 \times 10^{-76}$ & 0.42 & -0.71\% & -0.74\% & Internal core stem-loop conservation \\
-tRNA & \texttt{GUUCGA} & 45.0\% & 2.3\% & +4.31 & $1.55 \times 10^{-174}$ & 0.77 & -7.66\% & -7.89\% & Conserved T$\Psi$C loop consensus (GUUCRA) \citep{sprinzl2005compilation} \\
-riboswitch & \texttt{ACCUG} & 47.6\% & 14.2\% & +1.74 & $5.27 \times 10^{-63}$ & 0.67 & -2.64\% & -3.18\% & Aptamer core helix-junction sequence element \\
-ribozyme & \texttt{CUGAUGAG} & 5.9\% & 0.3\% & +4.40 & $7.94 \times 10^{-22}$ & 0.47 & -21.67\% & -22.11\% & Hammerhead catalytic core CUGA motif \citep{doherty2001ribozyme} \\
-miRNA & \texttt{UCAC} & 41.2\% & 34.7\% & +0.25 & $0.0023$ & 0.46 & -5.60\% & -7.57\% & Hairpin stem duplex sequence context \\
-leader & \texttt{UUUUU} & 69.5\% & 16.5\% & +2.08 & $1.12 \times 10^{-135}$ & 0.65 & -8.80\% & -10.02\% & Rho-independent terminator 3' poly-U tract \citep{yanofsky1981attenuation} \\
-HACA-box & \texttt{ACA} & 96.4\% & 75.7\% & +0.35 & $2.63 \times 10^{-35}$ & 0.39 & -10.86\% & -9.63\% & 3' terminal H/ACA-box ACA trinucleotide \citep{kiss2002small} \\
-CD-box & \texttt{UGAUG} & 70.0\% & 16.3\% & +2.10 & $3.18 \times 10^{-139}$ & 0.23 & -17.77\% & -23.63\% & Conserved C/D-box RUGAUGA kink-turn \citep{kiss1996site} \\
-Intron\_gpI & \texttt{AUAGUC} & 68.4\% & 1.7\% & +5.29 & $< 10^{-300}$ & 0.89 & -1.45\% & -1.28\% & Group I catalytic core P7 element \citep{cech1990self} \\
-Intron\_gpII & \texttt{AGCCG} & 68.8\% & 10.9\% & +2.65 & $1.44 \times 10^{-178}$ & 0.08 & -7.03\% & -7.96\% & Group II catalytic Domain V stem motif \citep{pyle2016group} \\
-scaRNA & \texttt{UCCU} & 73.0\% & 41.7\% & +0.81 & $5.23 \times 10^{-42}$ & 0.35 & -6.17\% & -5.80\% & Small Cajal body-specific RNA internal motif \citep{jady2001cajal} \\
-IRES & \texttt{UUUUC} & 36.6\% & 17.1\% & +1.09 & $7.39 \times 10^{-16}$ & 0.51 & -1.17\% & -2.49\% & Polypyrimidine tract upstream of initiator AUG \citep{pelletier1988internal} \\
+5S\_rRNA & \texttt{GUACU} & 57.0\% / 7.0\% & $5.85 \times 10^{-157}$ & 15.56 & $7.16 \times 10^{-7}$ & 0.63 & -0.14\% & -0.25\% & Loop C / Loop D conserved junction (SS\_cons null NS, $p=0.278$) \\
+5\_8S\_rRNA & \texttt{CGAA} & 73.8\% / 31.5\% & $3.49 \times 10^{-74}$ & 6.66 & $5.29 \times 10^{-7}$ & 0.42 & -0.71\% & -0.74\% & Internal core stem-loop conservation \\
+tRNA & \texttt{GUUCGA} & 45.0\% / 2.3\% & $2.11 \times 10^{-171}$ & 36.35 & $4.22 \times 10^{-29}$ & 0.77 & -7.66\% & -7.89\% & Conserved T$\Psi$C loop consensus (83.3\% unpaired) \\
+tRNA & \texttt{UUCGA} & 46.4\% / 9.3\% & $1.33 \times 10^{-86}$ & 10.20 & $3.26 \times 10^{-17}$ & 0.77 & -6.42\% & -6.90\% & Canonical T$\Psi$C loop pentamer (98.1\% unpaired) \\
+riboswitch & \texttt{ACCUG} & 47.6\% / 14.2\% & $1.30 \times 10^{-60}$ & 5.07 & $9.17 \times 10^{-17}$ & 0.67 & -2.64\% & -3.18\% & Aptamer core helix-junction sequence element \\
+ribozyme & \texttt{CUGAUGAG} & 5.9\% / 0.3\% & $6.37 \times 10^{-20}$ & 35.16 & $1.58 \times 10^{-4}$ & 0.47 & -21.67\% & -22.11\% & Hammerhead catalytic core CUGA motif (62.5\% unpaired) \\
+miRNA & \texttt{UCAC} & 41.2\% / 34.7\% & $0.0282$ & 1.28 & \textbf{0.1631 (NS)} & 0.46 & -5.60\% & -7.57\% & \textit{Exploratory: fails held-out Edlib-70\% ($q=0.1631$); paired stem (8.8\% unp.)} \\
+leader & \texttt{UUUUU} & 69.5\% / 16.5\% & $1.14 \times 10^{-132}$ & 12.27 & $6.82 \times 10^{-28}$ & 0.65 & -8.80\% & -10.02\% & Rho-independent terminator 3' poly-U tract \citep{yanofsky1981attenuation} \\
+HACA-box & \texttt{ACA} & 96.4\% / 75.7\% & $3.49 \times 10^{-33}$ & 33.90 & $4.40 \times 10^{-11}$ & 0.39 & -10.86\% & -9.63\% & 3' terminal H/ACA-box ACA trinucleotide \citep{kiss2002small} \\
+CD-box & \texttt{UGAUG} & 70.0\% / 16.3\% & $3.02 \times 10^{-136}$ & 13.70 & $5.52 \times 10^{-39}$ & 0.23 & -17.77\% & -23.63\% & Conserved C/D-box kink-turn (100.0\% unpaired in SNORD14) \\
+Intron\_gpI & \texttt{AUAGUC} & 68.4\% / 1.7\% & $< 10^{-300}$ & 145.51 & $2.80 \times 10^{-66}$ & 0.89 & -1.45\% & -1.28\% & Group I catalytic core P7 element \citep{cech1990self} \\
+Intron\_gpII & \texttt{AGCCG} & 68.8\% / 10.9\% & $1.35 \times 10^{-175}$ & 28.50 & $1.16 \times 10^{-27}$ & 0.08 & -7.03\% & -7.96\% & Group II catalytic Domain V stem motif \citep{pyle2016group} \\
+scaRNA & \texttt{UCCU} & 73.0\% / 41.7\% & $7.99 \times 10^{-40}$ & 7.90 & $7.68 \times 10^{-8}$ & 0.35 & -6.17\% & -5.80\% & Small Cajal body-specific RNA motif \citep{jady2001cajal} \\
+IRES & \texttt{UUUUC} & 36.6\% / 17.1\% & $4.37 \times 10^{-14}$ & 1.51 & \textbf{0.1631 (NS)} & 0.51 & -1.17\% & -2.49\% & \textit{Exploratory: fails held-out Edlib-70\% ($q=0.1631$); polypyrimidine context} \\
 \bottomrule
-\multicolumn{10}{l}{\footnotesize Penetrance, background, and Fisher $q$-values computed over CD-HIT-EST 80\% cluster representatives ($N_{\text{cl}}=6,309$); masking evaluated on Dataset 1 test hits with full MV-MGB and View-3-ablated models.}
+\multicolumn{10}{p{19.6cm}}{\footnotesize Global discovery across all $35{,}000 \times 13 = 455{,}000$ TF-IDF pairs yields 40,377 BH-FDR-significant hits ($q<0.05$). Held-out OR and FDR $q$ evaluate non-circularly on all 1,028 Dataset~1 test Edlib-70\% connected components (12/14 motifs generalize significantly, whereas \texttt{miRNA UCAC} and \texttt{IRES UUUUC} fail held-out validation at $q=0.1631$). In Rfam Stockholm \texttt{\#=GC SS\_cons} checks against 1,000 random $k$-mer draws per alignment, \texttt{RF00001 GUACU} unpaired fraction matches null expectation (40.8\% vs.\ background 42.7\%, null $43.7\pm 2.2\%$, $p=0.278$ NS).} \\
 \end{tabular}

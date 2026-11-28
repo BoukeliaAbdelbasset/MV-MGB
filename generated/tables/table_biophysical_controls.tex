@@ -5,9 +5,11 @@
 Full Turner View 4 (Baseline) & 5 Channels $\times$ 12 B-spline Basis (60D) & 76.40\% & 95.64\% \\
 View 4 Without $\Delta G^\circ$ Channel & 4 Channels (GC, $Z_x$, $Z_y$, $\Psi_{\text{pair}}$) (48D) & 76.32\% & 95.51\% \\
 Permuted $\Delta G^\circ$ Turner Table (10-Seed Mean) & Channel 4 Shuffled Table ($\Psi_{\text{pair}}$ Fixed) (60D) & 77.42\% & 95.68\% \\
+Constant $\Delta G^\circ$ Control (Ch4 $\equiv 0$, 10-Seed Mean) & 5 Channels (Ch4 Zeroed) (60D) & 76.92\% & 95.79\% \\
+Real ViennaRNA Channels (MFE + Paired, 10-Seed Mean) & Replaced Ch4--5 w/ Actual MFE/Paired (60D) & 76.64\% & 95.96\% \\
+Extended Turner + Global ViennaRNA (10-Seed Mean) & View 4 + Global MFE/$L$ \& Paired (62D) & 77.50\% & 95.50\% \\
 Positional-Composition Only Control & Nucleotide Indicator B-Splines (60D) & 74.98\% & 95.64\% \\
 \midrule
-\multicolumn{4}{p{13.8cm}}{\footnotesize ViennaRNA v2.7.2 ($N=2{,}253$): 12-basis B-spline channel mean yields $r=0.5756$ (Channel~4 $\Delta G^\circ$ vs MFE/$L$; permuted table $r=0.2018$) and $r=0.3976$ (Channel~5 $\Psi_{\text{pair}}$ vs paired fraction); raw per-nucleotide pre-spline profile means yield $r=0.6105$ and $r=0.4332$, respectively.} \\
-\multicolumn{4}{p{13.8cm}}{\footnotesize Honest Negative Finding: Channel~4 physical $\Delta G^\circ$ tracks ViennaRNA MFE/$L$ ($r=0.5756$ B-spline / 0.6105 raw), yet removing or permuting $\Delta G^\circ$ yields equal/higher Tier-1 and full-stack accuracy (cluster $p_{\text{perm}}=0.756$ for \texttt{No-dG} and $1.000$ for permuted-$\Delta G^\circ$), indicating View~4's discriminative gain stems from smoothed positional dinucleotide geometry rather than exact Turner energy magnitudes.} \\
+\multicolumn{4}{p{15.4cm}}{\footnotesize \textbf{ViennaRNA v2.7.2 Partial-Correlation Disentanglement ($N=2{,}253$):} Marginally, B-spline Channel~4 $\Delta G^\circ$ correlates with ViennaRNA MFE/$L$ ($r = +0.5756$), and GC content strongly correlates with MFE/$L$ ($r = -0.6177$, $p < 10^{-236}$). Conditioning on GC content eliminates the Channel~4 correlation completely ($r_{\text{partial}}(\text{Ch4}, \text{MFE}/L \mid \text{GC}) = -0.0162$, $p = 0.4416$ NS), confirming that Channel~4 tracked bulk GC composition rather than true thermodynamic folding stability. By contrast, Channel~5 $\Psi_{\text{pair}}$ retains significant structure beyond GC ($r_{\text{partial}}(\text{Ch5}, \text{paired} \mid \text{GC}) = +0.4328$, $p = 1.58 \times 10^{-103}$). Even replacing heuristics with constant Ch4 (95.79\%) or actual ViennaRNA features (95.96\%) yields TOST-equivalent full-stack accuracy ($p \le 0.0018$), confirming that positional dinucleotide geometry rather than approximate $\Delta G^\circ$ drives View~4.} \\
 \bottomrule
 \end{tabular}

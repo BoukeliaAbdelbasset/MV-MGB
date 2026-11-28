@@ -17,11 +17,12 @@ ncRDeep \citep{chantsalnyam2020ncrdeep} & Shallow 1D CNN (Tuned) & One-Hot Full 
 Bidirectional LSTM (Tuned) & Recurrent Network & Tokenized Full Sequence & 628,877 & 0.8462 $\pm$ 0.0069 & 0.8449 $\pm$ 0.0078 & 0.8464 $\pm$ 0.0083 & 0.8334 $\pm$ 0.0073 \\
 CNN-BiLSTM-Attention (Tuned) & Hybrid Conv-Recurrent-Attn & Tokenized Full Sequence & 340,750 & 0.8928 $\pm$ 0.0098 & 0.8932 $\pm$ 0.0098 & 0.8932 $\pm$ 0.0102 & 0.8838 $\pm$ 0.0106 \\
 Transformer Encoder (4-Layer, Tuned) & Pre-LN Self-Attention & Tokenized Full Sequence & 812,301 & 0.8215 $\pm$ 0.0085 & 0.8194 $\pm$ 0.0092 & 0.8173 $\pm$ 0.0096 & 0.8066 $\pm$ 0.0091 \\
-MMnc-reimpl (ViennaRNA + GIN) \citep{creux2025mmnc} & 1D CNN + GIN (ViennaRNA) & Seq + MFE Struct & 2,046,378 & 0.9383 $\pm$ 0.0086 & 0.9383 $\pm$ 0.0087 & 0.9386 $\pm$ 0.0090 & 0.9330 $\pm$ 0.0093 \\
+MMnc (GIN + MXfold2/ViennaRNA) \citep{creux2025mmnc} & 1D CNN + Official GIN & Seq + Predicted Struct & 2,046,378 & 0.9383 $\pm$ 0.0086 & 0.9383 $\pm$ 0.0087 & 0.9386 $\pm$ 0.0090 & 0.9330 $\pm$ 0.0093 \\
 RiNALMo-micro (Frozen Probe, $\le 1020$ nt) & RNA Foundation Probe & 480D Mean Embeddings & 33.5M (frozen) & 0.8691 [0.8549, 0.8824] & 0.8681 & 0.8593 & 0.8582 \\
 RiNALMo-micro (End-to-End Fine-Tuned) & RNA Foundation Fine-Tune & Full Seq ($\le 1020$ tokens) & 33.5M (33.2M enc.) & 0.9379 $\pm$ 0.0047 & 0.9375 $\pm$ 0.0048 & 0.9362 $\pm$ 0.0051 & 0.9328 $\pm$ 0.0050 \\
 RNA-FM (Frozen Probe, $\le 1020$ nt) & RNA Foundation Probe & 640D Mean Embeddings & 99.5M (frozen) & 0.9516 [0.9432, 0.9601] & 0.9515 & 0.9459 & 0.9475 \\
-RNA-FM (End-to-End Fine-Tuned) & RNA Foundation Fine-Tune & Full Seq ($\le 1020$ tokens) & 99.5M (98.4M enc.) & 0.9466 $\pm$ 0.0026 & 0.9463 $\pm$ 0.0027 & 0.9420 $\pm$ 0.0032 & 0.9421 $\pm$ 0.0028 \\
+RNA-FM (FT, 6-ep, $3\times 10^{-5}$, 10 Seeds) & RNA Foundation Fine-Tune & Full Seq ($\le 1020$ tokens) & 99.5M (98.4M enc.) & 0.9466 $\pm$ 0.0026 & 0.9463 $\pm$ 0.0027 & 0.9420 $\pm$ 0.0032 & 0.9421 $\pm$ 0.0028 \\
+RNA-FM (Extended FT, 12-ep, $5\times 10^{-5}$, 1 Seed) & Exploratory Converged FT & Full Seq ($\le 1020$ tokens) & 99.5M (98.4M enc.) & 0.9663 [0.9592, 0.9738] & 0.9660 & 0.9640 & 0.9634 \\
 \textbf{MV-MGB (Fold-Average Mode, 10 Seeds)} & \textbf{Multi-View Stacking} & \textbf{4 Views + 52D Simplex} & \textbf{35k + 400 Trees} & \textbf{0.9555 $\pm$ 0.0016} & \textbf{0.9553 $\pm$ 0.0016} & \textbf{0.9563 $\pm$ 0.0016} & \textbf{0.9517 $\pm$ 0.0017} \\
 \textbf{MV-MGB (Refit Mode, 10 Seeds)} & \textbf{Multi-View Stacking} & \textbf{4 Views + 52D Simplex} & \textbf{35k + 400 Trees} & \textbf{0.9564 $\pm$ 0.0022} & \textbf{0.9562 $\pm$ 0.0022} & \textbf{0.9572 $\pm$ 0.0022} & \textbf{0.9527 $\pm$ 0.0023} \\
 MV-MGB (Refit Mode, Canonical Seed 42) & Multi-View Stacking & 4 Views + 52D Simplex & 35k + 400 Trees & 0.9556 [0.9472, 0.9636] & 0.9555 & 0.9568 [0.9484, 0.9644] & 0.9518 \\
@@ -31,6 +32,6 @@ MFPred \citep{chen2023mfpred} & Dynamic Bi-GRU + SE-ResNet & Published Literatur
 RNAGCN \citep{rossi2019rnagcn} & Graph Convolutional Net & Published Literature & 0.4M & 0.8520$^*$ & 0.8500$^*$ & 0.8490$^*$ & 0.8380$^*$ \\
 nRC \citep{fiannaca2017nrc} & 2-Layer CNN (CPU) & Published Literature & 0.1M & 0.7840$^*$ & 0.7810$^*$ & 0.7790$^*$ & 0.7650$^*$ \\
 \bottomrule
-\multicolumn{8}{p{17.5cm}}{\footnotesize Note: Nested inner-CV Tier-1/Tier-2 selection variant achieves 0.9667 test accuracy (reported transparently as exploratory). Local \texttt{MMnc-reimpl (ViennaRNA + GIN)} substitutes ViennaRNA MFE + GIN for \citet{creux2025mmnc}'s GraphSAGE + MXfold2 architecture (published Dataset 1-ND accuracy 0.953).} \\
+\multicolumn{8}{p{17.8cm}}{\footnotesize Note: MMnc runs \citet{creux2025mmnc}'s official \texttt{GIN} model with Dataset~1 MXfold2 structures (ViennaRNA fallback, \texttt{lr}=5e-4, cosine schedule). On RNA-FM, extending the 6-epoch \texttt{3e-5} protocol (0.9466) to 12 epochs at \texttt{lr}=5e-5 achieves 0.9663 (explaining why frozen probing initially led under the short 6-epoch budget). All models are further compared across all 4,234 Edlib-70\% connected components in Table~S14.} \\
 \multicolumn{8}{l}{\footnotesize $^*$Published external literature metrics from prior partitions; not directly comparable to Tier 1 identical-split runs.} \\
 \end{tabular}

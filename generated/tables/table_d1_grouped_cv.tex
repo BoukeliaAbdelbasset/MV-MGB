@@ -1,0 +1,20 @@
+\begin{tabular}{lcccc}
+\toprule
+\textbf{Model Architecture} & \textbf{5-Fold Acc. Mean $\pm$ SD} & \textbf{Macro-F1 Mean} & \textbf{MCC Mean} & \textbf{Pooled OOF Acc.} \\
+\midrule
+RNA-FM (Frozen Probe) & 0.9055 $\pm$ 0.0387 & 0.8962 & 0.8953 & 0.9021 \\
+RiNALMo-micro (Fine-Tuned) & 0.8949 $\pm$ 0.0189 & 0.8839 & 0.8828 & 0.8950 \\
+\textbf{MV-MGB (Refit Mode)} & 0.8928 $\pm$ 0.0242 & 0.8846 & 0.8810 & 0.8920 \\
+MV-MGB (Fold-Average Mode) & 0.8899 $\pm$ 0.0262 & 0.8807 & 0.8778 & 0.8888 \\
+RNA-FM (FT, 6-ep, $3\times 10^{-5}$) & 0.8881 $\pm$ 0.0500 & 0.8777 & 0.8767 & 0.8843 \\
+Unreduced 35,103D LightGBM & 0.8857 $\pm$ 0.0193 & 0.8708 & 0.8731 & 0.8846 \\
+MMnc (Official GIN + MXfold2/ViennaRNA) & 0.8592 $\pm$ 0.0338 & 0.8489 & 0.8439 & 0.8572 \\
+TF-IDF Linear SVM ($k\in[3..8]$) & 0.8559 $\pm$ 0.0280 & 0.8476 & 0.8396 & 0.8547 \\
+Early-Fusion SVD+Physical GBDT & 0.8332 $\pm$ 0.0392 & 0.8257 & 0.8176 & 0.8317 \\
+RiNALMo-micro (Frozen Probe) & 0.8070 $\pm$ 0.0501 & 0.7895 & 0.7858 & 0.8037 \\
+ncrna-deep (5-Layer CNN) & 0.7798 $\pm$ 0.0410 & 0.7598 & 0.7566 & 0.7811 \\
+Biophysical-Only HistGBDT & 0.7617 $\pm$ 0.0341 & 0.7254 & 0.7372 & 0.7594 \\
+\midrule
+\multicolumn{5}{p{15.2cm}}{\footnotesize 5-fold GroupKFold across all $N=8,573$ Dataset~1 sequences partitioned strictly by 4,234 exact Edlib $\ge 70\%$ connected components (0 sequence pairs $\ge 70\%$ identity spanning any train--test fold). Fold-to-fold SD reflects heterogeneous cluster compositions across random grouped folds; RNA-FM Frozen leads slightly in overall accuracy (0.9055 vs.\ 0.8928 MV-MGB Refit), followed closely by RiNALMo FT and MV-MGB.} \\
+\bottomrule
+\end{tabular}

@@ -115,7 +115,7 @@ def plot_figure_3_sota_forest(M: dict):
     add_stoch("Early-Fusion HistGBDT", bs["early_fusion_gbdt"])
     add_det("BLASTN", bs["blastn"])
     add_stoch("RiNALMo-micro (Fine-Tuned)", bs["rinalmo_micro_finetuned"])
-    add_stoch("MMnc-reimpl (ViennaRNA + GIN)", bs["mmnc"])
+    add_stoch("MMnc (GIN + MXfold2/ViennaRNA)", bs["mmnc"])
     add_stoch("RNA-FM (Fine-Tuned)", bs["rnafm_finetuned"])
     add_det("RNA-FM (Frozen Probe)", bs["rnafm_frozen"])
     entries.append(("MV-MGB (Fold-Average, 10-Seed)", mv1["fold_average_10seed"]["accuracy_mean"] * 100, mv1["fold_average_10seed"]["accuracy_std"] * 100, mv1["fold_average_10seed"]["accuracy_std"] * 100, mv1["fold_average_10seed"]["macro_f1_mean"] * 100, "MV"))
@@ -188,7 +188,7 @@ def plot_figure_4_pareto_energy(M: dict):
         ("RNA-FM (GPU)", bs["rnafm_finetuned"]["accuracy_mean"] * 100, hm["rnafm"]["single_read_b1_ms"], "^", "#ea580c", 185, hm["rnafm"]["batch_ms_per_seq"]),
     ]
     if "mmnc" in hm:
-        pts.append(("MMnc-reimpl (GPU)", bs["mmnc"]["accuracy_mean"] * 100, hm["mmnc"]["single_read_b1_ms"], "^", "#0891b2", 110, hm["mmnc"]["batch_ms_per_seq"]))
+        pts.append(("MMnc (GPU)", bs["mmnc"]["accuracy_mean"] * 100, hm["mmnc"]["single_read_b1_ms"], "^", "#0891b2", 110, hm["mmnc"]["batch_ms_per_seq"]))
 
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(13.2, 5.4), constrained_layout=True)
 
@@ -234,7 +234,7 @@ def plot_figure_4_pareto_energy(M: dict):
     ]
     cols = ["#9333ea", "#7c3aed", "#d97706", "#ea580c"]
     if "mmnc" in hm:
-        e_labels.insert(2, "MMnc-reimpl\n(GPU NVML)")
+        e_labels.insert(2, "MMnc\n(GPU NVML)")
         e_vals.insert(2, hm["mmnc"]["gpu_energy_kwh_per_100k"])
         e_watts.insert(2, hm["mmnc"]["gpu_avg_power_watts"])
         cols.insert(2, "#0891b2")
@@ -342,7 +342,7 @@ def plot_figure_5_confusion_perclass(M: dict):
     # Read exact seed42 predictions for top-3 Table 5 baselines directly from artifacts/raw/
     top3 = [
         ("RNA-FM (Frozen)", RAW_DIR / "dataset1_rnafm_frozen_seed42.npz", "#2563eb"),
-        ("MMnc-reimpl (ViennaRNA + GIN)", RAW_DIR / "dataset1_mmnc_seed42.npz", "#0f766e"),
+        ("MMnc (GIN + MXfold2/ViennaRNA)", RAW_DIR / "dataset1_mmnc_seed42.npz", "#0f766e"),
         ("RiNALMo-micro (FT)", RAW_DIR / "dataset1_rinalmo_finetuned_seed42.npz", "#d97706"),
     ]
     top3_f1 = {}
@@ -1047,6 +1047,8 @@ def main():
     plot_figure_s2_meta_embeddings()
     plot_figure_s3_motif_enrichment()
     plot_graphical_abstract(M)
+    from postreview_figures import regenerate_updated_figures
+    regenerate_updated_figures(M, RAW_DIR, [ROOT_FIG_DIR, MS_FIG_DIR, REV_GEN_FIG_DIR])
     print("Rendered ALL 14 empirical main + supplementary figures + graphical abstract at 600 DPI.")
 
 

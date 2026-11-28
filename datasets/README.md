@@ -11,8 +11,8 @@ This directory contains benchmark and demonstration datasets for non-coding RNA 
 | **`dataset1`** | FASTA | 6,320 | 2,253 | 13 ncRNA classes | Creux Canonical benchmark (80% CD-HIT sequence similarity ceiling) |
 | **`dataset1-nd`** | FASTA | 6,161 | 2,189 | 13 ncRNA classes | Non-degenerate variant strictly filtered for IUPAC ambiguity codes |
 | **`dataset2`** | FASTA | 31,801 | 13,646 | 13 ncRNA classes | Extended 13-class ncRNA benchmark |
-| **`41`** | CSV | 166,048 | 16,521 | 41/42 Rfam families | Rfam multi-class family benchmark (also includes `val_data.csv`: 16,541) |
-| **`177`** | CSV | 219,221 | 29,472 | 177 Rfam families | Large-scale open-set screening (104 in-distribution, held-out uncharacterized) |
+| **`41`** | CSV | 166,048 | 16,521 | 42 train / 41 test | Rfam multi-class family benchmark (`RF01734` absent in test CSV; `val_data.csv`: 16,541) |
+| **`177`** | CSV | 219,221 | 29,472 | 104 known / 73 novel | Large-scale open-set screening (21,733 closed + 7,739 unseen-family test transcripts) |
 | **`nrc`** (`nRC-public`) | FASTA | 6,160 | 2,185 | 13 ncRNA classes | Public benchmark corpus used by nRC architecture |
 | **`demo`** | FASTA | — | 14 | 13 classes + 1 OOD | Representative curated sample for quick inference & Bayesian triage test |
 
@@ -54,7 +54,7 @@ This directory contains benchmark and demonstration datasets for non-coding RNA 
 - **Files:** `dataset_nRC_train.fasta`, `dataset_nRC_test.fasta`.
 
 ### 7. `demo/` (`demo_transcripts.fasta`)
-- Curated set of 14 transcripts: 1 representative sequence from each known functional class, plus 1 synthetic out-of-distribution sequence to test the rejection threshold ($\tau_{\text{reject}}$).
+- Curated set of 14 transcripts: 1 representative sequence from each known functional class, plus 1 synthetic out-of-distribution decoy (`Synthetic_OOD_Decoy`, $\tau_{\text{accept}}=0.90$ closed-set demonstration; upstream split-conformal $k$-NN evaluates $p=0.5205 > \alpha=0.10$, illustrating single-decoy geometric overlap and empirical review triage boundaries).
 
 ---
 

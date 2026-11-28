@@ -69,6 +69,14 @@ def fmt_sci_p(p) -> str:
     return f"${mant} \\times 10^{{{exp_i}}}$"
 
 
+def fmt_sci_p_macro(p) -> str:
+    """Wrap fmt_sci_p in \\ensuremath for safe use in prose and math mode."""
+    s = fmt_sci_p(p)
+    if len(s) >= 2 and s[0] == "$" and s[-1] == "$":
+        return f"\\ensuremath{{{s[1:-1]}}}"
+    return s
+
+
 def _compute_ovr_auroc_from_npz(npz_name: str, probs_key: str = "probs", y_key: str = "y_true") -> float | None:
     p = RAW_DIR / npz_name
     if not p.exists():
@@ -745,10 +753,10 @@ def generate_macros(M: dict, extra: dict) -> list[str]:
         f"\\newcommand{{\\HybridSVDOneClusterCINinety}}{{\\ensuremath{{[{tost_list.get('hybrid_svd', {}).get('cluster_ci90_pp', [0, 0])[0]:+.2f}, {tost_list.get('hybrid_svd', {}).get('cluster_ci90_pp', [0, 0])[1]:+.2f}]\\%}}}}",
         f"\\newcommand{{\\HybridSVDTOSTTwoP}}{{{tost_list.get('hybrid_svd', {}).get('tost_pm_2_0_pp', {}).get('tost_p', 1.0):.4f}}}",
         f"\\newcommand{{\\VFourNoDGTOSTTwoP}}{{{tost_list.get('v4_no_dG', {}).get('tost_pm_2_0_pp', {}).get('tost_p', 1.0):.4f}}}",
-        f"\\newcommand{{\\WilcoxonRiNALMoFTHolmP}}{{{fmt_sci_p(wilc_list.get('rinalmo_micro_finetuned', {}).get('wilcoxon_holm_p'))}}}",
-        f"\\newcommand{{\\WilcoxonMMncHolmP}}{{{fmt_sci_p(wilc_list.get('mmnc', {}).get('wilcoxon_holm_p'))}}}",
-        f"\\newcommand{{\\WilcoxonSVMRawP}}{{{fmt_sci_p(wilc_list.get('tfidf_linear_svm', {}).get('wilcoxon_p'))}}}",
-        f"\\newcommand{{\\WilcoxonSVMPairedTP}}{{{fmt_sci_p(wilc_list.get('tfidf_linear_svm', {}).get('paired_t_p'))}}}",
+        f"\\newcommand{{\\WilcoxonRiNALMoFTHolmP}}{{{fmt_sci_p_macro(wilc_list.get('rinalmo_micro_finetuned', {}).get('wilcoxon_holm_p'))}}}",
+        f"\\newcommand{{\\WilcoxonMMncHolmP}}{{{fmt_sci_p_macro(wilc_list.get('mmnc', {}).get('wilcoxon_holm_p'))}}}",
+        f"\\newcommand{{\\WilcoxonSVMRawP}}{{{fmt_sci_p_macro(wilc_list.get('tfidf_linear_svm', {}).get('wilcoxon_p'))}}}",
+        f"\\newcommand{{\\WilcoxonSVMPairedTP}}{{{fmt_sci_p_macro(wilc_list.get('tfidf_linear_svm', {}).get('paired_t_p'))}}}",
         f"\\newcommand{{\\UnreducedLightGBMTrainDOneS}}{{{hm.get('unreduced_early_fusion_lgbm', {}).get('train_d1_s', 0.0):.1f}\\,s}}" if hm.get("unreduced_early_fusion_lgbm", {}).get("train_d1_s") else r"\newcommand{\UnreducedLightGBMTrainDOneS}{---}",
     ])
 
@@ -1630,6 +1638,8 @@ def main():
     generate_table_pairwise_significance(M)
     generate_table_motif_master(extra)
     generate_supplementary_tables(M, extra)
+    from postreview_tables_and_macros import update_macros_and_tables
+    update_macros_and_tables(M, GEN_DIR, TABLES_DIR, MANUSCRIPT_DIR, REV_GEN_DIR)
     print(f"Generated ALL tables into {TABLES_DIR}.")
 
 

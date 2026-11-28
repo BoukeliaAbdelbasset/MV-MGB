@@ -31,3 +31,7 @@ Source: `artifacts/results_master.json` (Dataset 1 N_train = 6,320, N_test = 2,2
 - `results/table_hardware_resources.csv`
 - `results/table_homology_clan_splits.csv`
 - `results/table_triage_sensitivity.csv`
+- `results/table_d1_grouped_cv.csv`
+- `results/table_homology_comparators.csv`
+- `results/table_non_oracle_triage.csv`
+- `results/table_cpu_affinity_benchmarks.csv`

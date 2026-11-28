@@ -1,0 +1,286 @@
+{
+  "cm_seed_leakage": {
+    "n_rfam_seed_families": 4178,
+    "n_rfam_seed_unique_seqs": 82409,
+    "d1_train_in_rfam_seed": 366,
+    "d1_train_in_rfam_seed_pct": 5.79113924050633,
+    "d1_test_in_rfam_seed": 123,
+    "d1_test_in_rfam_seed_pct": 5.459387483355526,
+    "d1_test_non_seed": 2130,
+    "infernal_2571_e001_acc_on_seed": 1.0,
+    "infernal_2571_e001_acc_on_nonseed": 0.9859154929577465,
+    "infernal_2571_unfilt_acc_on_nonseed": 0.9901408450704225,
+    "mvmgb_acc_on_seed": 0.943089430894309,
+    "mvmgb_acc_on_nonseed": 0.956338028169014,
+    "hybrid_tau90_acc_full": 0.9897913892587661,
+    "hybrid_tau90_acc_on_nonseed": 0.9892018779342723
+  },
+  "filtered_cmscan_598": {
+    "n_cms": 599,
+    "batch_24cpu_s": 691.5606138340663,
+    "batch_24cpu_ms_per_seq": 306.95100480872895,
+    "throughput_seq_per_s": 3.257848921599498,
+    "b1_1cpu_ms_median": 308.12243197578937,
+    "b1_24cpu_ms_median": 105.02880753483623,
+    "coverage_e001": 0.9724811362627608,
+    "overall_accuracy_e001": 0.9702618730581447
+  },
+  "oof_vs_test_gap_audit": {
+    "train_loo_max_identity": {
+      "mean": 0.6751077015524205,
+      "median": 0.687920675791661,
+      "p25": 0.6315391954205756,
+      "p75": 0.7333333333333334
+    },
+    "test_vs_train_max_identity": {
+      "mean": 0.7265746729149527,
+      "median": 0.7383177570093458,
+      "p25": 0.6756756756756757,
+      "p75": 0.782608695652174
+    },
+    "test_accuracy_by_train_size": {
+      "view1_tfidf": {
+        "n3370_inner_size": 0.8845983133599645,
+        "n5056_5fold_size": 0.8974700399467377,
+        "n6320_full_refit": 0.9059032401242787
+      },
+      "view2_nv": {
+        "n3370_inner_size": 0.7367953839325344,
+        "n5056_5fold_size": 0.7541056369285397,
+        "n6320_full_refit": 0.7572126054150022
+      },
+      "view3_bsf": {
+        "n3370_inner_size": 0.6990679094540613,
+        "n5056_5fold_size": 0.7221482467820683,
+        "n6320_full_refit": 0.7292498890368397
+      },
+      "view4_bsp": {
+        "n3370_inner_size": 0.702618730581447,
+        "n5056_5fold_size": 0.748335552596538,
+        "n6320_full_refit": 0.7541056369285397
+      }
+    }
+  },
+  "rfam41_clan_held_out_audit": {
+    "n_train": 115041,
+    "n_test": 12122,
+    "n_test_families": 10,
+    "n_biotypes": 6,
+    "test_biotype_counts": {
+      "riboswitch": 3222,
+      "other_ncRNA": 2774,
+      "snRNA": 2049,
+      "cis_reg": 1413,
+      "snoRNA": 1374,
+      "miRNA": 1290
+    },
+    "majority_class_train": "snRNA",
+    "majority_class_test": "riboswitch",
+    "majority_baseline_acc": 0.16903151295165814,
+    "majority_baseline_macro_f1": 0.04819702208736151,
+    "mv_mgb_refit": {
+      "acc": 0.4317769344992575,
+      "fam_ci95_acc": [
+        0.2687958774373259,
+        0.6294051048873165
+      ],
+      "macro_f1": 0.4078134365159997,
+      "fam_ci95_mf1": [
+        0.218723634387359,
+        0.4319782019574878
+      ],
+      "per_family": {
+        "RF00066": {
+          "true_biotype": "snRNA",
+          "n": 2049,
+          "acc": 0.29380185456320157
+        },
+        "RF00140": {
+          "true_biotype": "cis_reg",
+          "n": 275,
+          "acc": 0.03272727272727273
+        },
+        "RF00156": {
+          "true_biotype": "snoRNA",
+          "n": 979,
+          "acc": 0.9121552604698672
+        },
+        "RF00169": {
+          "true_biotype": "other_ncRNA",
+          "n": 2774,
+          "acc": 0.218817591925018
+        },
+        "RF00322": {
+          "true_biotype": "snoRNA",
+          "n": 395,
+          "acc": 0.830379746835443
+        },
+        "RF00504": {
+          "true_biotype": "riboswitch",
+          "n": 2606,
+          "acc": 0.6891788181120491
+        },
+        "RF00557": {
+          "true_biotype": "cis_reg",
+          "n": 1138,
+          "acc": 0.12390158172231985
+        },
+        "RF00655": {
+          "true_biotype": "miRNA",
+          "n": 367,
+          "acc": 0.7057220708446866
+        },
+        "RF00876": {
+          "true_biotype": "miRNA",
+          "n": 923,
+          "acc": 0.4301191765980498
+        },
+        "RF01055": {
+          "true_biotype": "riboswitch",
+          "n": 616,
+          "acc": 0.32792207792207795
+        }
+      }
+    },
+    "tfidf_linear_svm": {
+      "acc": 0.3181818181818182,
+      "fam_ci95_acc": [
+        0.17713096750540214,
+        0.4724016000766504
+      ],
+      "macro_f1": 0.27497866440268054,
+      "fam_ci95_mf1": [
+        0.13069961118826728,
+        0.2996052140603652
+      ],
+      "per_family": {
+        "RF00066": {
+          "true_biotype": "snRNA",
+          "n": 2049,
+          "acc": 0.2772083943387018
+        },
+        "RF00140": {
+          "true_biotype": "cis_reg",
+          "n": 275,
+          "acc": 0.014545454545454545
+        },
+        "RF00156": {
+          "true_biotype": "snoRNA",
+          "n": 979,
+          "acc": 0.8171603677221655
+        },
+        "RF00169": {
+          "true_biotype": "other_ncRNA",
+          "n": 2774,
+          "acc": 0.20223503965392933
+        },
+        "RF00322": {
+          "true_biotype": "snoRNA",
+          "n": 395,
+          "acc": 0.3392405063291139
+        },
+        "RF00504": {
+          "true_biotype": "riboswitch",
+          "n": 2606,
+          "acc": 0.5230237912509593
+        },
+        "RF00557": {
+          "true_biotype": "cis_reg",
+          "n": 1138,
+          "acc": 0.03602811950790861
+        },
+        "RF00655": {
+          "true_biotype": "miRNA",
+          "n": 367,
+          "acc": 0.06267029972752043
+        },
+        "RF00876": {
+          "true_biotype": "miRNA",
+          "n": 923,
+          "acc": 0.23835319609967498
+        },
+        "RF01055": {
+          "true_biotype": "riboswitch",
+          "n": 616,
+          "acc": 0.23214285714285715
+        }
+      }
+    },
+    "rinalmo_finetuned": {
+      "acc": 0.38459000164989277,
+      "fam_ci95_acc": [
+        0.20547738401641014,
+        0.6025494017153933
+      ],
+      "macro_f1": 0.393032960514012,
+      "fam_ci95_mf1": [
+        0.1824142827085895,
+        0.4178213559402675
+      ],
+      "per_family": {
+        "RF00066": {
+          "true_biotype": "snRNA",
+          "n": 2049,
+          "acc": 0.2664714494875549
+        },
+        "RF00140": {
+          "true_biotype": "cis_reg",
+          "n": 275,
+          "acc": 0.2290909090909091
+        },
+        "RF00156": {
+          "true_biotype": "snoRNA",
+          "n": 979,
+          "acc": 0.8672114402451481
+        },
+        "RF00169": {
+          "true_biotype": "other_ncRNA",
+          "n": 2774,
+          "acc": 0.1258111031002163
+        },
+        "RF00322": {
+          "true_biotype": "snoRNA",
+          "n": 395,
+          "acc": 0.9898734177215189
+        },
+        "RF00504": {
+          "true_biotype": "riboswitch",
+          "n": 2606,
+          "acc": 0.680353031465848
+        },
+        "RF00557": {
+          "true_biotype": "cis_reg",
+          "n": 1138,
+          "acc": 0.13532513181019332
+        },
+        "RF00655": {
+          "true_biotype": "miRNA",
+          "n": 367,
+          "acc": 0.3787465940054496
+        },
+        "RF00876": {
+          "true_biotype": "miRNA",
+          "n": 923,
+          "acc": 0.361863488624052
+        },
+        "RF01055": {
+          "true_biotype": "riboswitch",
+          "n": 616,
+          "acc": 0.1038961038961039
+        }
+      }
+    }
+  },
+  "rfam177_prior_shift": {
+    "tvd_train_vs_closed_test": 0.5292351639589714,
+    "min_share_ratio": 0.012613493231175974,
+    "max_share_ratio": 5.006958128859004,
+    "top_shifted_families": {
+      "RF00001": 0.1391819991424343,
+      "RF00004": 0.09771628490973841,
+      "RF00026": 0.08836049216123221,
+      "RF00032": 0.08166365083267649,
+      "RF00097": 0.06840575327041583
+    }
+  }
+}

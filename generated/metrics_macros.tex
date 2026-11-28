@@ -115,8 +115,7 @@
 \newcommand{\ViennaPermutedMean}{0.2018}
 \newcommand{\ViennaPearsonStd}{0.0000}
 \newcommand{\ViennaPermutedStd}{0.0000}
-\newcommand{\ViennaTtestT}{---}
-
+\newcommand{\ViennaTtestT}{33.39}
 %% --- Calibration Metrics (Dataset 1, Sum-Reduction Brier, Strictly OOF T) ---
 \newcommand{\TemperatureScalarT}{1.814}
 \newcommand{\UncalibratedECE}{0.0276}
@@ -485,21 +484,20 @@
 \newcommand{\MMncBatchThroughput}{49.0}
 \newcommand{\MMncPowerW}{\ensuremath{27.1\,\text{W}}}
 \newcommand{\UnreducedExactP}{\ensuremath{0.0586}}
-\newcommand{\UnreducedPermP}{\ensuremath{0.1768}}
-\newcommand{\WithoutVThreePermP}{\ensuremath{0.0368}}
-\newcommand{\WithoutVThreeHolmPermP}{\ensuremath{0.1840}}
+\newcommand{\UnreducedPermP}{\ensuremath{0.1746}}
+\newcommand{\WithoutVThreePermP}{\ensuremath{0.0324}}
+\newcommand{\WithoutVThreeHolmPermP}{\ensuremath{0.2915}}
 \newcommand{\VFourNoDGPermP}{\ensuremath{0.7560}}
 \newcommand{\VFourPermDGPermP}{\ensuremath{1.0000}}
-\newcommand{\HybridSVDPermP}{\ensuremath{0.0258}}
-\newcommand{\HybridSVDHolmPermP}{\ensuremath{0.1548}}
+\newcommand{\HybridSVDPermP}{\ensuremath{0.0286}}
+\newcommand{\HybridSVDHolmPermP}{\ensuremath{0.2859}}
 \newcommand{\HybridPLSPermP}{\ensuremath{1.0000}}
 \newcommand{\HybridPLSHolmPermP}{\ensuremath{1.0000}}
-\newcommand{\RNAFMFrozenPermP}{\ensuremath{0.6615}}
-\newcommand{\RNAFMFineTunedPermP}{\ensuremath{0.1450}}
+\newcommand{\RNAFMFrozenPermP}{\ensuremath{0.6541}}
+\newcommand{\RNAFMFineTunedPermP}{\ensuremath{0.1368}}
 \newcommand{\RiNALMoFTPermP}{\ensuremath{0.0036}}
 \newcommand{\MMncPermP}{\ensuremath{2.00 \times 10^{-4}}}
-\newcommand{\NcRDeepClusterCI}{\ensuremath{[+9.74, +16.52]\%}}
-
+\newcommand{\NcRDeepClusterCI}{\ensuremath{[+6.80, +22.65]\%}}
 %% --- Uncertainty, TOST, Wilcoxon, Split-Conformal OOD & Option-A Triage ---
 \newcommand{\DTwoAccuracyCI}{[96.52, 97.11]\%}
 \newcommand{\DTwoMacroFOneCI}{[96.58, 97.52]\%}
@@ -524,7 +522,7 @@
 \newcommand{\RfamOneSevenSevenClanMSPZeroFiveZeroRejPct}{11.12\%}
 \newcommand{\TriageDefaultHybridEtoEMs}{\ensuremath{51.97\,\text{ms}}}
 \newcommand{\OpenWorldRefUntriagedCost}{\$3.1964}
-\newcommand{\OpenWorldRefCost}{\$0.7014}
+\newcommand{\OpenWorldRefCost}{\$0.6997}
 \newcommand{\OpenWorldRefRedPct}{78.1\%}
 \newcommand{\OpenWorldRefAcceptCovPct}{52.3\%}
 \newcommand{\OpenWorldRefReviewPct}{2.2\%}
@@ -542,15 +540,102 @@
 \newcommand{\DemoDecoyKNNDist}{0.3136}
 \newcommand{\DemoDecoyConformalP}{0.5205}
 \newcommand{\DemoDOneQNinety}{0.4987}
-\newcommand{\RNAFMFTOneClusterCINinety}{\ensuremath{[-0.09, +2.06]\%}}
-\newcommand{\RNAFMFTTOSTTwoP}{0.0606}
-\newcommand{\RiNALMoFTOneClusterCINinety}{\ensuremath{[+0.83, +2.91]\%}}
-\newcommand{\RiNALMoFTTOSTTwoP}{0.4159}
-\newcommand{\HybridSVDOneClusterCINinety}{\ensuremath{[-0.82, -0.17]\%}}
+\newcommand{\RNAFMFTOneClusterCINinety}{\ensuremath{[-0.05, +2.11]\%}}
+\newcommand{\RNAFMFTTOSTTwoP}{0.0592}
+\newcommand{\RiNALMoFTOneClusterCINinety}{\ensuremath{[+0.86, +3.09]\%}}
+\newcommand{\RiNALMoFTTOSTTwoP}{0.4233}
+\newcommand{\HybridSVDOneClusterCINinety}{\ensuremath{[-0.84, -0.16]\%}}
 \newcommand{\HybridSVDTOSTTwoP}{0.0002}
 \newcommand{\VFourNoDGTOSTTwoP}{0.0002}
-\newcommand{\WilcoxonRiNALMoFTHolmP}{$0.0332$}
-\newcommand{\WilcoxonMMncHolmP}{$0.0332$}
-\newcommand{\WilcoxonSVMRawP}{$0.0020$}
-\newcommand{\WilcoxonSVMPairedTP}{$1.95 \times 10^{-10}$}
+\newcommand{\WilcoxonRiNALMoFTHolmP}{\ensuremath{0.0195}}
+\newcommand{\WilcoxonMMncHolmP}{\ensuremath{0.0195}}
+\newcommand{\WilcoxonSVMRawP}{\ensuremath{0.0020}}
+\newcommand{\WilcoxonSVMPairedTP}{\ensuremath{1.95 \times 10^{-10}}}
 \newcommand{\UnreducedLightGBMTrainDOneS}{235.8\,s}
+
+%% --- Post-Review Forensic Audit Macros ---
+\newcommand{\EdlibSevenZeroNClusters}{1,028}
+\newcommand{\RNAFMFrozenEdlibTOSTTwoP}{0.0232}
+\newcommand{\UnreducedEdlibTOSTTwoP}{0.0230}
+\newcommand{\WilcoxonUnifiedHolmP}{\ensuremath{0.0195}}
+\newcommand{\GroupedCVComponents}{4,234}
+\newcommand{\GroupedCVMVMGBRefitPct}{89.28\%}
+\newcommand{\GroupedCVMVMGBRefitStdPct}{2.42\%}
+\newcommand{\GroupedCVMVMGBFoldAvgPct}{88.99\%}
+\newcommand{\GroupedCVRNAFMFrozenPct}{90.55\%}
+\newcommand{\GroupedCVRiNALMoFTPct}{89.49\%}
+\newcommand{\RNAFMExtendedFTAccPct}{96.63\%}
+\newcommand{\RNAFMExtendedFTMacroFOnePct}{96.40\%}
+\newcommand{\DTwoMcNemarRiNALMoFTHolmP}{\ensuremath{1.36 \times 10^{-4}}}
+\newcommand{\DTwoMcNemarNcrnaDeepExactP}{\ensuremath{7.64 \times 10^{-16}}}
+\newcommand{\DTwoMcNemarCNNBiLSTMExactP}{\ensuremath{4.34 \times 10^{-16}}}
+\newcommand{\DTwoMcNemarSVMExactP}{\ensuremath{9.00 \times 10^{-31}}}
+\newcommand{\DTwoMcNemarBioOnlyExactP}{\ensuremath{1.60 \times 10^{-169}}}
+\newcommand{\StrictNestedTempT}{1.802}
+\newcommand{\StrictNestedCalECE}{0.0110}
+\newcommand{\StrictNestedCalBrier}{0.0656}
+\newcommand{\StrictNestedCalNLL}{0.1463}
+\newcommand{\MFourViewOneStackPct}{92.90\%}
+\newcommand{\MFourRandomStackPct}{93.75\%}
+\newcommand{\MFourUnifiedStackPct}{93.74\%}
+\newcommand{\VFourConstantDGStackPct}{95.79\%}
+\newcommand{\VFourRealViennaStackPct}{95.96\%}
+\newcommand{\VFourConstantDGTierOnePct}{76.92\%}
+\newcommand{\VFourRealViennaTierOnePct}{76.64\%}
+\newcommand{\PartialRChFourMFE}{-0.0162}
+\newcommand{\PartialPChFourMFE}{0.4416}
+\newcommand{\PartialRChFivePaired}{+0.4328}
+\newcommand{\PartialPChFivePaired}{\ensuremath{1.58 \times 10^{-103}}}
+\newcommand{\ViennaGCVsMFEPearson}{-0.6177}
+\newcommand{\RfamSeedTrainOverlapN}{366}
+\newcommand{\RfamSeedTestOverlapN}{123}
+\newcommand{\RfamNonSeedTestN}{2,130}
+\newcommand{\InfernalNonSeedAccPct}{98.59\%}
+\newcommand{\HybridNonSeedAccPct}{98.92\%}
+\newcommand{\MVNonSeedAccPct}{95.63\%}
+\newcommand{\FilteredCMScanNCms}{599}
+\newcommand{\FilteredCMScanBatchMs}{\ensuremath{306.95\,\text{ms}}}
+\newcommand{\FilteredCMScanThroughput}{3.26}
+\newcommand{\FilteredCMScanCovPct}{97.25\%}
+\newcommand{\FilteredCMScanAccPct}{97.03\%}
+\newcommand{\DOneTrainLOOIdentityMedPct}{68.8\%}
+\newcommand{\RfamOneSevenSevenTVD}{0.5292}
+\newcommand{\RfamFourOneClanMajAccPct}{16.90\%}
+\newcommand{\RfamFourOneClanMVAccCI}{[26.88, 62.94]\%}
+\newcommand{\TriageNonOracleEmpCost}{\$0.2015}
+\newcommand{\TriageNonOracleEmpRedPct}{54.6\%}
+\newcommand{\TriageNonOracleEmpEpsPct}{3.57\%}
+\newcommand{\TriageNonOracleFallbackCost}{\$0.1882}
+\newcommand{\TriageNonOracleFallbackRedPct}{57.6\%}
+\newcommand{\TriageNonOracleFiveCost}{\$0.2157}
+\newcommand{\TriageNonOracleFiveRedPct}{51.4\%}
+\newcommand{\TriageNonOracleTenCost}{\$0.2654}
+\newcommand{\TriageNonOracleTenRedPct}{40.2\%}
+\newcommand{\RfamOneSevenSevenMaxIdentAUROC}{0.9943}
+\newcommand{\RfamOneSevenSevenMaxIdentFPR}{0.0184}
+\newcommand{\RfamOneSevenSevenMSPAtMatchedRetainRejPct}{96.2\%}
+\newcommand{\RfamOneSevenSevenMSPAtMatchedTPRRetainPct}{93.2\%}
+\newcommand{\MSPChowRefCostOracle}{\$1.9967}
+\newcommand{\MSPChowRefCostEmp}{\$2.0364}
+\newcommand{\KNNChowRefCostEmp}{\$0.7074}
+\newcommand{\MVFourPCorePhysThroughput}{1,367}
+\newcommand{\MVFourPCorePhysMs}{\ensuremath{0.732\,\text{ms}}}
+\newcommand{\MVFourPCorePhysRSS}{1.085}
+\newcommand{\MVOneThreadThroughput}{1,085}
+\newcommand{\MVFourECoreThroughput}{665}
+\newcommand{\RNAFMCPUBatchMs}{\ensuremath{166.49\,\text{ms}}}
+\newcommand{\RiNALMoCPUBatchMs}{\ensuremath{116.36\,\text{ms}}}
+\newcommand{\MMncMatchedBOneMedMs}{\ensuremath{9.17\,\text{ms}}}
+\newcommand{\MMncMatchedBOneMeanMs}{\ensuremath{15.21\,\text{ms}}}
+\newcommand{\GlobalFisherNSig}{40,377}
+\newcommand{\AUDelTopKXAI}{0.6346}
+\newcommand{\AUDelTopKRand}{0.6860}
+\newcommand{\AUInsTopKXAI}{0.3226}
+\newcommand{\AUInsTopKRand}{0.2421}
+\newcommand{\TopKMaskedNtMaxPct}{27.9\%}
+\newcommand{\ClustSevenZeroRNAFMFTPct}{93.27\%}
+\newcommand{\ClustSevenZeroRNAFMFrozenPct}{93.15\%}
+\newcommand{\ClustSevenZeroInfernalPct}{99.17\%}
+\newcommand{\ClustSevenZeroMMncPct}{86.36\%}
+\newcommand{\RfamOneSevenSevenMVFitS}{2519.5\,s}
+\newcommand{\RfamOneSevenSevenSVMFitS}{395.6\,s}

@@ -2,19 +2,28 @@
 \toprule
 \textbf{Split} & \textbf{Classes / Test $N$} & \textbf{TF-IDF SVM} & \textbf{ncrna-deep} & \textbf{RiNALMo-micro (FT)} & \textbf{MV-MGB Refit} \\
 \midrule
-\multicolumn{6}{l}{\textit{Cells report Closed-Set Accuracy (Macro-F1); bold marks highest Accuracy per row (0 spanning clusters/clans across train--test).}} \\
+\multicolumn{6}{l}{\textit{Panel A: 10 Homology-Clustered \& Clan-Held-Out Benchmarks (Acc. (Macro-F1); bold = best of 4 core systems)}} \\
+Dataset 1 CD-HIT 80\% & 13 / 1,709 & 0.9140 (0.9158) & 0.8110 (0.8110) & 0.9228 (0.9245) & \textbf{0.9391 (0.9407)} \\
+Dataset 1 Cluster 70\% & 13 / 1,694 & 0.8872 (0.8580) & 0.8359 (0.7700) & 0.9085 (0.8819) & \textbf{0.9115 (0.8858)} \\
+Dataset 2 CD-HIT 80\% & 13 / 9,089 & 0.9507 (0.9536) & 0.9393 (0.9478) & \textbf{0.9805 (0.9850)} & 0.9726 (0.9725) \\
+Dataset 2 Cluster 70\% & 13 / 9,101 & 0.9471 (0.9472) & 0.9454 (0.9546) & \textbf{0.9770 (0.9782)} & 0.9691 (0.9717) \\
+Rfam 41 CD-HIT 80\% & 42 / 36,082 & 0.9988 (0.9957) & \textbf{0.9994 (0.9962)} & 0.9991 (0.9959) & 0.9974 (0.9866) \\
+Rfam 41 Cluster 70\% & 42 / 33,758 & 0.9978 (0.9877) & 0.9973 (0.9699) & \textbf{0.9993 (0.9917)} & 0.9963 (0.9583) \\
+Rfam 41 Clan Held-Out$^\dagger$ & 6 / 12,122 & 0.3182 (0.2750) & 0.4271 (0.3893) & 0.3846 (0.3930) & \textbf{0.4318 (0.4078)} \\
+Rfam 177 CD-HIT 80\% & 103 / 42,831 & 0.9972 (0.9882) & 0.9968 (0.9799) & \textbf{0.9983 (0.9884)} & 0.9946 (0.9661) \\
+Rfam 177 Cluster 70\% & 103 / 24,499 & 0.9940 (0.9777) & 0.9923 (0.9506) & \textbf{0.9962 (0.9746)} & 0.9724 (0.8485) \\
+Rfam 177 Clan Held-Out (Seen Cl.) & 105 / 35,807 & 0.9984 (0.9854) & 0.9978 (0.9717) & \textbf{0.9989 (0.9832)} & 0.9939 (0.9305) \\
 \midrule
-Dataset 1 CD-HIT 80\% & 13 / 1,709 & 0.9140 (0.9158) & 0.8110 (0.8110) & 0.9228 (0.9245) & \textbf{0.9391} (0.9407) \\
-Dataset 1 Cluster 70\% & 13 / 1,694 & 0.8872 (0.8580) & 0.8359 (0.7700) & 0.9085 (0.8819) & \textbf{0.9115} (0.8858) \\
-Dataset 2 CD-HIT 80\% & 13 / 9,089 & 0.9507 (0.9536) & 0.9393 (0.9478) & \textbf{0.9805} (0.9850) & 0.9726 (0.9725) \\
-Dataset 2 Cluster 70\% & 13 / 9,101 & 0.9471 (0.9472) & 0.9454 (0.9546) & \textbf{0.9770} (0.9782) & 0.9691 (0.9717) \\
-Rfam 41 CD-HIT 80\% & 42 / 36,082 & 0.9988 (0.9957) & \textbf{0.9994} (0.9962) & 0.9991 (0.9959) & 0.9974 (0.9866) \\
-Rfam 41 Cluster 70\% & 42 / 33,758 & 0.9978 (0.9877) & 0.9973 (0.9699) & \textbf{0.9993} (0.9917) & 0.9963 (0.9583) \\
-Rfam 41 Clan Held-Out & 6 / 12,122 & 0.3182 (0.2750) & 0.4271 (0.3893) & 0.3846 (0.3930) & \textbf{0.4318} (0.4078) \\
-Rfam 177 CD-HIT 80\% & 103 / 42,831 & 0.9972 (0.9882) & 0.9968 (0.9799) & \textbf{0.9983} (0.9884) & 0.9946 (0.9661) \\
-Rfam 177 Cluster 70\% & 103 / 24,499 & 0.9940 (0.9777) & 0.9923 (0.9506) & \textbf{0.9962} (0.9746) & 0.9724 (0.8485) \\
-Rfam 177 Clan Held-Out (Seen Cl.) & 105 / 35,807 & 0.9984 (0.9854) & 0.9978 (0.9717) & \textbf{0.9989} (0.9832) & 0.9939 (0.9305) \\
+\multicolumn{6}{l}{\textit{Panel B: Expanded Foundation, Graph \& Alignment Comparators on Dataset 1 CD-HIT 80\% \& Exact Edlib Cluster 70\%}} \\
+\textbf{Comparator} & \textbf{Paradigm / Feature Scope} & \textbf{CD-HIT 80\% Acc (MF1)} & \textbf{Edlib Cl.-70\% Acc (MF1)} & \textbf{$\Delta$Cl.-70\% [90\% CI]} & \textbf{Perm $p$ / Holm $p$} \\
+Infernal \texttt{cmscan} ($E\le 0.01$) & 2,571 Rfam CMs (99.7\% cov.) & --- & \textbf{0.9917} (0.9903) & -8.03\% [-13.54, -4.75] & $2.00 \times 10^{-4}$ / $0.0018$ \\
+RNA-FM (FT, 6 ep, $3\times 10^{-5}$) & 99.5M Foundation FT & \textbf{0.9386} (0.9366) & \textbf{0.9327} (0.9045) & -2.13\% [-4.38, -0.52] & 0.0292 / 0.0876 \\
+RNA-FM (Frozen Probe) & 99.5M 640D Embeddings & 0.9304 (0.9299) & 0.9315 (0.9040) & -2.01\% [-4.12, -0.50] & 0.0352 / 0.0876 \\
+MMnc (Official GIN) & Seq + MXfold2/ViennaRNA & 0.9087 (0.9109) & 0.8636 (0.8275) & +4.78\% [+3.16, +7.02] & $2.00 \times 10^{-4}$ / 0.0018 \\
+BLASTN (Standard) & Local Train FASTA Search & 0.9035 (0.9056) & 0.8760 (0.8345) & +3.54\% [+1.51, +6.83] & 0.0022 / 0.0110 \\
+BLASTN-short & Short $k$-mer Alignment & 0.8806 (0.8799) & 0.8583 (0.8044) & +5.31\% [+2.98, +9.14] & $2.00 \times 10^{-4}$ / 0.0018 \\
+RiNALMo-micro (Frozen) & 33.5M 480D Embeddings & 0.8590 (0.8592) & 0.8684 (0.8192) & +4.31\% [+2.32, +7.73] & $2.00 \times 10^{-4}$ / 0.0018 \\
 \midrule
-\multicolumn{6}{p{16.5cm}}{\footnotesize Note: \textit{Dataset 1 Cluster 70\%} ($6{,}879$ train / $1{,}694$ test) is constructed via exact Edlib $\ge 70\%$ connected components (max train--test identity $69.92\%$, $0$ sequences $\ge 70\%$; Table~S1 Panel~B). On Rfam~41 and Rfam~177 CD-HIT~80\% / Cluster~70\%, sequences cluster within single Rfam covariance families sharing strong intra-family evolutionary conservation across distinct clusters (on Rfam~177 clustered splits, 49 sequences of \texttt{RF00886} form a single cluster assigned to train, leaving 103 test-present families, and Macro-F1 drops due to rare families). Conversely, \textit{Rfam 41 Clan Held-Out} evaluates 10 completely unseen families/clans mapped onto 6 coarse biotypes (43.18\% MV-MGB), whereas \textit{Rfam 177 Clan Held-Out} evaluates closed-set accuracy on 105 seen-clan families (35,807 reads) while holding out 72 disjoint-clan families (69,659 reads) exclusively for open-set OOD detection (Table~S7).} \\
+\multicolumn{6}{p{17.6cm}}{\footnotesize $^\dagger$Rfam~41 Clan Held-Out (10 unseen test families / 6 biotypes): Majority train-class baseline (snRNA) attains 0.1690 (MF1 0.0482); 10-family cluster bootstrap 95\% CIs: MV-MGB [26.88, 62.94]\%, RiNALMo FT [20.55, 60.25]\%, TF-IDF SVM [17.71, 47.24]\% (Table~S15). In Panel~B (736 Edlib-70\% clusters), $\Delta = \text{MV-MGB} - \text{Comparator}$: RNA-FM FT leads MV-MGB by 2.13\,pp (exact $p=0.0041$, cluster perm $p=0.0292$, Holm $p=0.0876$), while MV-MGB significantly outperforms MMnc, BLASTN, RiNALMo Frozen, and SVM.} \\
 \bottomrule
 \end{tabular}

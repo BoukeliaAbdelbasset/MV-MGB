@@ -4,7 +4,7 @@
 **Authors:** Rabah Lebsir (`rabah.lebsir@univ-guelma.dz`) and Abdelbasset Boukelia (`a.boukelia@crbt.dz`)  
 **Affiliations:** Université 8 Mai 1945 Guelma & Centre de Recherche en Biotechnologie (CRBt), Constantine, Algeria  
 **Repository:** [https://github.com/BoukeliaAbdelbasset/MV-MGB](https://github.com/BoukeliaAbdelbasset/MV-MGB)  
-**Zenodo Record:** [https://zenodo.org/records/23724491](https://zenodo.org/records/23724491)  
+**Zenodo Dataset Archive (`datasets.zip`):** [https://zenodo.org/records/23724491](https://zenodo.org/records/23724491)  
 **Target Journal:** *Knowledge-Based Systems*, Elsevier Science  
 
 ---
@@ -146,9 +146,9 @@ Inspect exact per-view TreeSHAP shares ($66.91\% / 9.46\% / 10.74\% / 12.88\%$ c
 ```python
 exp = model.explain_instance(rna_seq, top_k=5)
 print("Predicted class:", exp["predicted_class"])
-print("View TreeSHAP shares:", exp["view_shap_shares"])
-for m in exp["top_motifs"]:
-    print(f"  {m['kmer']:>8s} | score={m['contribution']:+.4f} | tfidf={m['tfidf']:.4f}")
+print("View TreeSHAP shares:", exp["view_treeshap_shares"])
+for m in exp["top_positive_motifs"]:
+    print(f"  {m['motif']:>8s} | score={m['treeshap_scaled_contrib']:+.4f} | tfidf={m['tfidf_weight']:.4f} | pos={m['positions_0based']}")
 ```
 
 ---

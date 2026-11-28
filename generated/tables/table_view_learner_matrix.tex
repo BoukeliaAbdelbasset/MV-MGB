@@ -20,5 +20,6 @@ View 4: Pos./Stacking B-Splines (60D) & Logistic Regression & 0.6884 & 0.6768 & 
  & Random Forest & 0.6119 & 0.5932 & 1.5762 \\
  & Multi-Layer Perceptron & 0.7003 & 0.6919 & 1.0424 \\
 \bottomrule
-\multicolumn{5}{l}{\footnotesize Strictly out-of-fold inner cross-validation scores within Dataset 1 training fold ($N_{\text{train}}=6{,}320$); zero test leakage.}
+\multicolumn{5}{p{15.4cm}}{\footnotesize Strictly inner-CV out-of-fold scores within Dataset~1 training ($N_{\text{train}}=6{,}320$; effective fold size $\approx 3{,}370$). Canonical MV-MGB keeps L2-regularized LogisticRegression on View~1 (0.8668 OOF; chosen over Calibrated LinearSVC for closed-form linear additive motif SHAP and fast refit) alongside HistGBDT, RF, and MLP on Views~2--4. Inner-CV OOF falls below held-out test (View~1: 0.8846$\to$0.8975$\to$0.9059; View~4: 0.7026$\to$0.7483$\to$0.7541 across train sizes 3,370/5,056/6,320) because refit uses 88\% more training examples and train-to-test identity exceeds train LOO identity (median 73.8\% vs.\ 68.8\%).} \\
+\bottomrule
 \end{tabular}

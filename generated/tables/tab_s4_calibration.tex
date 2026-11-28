@@ -2,20 +2,21 @@
 \toprule
  & & \multicolumn{3}{c}{\textbf{Uncalibrated}} & \multicolumn{3}{c}{\textbf{OOF Temperature-Scaled}} \\
 \cmidrule(lr){3-5} \cmidrule(lr){6-8}
-\textbf{Model Architecture} & \textbf{$T$ (OOF)} & \textbf{ECE} & \textbf{Brier (Sum)} & \textbf{NLL} & \textbf{ECE} & \textbf{Brier (Sum)} & \textbf{NLL} \\
+\textbf{Model Architecture} & \textbf{$T$ (OOF)} & \textbf{ECE [95\% CI]} & \textbf{Brier (Sum)} & \textbf{NLL} & \textbf{ECE [95\% CI]} & \textbf{Brier (Sum)} & \textbf{NLL} \\
 \midrule
-\textbf{MV-MGB (Proposed Refit)} & 1.814 & 0.0276 & 0.0714 & 0.1951 & 0.0113 & 0.0655 & 0.1463 \\
-RNA-FM (Frozen Probe) & 0.970 & 0.0114 & 0.0686 & 0.1503 & 0.0112 & 0.0685 & 0.1503 \\
-RNA-FM (Fine-Tuned) & 1.262 & 0.0224 & 0.0889 & 0.2306 & 0.0148 & 0.0895 & 0.2193 \\
-MMnc-reimpl (ViennaRNA + GIN) & 2.087 & 0.0398 & 0.1003 & 0.3003 & 0.0098 & 0.0906 & 0.2111 \\
-RiNALMo-micro (Fine-Tuned) & 1.707 & 0.0469 & 0.1062 & 0.3187 & 0.0137 & 0.0975 & 0.2373 \\
-RiNALMo-micro (Frozen Probe) & 1.021 & 0.0205 & 0.1800 & 0.3892 & 0.0220 & 0.1801 & 0.3894 \\
-TF-IDF Linear SVM ($k\in[3..8]$) & 0.426 & 0.0840 & 0.1113 & 0.2732 & 0.0283 & 0.1031 & 0.2493 \\
-ncrna-deep (5-Layer CNN) & 1.736 & 0.0610 & 0.1716 & 0.5957 & 0.0409 & 0.1638 & 0.4244 \\
-CNN-BiLSTM-Attention & 1.642 & 0.0484 & 0.1980 & 0.4597 & 0.0236 & 0.1917 & 0.4149 \\
-Bidirectional LSTM & 3.048 & 0.1042 & 0.2470 & 0.9250 & 0.0131 & 0.2135 & 0.4866 \\
-ncRDeep (2-Layer CNN) & 1.683 & 0.0958 & 0.2756 & 1.0947 & 0.0346 & 0.2592 & 0.7819 \\
-Transformer (4-Layer Pre-LN) & 1.454 & 0.0562 & 0.2647 & 0.6125 & 0.0344 & 0.2597 & 0.5820 \\
+\textbf{MV-MGB (Tier-2 OOF $T$)} & 1.814 & 0.0276 [0.0213, 0.0360] & 0.0714 & 0.1951 & 0.0113 [0.0086, 0.0199] & 0.0655 & 0.1463 \\
+RNA-FM (Frozen Probe) & 0.970 & 0.0114 [0.0098, 0.0206] & 0.0686 & 0.1503 & 0.0112 [0.0087, 0.0200] & 0.0685 & 0.1503 \\
+RNA-FM (FT, 6-ep) & 1.262 & 0.0224 [0.0161, 0.0312] & 0.0889 & 0.2306 & 0.0148 [0.0123, 0.0257] & 0.0895 & 0.2193 \\
+MMnc (Official GIN) & 2.087 & 0.0398 [0.0323, 0.0491] & 0.1003 & 0.3003 & 0.0098 [0.0089, 0.0201] & 0.0906 & 0.2111 \\
+RiNALMo-micro (Fine-Tuned) & 1.707 & 0.0469 [0.0393, 0.0562] & 0.1062 & 0.3187 & 0.0137 [0.0115, 0.0247] & 0.0975 & 0.2373 \\
+RiNALMo-micro (Frozen Probe) & 1.021 & 0.0205 [0.0172, 0.0345] & 0.1800 & 0.3892 & 0.0220 [0.0178, 0.0355] & 0.1801 & 0.3894 \\
+TF-IDF Linear SVM ($k\in[3..8]$) & 0.426 & 0.0840 [0.0812, 0.0951] & 0.1113 & 0.2732 & 0.0283 [0.0211, 0.0379] & 0.1031 & 0.2493 \\
+ncrna-deep (5-Layer CNN) & 1.736 & 0.0610 [0.0532, 0.0742] & 0.1716 & 0.5957 & 0.0409 [0.0346, 0.0540] & 0.1638 & 0.4244 \\
+CNN-BiLSTM-Attention & 1.642 & 0.0484 [0.0392, 0.0611] & 0.1980 & 0.4597 & 0.0236 [0.0191, 0.0376] & 0.1917 & 0.4149 \\
+Bidirectional LSTM & 3.048 & 0.1042 [0.0917, 0.1177] & 0.2470 & 0.9250 & 0.0131 [0.0126, 0.0290] & 0.2135 & 0.4866 \\
+ncRDeep (2-Layer CNN) & 1.683 & 0.0958 [0.0833, 0.1109] & 0.2756 & 1.0947 & 0.0346 [0.0265, 0.0517] & 0.2592 & 0.7819 \\
+Transformer (4-Layer Pre-LN) & 1.454 & 0.0562 [0.0452, 0.0704] & 0.2647 & 0.6125 & 0.0344 [0.0280, 0.0499] & 0.2597 & 0.5820 \\
+\textit{MV-MGB Strict Nested Outer-5-Fold $T$} & 1.802 & --- & --- & --- & 0.0110 & 0.0656 & 0.1463 \\
 \bottomrule
-\multicolumn{8}{p{16.5cm}}{\footnotesize Optimal scalar $T$ fit strictly on out-of-fold / inner-validation logits and evaluated on held-out Dataset 1 ($N=2{,}253$). Uniform multi-class sum-reduction Brier $\sum_k (p_k - y_k)^2 \in [0, 2]$. Note: \texttt{TF-IDF Linear SVM} uses inner Platt scaling (\texttt{CalibratedClassifierCV}), whose OOF probabilities are slightly under-confident relative to NLL, yielding $T=0.426<1$ sharpening upon logit rescaling.}
+\multicolumn{8}{p{18.2cm}}{\footnotesize 1,000-resample bootstrap 95\% CIs on 15-bin ECE for all 12 parametric models (overlapping CIs across MV-MGB [0.0086, 0.0199], MMnc [0.0089, 0.0201], and RNA-FM Frozen [0.0087, 0.0200]). Strictly nested outer-5-fold MV-MGB $T=1.802$ matches Tier-2 OOF $T=1.814$ (ECE 0.0110 vs.\ 0.0113, confirming zero Tier-1/Tier-2 overfitting in temperature selection).} \\
 \end{tabular}

@@ -154,7 +154,7 @@ def check_compiled_pdfs(pdf_paths: list[Path]) -> list[str]:
             if p.name != "manuscript_diff.pdf":
                 errors.append(f"[{p.name}] Rendered PDF leaks internal revision-round jargon!")
         if p.name == "manuscript.pdf":
-            bad_ms = [r"exceeds MV-MGB", r"81\.10% / 83\.59", r"explain_insta(?!nce)", r"Multimodal CNN \+ GIN GNN"]
+            bad_ms = [r"exceeds MV-MGB", r"81\.10% / 83\.59", r"explain_insta(?!nce)", r"Multimodal CNN \+ GIN GNN", r"MMnc-reimpl"]
             for bm in bad_ms:
                 if re.search(bm, full_text):
                     errors.append(f"[{p.name}] Contains prohibited pre-hotfix phrase: {bm}")

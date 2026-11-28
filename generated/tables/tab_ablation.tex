@@ -23,6 +23,14 @@ Random-Subset 4-Way Stacking & Random 4-Fold Feature Split & 0.8793 $\pm$ 0.0061
 Hybrid Intermediate (52D + OOF SVD) & 84D Simplex+SVD Refit & 0.9584 $\pm$ 0.0019 & 0.9582 & 0.9594 & 0.9548 \\
 Hybrid Intermediate (52D + OOF PLS) & 84D Simplex+PLS Refit & 0.9576 $\pm$ 0.0017 & 0.9575 & 0.9585 & 0.9540 \\
 \midrule
+\midrule
+\multicolumn{6}{l}{\textit{Orthogonal Multi-View \& Biophysical View 4 Controls (M4 / Neg. Controls, 10 Seeds Mean $\pm$ SD)}} \\
+View-1-Only 4-Learner Stack & V1 only $\to$ [LR, HistGBDT, RF, MLP] & 0.9290 $\pm$ 0.0022 & 0.9288 & 0.9308 & 0.9230 \\
+Random 4-Way Hetero Stack & Random Feature Partitions & 0.9375 $\pm$ 0.0027 & 0.9372 & 0.9386 & 0.9322 \\
+Unified Full 4-Learner Stack & Full 35,103D $\to$ 4 Learners & 0.9374 $\pm$ 0.0042 & 0.9372 & 0.9375 & 0.9321 \\
+View 4 Constant $\Delta G^\circ$ Stack & Ch4 $\equiv 0$ (60D Stack) & 0.9579 $\pm$ 0.0025 & 0.9578 & 0.9589 & 0.9543 \\
+View 4 Real ViennaRNA Stack & Actual MFE/Paired (60D Stack) & 0.9596 $\pm$ 0.0020 & 0.9595 & 0.9602 & 0.9562 \\
+\midrule
 \textbf{MV-MGB Fold-Average (10 Seeds)} & \textbf{52D Simplex (5-Fold Avg)} & 0.9555 $\pm$ 0.0016 & 0.9553 & 0.9563 & 0.9517 \\
 \textbf{MV-MGB Refit (10 Seeds)} & \textbf{52D Simplex (Full Refit)} & 0.9564 $\pm$ 0.0022 & 0.9562 & 0.9572 & 0.9527 \\
 \midrule

@@ -3,19 +3,21 @@
 \textbf{Method / Architecture} & \textbf{Parameters} & \textbf{Train D1 (s)} & \textbf{Lat. $B=1$ (ms)} & \textbf{Batch (ms/seq)} & \textbf{Throughput (seq/s)} & \textbf{Avg Power} & \textbf{Energy (kWh / $10^5$ seqs)} & \textbf{Compute Device} \\
 \midrule
 BLASTN-short (24 threads) & Non-param. & --- & 57.25 & 0.4055 & 2,466.3 & --- & --- & 24 CPU Threads \\
-Infernal \texttt{cmscan} ($E\le 0.01$) & 2,571 CMs & --- & 940.90 & 515.5631 & 1.9 & --- & --- & 24 CPU Threads \\
+Infernal \texttt{cmscan} (Full, $E\le 0.01$) & 2,571 CMs & --- & 940.90 & 515.5631 & 1.9 & --- & --- & 24 CPU Threads \\
+Infernal \texttt{cmscan} (Train-Filtered, $E\le 0.01$) & 599 CMs & --- & 308.1 (1T) / 105.0 (24T) & 306.9510 & 3.3 & --- & --- & 24 CPU Threads \\
 TF-IDF Linear SVM ($k\in[3..8]$) & 35,000 & 3.2 & 0.81 & 0.1612 & 6,203.6 & --- & --- & CPU (i7-14700K) \\
 ncrna-deep (5-Layer CNN) & 867,853 & 16.4 & 2.05 & 0.2738 & 3,652.5 & 17.9 W & 0.000136 & RTX A2000 12GB \\
 Transformer (4-Layer Pre-LN) & 812,301 & 122.6 & 1.04 & 0.2166 & 4,616.9 & 34.7 W & 0.000209 & RTX A2000 12GB \\
 Unreduced Early-Fusion LightGBM (35,103D) & 400 Trees & 235.8 & 17.82 & 0.6831 & 1,463.9 & --- & --- & CPU (i7-14700K) \\
-MMnc-reimpl (ViennaRNA + GIN) \citep{creux2025mmnc} & 2,046,378 & 138.3 & 9.60 & 20.4171 & 49.0 & 27.1 W & 0.015368 & RTX A2000 12GB (Fold+Graph) \\
-RiNALMo-micro (End-to-End FT) & 33,482,412 & 382.0 & 5.56 & 2.8926 & 345.7 & 64.8 W & 0.005206 & RTX A2000 12GB \\
-RNA-FM (12-Layer Found. FT) & 99,521,920 & 377.8 & 5.70 & 3.3468 & 298.8 & 66.2 W & 0.006157 & RTX A2000 12GB \\
-\textbf{MV-MGB (Proposed CPU)} & 35k + 400 Trees & 64.2 & 72.79 & 0.6848 & 1,460.3 & RAPL 0400 blocked & Unmeasured (RAPL 0400) & CPU (i7-14700K) \\
+MMnc (GIN + MXfold2/ViennaRNA) \citep{creux2025mmnc} & 2,046,378 & 138.3 & 9.60 & 20.4171 & 49.0 & 27.1 W & 0.015368 & RTX A2000 12GB (Fold+Graph) \\
+RiNALMo-micro (End-to-End FT, GPU) & 33,482,412 & 382.0 & 5.56 & 2.8926 & 345.7 & 64.8 W & 0.005206 & RTX A2000 12GB \\
+RiNALMo-micro (CPU-Only Inference) & 33,482,412 & --- & 21.72 & 116.36 & 8.6 & --- & --- & CPU (i7-14700K) \\
+RNA-FM (12-Layer Found. FT, GPU) & 99,521,920 & 377.8 & 5.70 & 3.3468 & 298.8 & 66.2 W & 0.006157 & RTX A2000 12GB \\
+RNA-FM (CPU-Only Inference) & 99,521,920 & --- & 35.53 & 166.49 & 6.0 & --- & --- & CPU (i7-14700K) \\
+\textbf{MV-MGB (Proposed Unconstrained CPU)} & 35k + 400 Trees & 64.2 & 72.79 & 0.6848 & 1,460.3 & RAPL 0400 blocked & Unmeasured (RAPL 0400) & CPU (i7-14700K) \\
+\textbf{MV-MGB (4 Physical P-Cores, \texttt{0,2,4,6})} & 35k + 400 Trees & 49.1 & --- & 0.7316 & 1,366.8 & RAPL 0400 blocked & Unmeasured (1.09 GB RSS) & 4 P-Cores \\
 \midrule
-\multicolumn{9}{l}{\footnotesize 4-Core Edge Constrained MV-MGB (\texttt{taskset -c 0-3}): 1,298.5 seq/s (0.770 ms/seq), peak RSS = 3.261 GB RAM.} \\
-\multicolumn{9}{l}{\footnotesize Train D1 (s): Seed-42 fit/fine-tune duration from raw FASTA (MMnc-reimpl includes ViennaRNA folding + GIN training). All $B=1$ and batch timings include end-to-end FASTA preprocessing.} \\
-\multicolumn{9}{l}{\footnotesize MMnc-reimpl $B=1$ (9.60\,ms) reports median single-read latency over short test queries (mean $L=119$\,nt), whereas batch (20.42\,ms/seq, $N=1{,}000$) reflects $\mathcal{O}(L^3)$ \texttt{RNA.fold} runtime on D1 sequences (mean $L=166$\,nt).} \\
-\multicolumn{9}{l}{\footnotesize GPU power/energy sampled via PyNVML on RTX A2000 12GB; CPU Intel RAPL telemetry blocked (\texttt{mode 0400 root:root}) so reported transparently as Unmeasured.} \\
+\multicolumn{9}{p{18.4cm}}{\footnotesize \textbf{Pure-Idle CPU Affinity Scaling ($N=5{,}000$):} 1 P-Core Thread (\texttt{0}): fit 65.79\,s, 1,084.6 seq/s, 1.092 GB; 2 P-Cores / 4 SMT (\texttt{0-3}): 1,313.7 seq/s, 1.093 GB; 4 Phys. P-Cores (\texttt{0,2,4,6}): 1,366.8 seq/s, 1.085 GB; 4 E-Cores (\texttt{16-19}): 665.1 seq/s, 1.073 GB; Unconstrained: 1,422.2 seq/s, 1.097 GB (earlier mixed-affinity \texttt{0-3} run: 1,298.5 seq/s, 3.261 GB RSS).} \\
+\multicolumn{9}{p{18.4cm}}{\footnotesize \textbf{Length-Matched MMnc $B=1$ \& High-$K$ Fit Scaling:} Evaluating MMnc on $N=100$ stratified D1 queries (mean $L=134.2$\,nt) yields $B=1$ median 9.17\,ms and mean 15.21\,ms (batch 20.42\,ms/seq). At $K=104$ classes (Rfam~177), tree fitting slows Tier-2 training to 2519.5\,s vs.\ 395.6\,s for TF-IDF Linear SVM. CPU Intel RAPL sysfs is restricted (\texttt{mode 0400 root:root}); CPU energy is unmeasured.} \\
 \bottomrule
 \end{tabular}

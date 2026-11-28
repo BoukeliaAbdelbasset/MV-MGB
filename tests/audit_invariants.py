@@ -290,6 +290,16 @@ def check_stats_rfam41_and_view4_honesty(M: dict):
         )
 
 
+def check_postreview_forensic_wrapper(M: dict):
+    from pathlib import Path
+    import sys
+    _repo = str(Path(__file__).resolve().parents[1])
+    if _repo not in sys.path:
+        sys.path.insert(0, _repo)
+    from tests.postreview_invariants import check_postreview_forensic_invariants
+    check_postreview_forensic_invariants(M)
+
+
 ALL_CHECKS = [
     check_metadata_and_dimensions,
     check_homology_bins_and_identity_distributions,
@@ -298,6 +308,7 @@ ALL_CHECKS = [
     check_latency_additivity_and_energy_physics,
     check_calibration_and_cost_triage,
     check_stats_rfam41_and_view4_honesty,
+    check_postreview_forensic_wrapper,
 ]
 
 # Pytest wrappers
@@ -313,6 +324,7 @@ if pytest is not None:
     def test_5_hardware(M): check_latency_additivity_and_energy_physics(M)
     def test_6_calib_cost(M): check_calibration_and_cost_triage(M)
     def test_7_stats_v4(M): check_stats_rfam41_and_view4_honesty(M)
+    def test_8_postreview(M): check_postreview_forensic_wrapper(M)
 
 
 def run_all(path: Path) -> int:

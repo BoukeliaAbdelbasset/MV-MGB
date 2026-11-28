@@ -10,6 +10,11 @@ import json
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
+import sys
+_SCRIPTS_DIR = Path(__file__).resolve().parent
+if str(_SCRIPTS_DIR) not in sys.path:
+    sys.path.insert(0, str(_SCRIPTS_DIR))
+from postreview_registry_loader import enrich_master_registry
 
 import pandas as pd
 
@@ -314,6 +319,7 @@ def compile_master() -> dict:
         "mcnemar_tests": d1_stats,
         "r2_uncertainty_and_triage": r2_uncertainty,
     }
+    enrich_master_registry(master, RAW_DIR)
 
     OUT_PATH.write_text(json.dumps(master, indent=2), encoding="utf-8")
     print(f"Wrote canonical SSOT: {OUT_PATH} ({OUT_PATH.stat().st_size / 1024:.1f} KB)")

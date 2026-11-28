@@ -176,6 +176,68 @@ def main() -> None:
         "- `results/table_homology_clan_splits.csv`",
         "- `results/table_triage_sensitivity.csv`",
     ])
+    # 7. Post-review extended CSV exports (Grouped CV, Homology Comparators, Non-Oracle Cost, CPU Affinity)
+    pr = M.get("postreview", {})
+    if pr:
+        gcv = pr["d1_grouped_cv"]
+        gcv_rows = [
+            {
+                "Model": mk,
+                "N_Sequences": gcv["n_sequences"],
+                "N_Edlib70_Components": gcv["n_edlib70_components"],
+                "Acc_Mean": mv["acc_mean"],
+                "Acc_SD": mv["acc_std"],
+                "Macro_F1_Mean": mv["macro_f1_mean"],
+                "MCC_Mean": mv["mcc_mean"],
+                "Pooled_OOF_Acc": mv["pooled_oof_accuracy"],
+            }
+            for mk, mv in gcv["models"].items()
+        ]
+        pd.DataFrame(gcv_rows).to_csv(RESULTS_DIR / "table_d1_grouped_cv.csv", index=False)
+
+        hc_rows = []
+        for sp, sd in pr["homology_comparators"].items():
+            for mk, mv in sd["models"].items():
+                hc_rows.append({
+                    "Split": sp,
+                    "Model": mk,
+                    "N_Train": sd["n_train"],
+                    "N_Test": sd["n_test"],
+                    "Accuracy": mv["accuracy"],
+                    "Weighted_F1": mv.get("weighted_f1"),
+                    "Macro_F1": mv.get("macro_f1"),
+                    "MCC": mv.get("mcc"),
+                })
+        pd.DataFrame(hc_rows).to_csv(RESULTS_DIR / "table_homology_comparators.csv", index=False)
+
+        no_rows = []
+        for crow in pr["openset_and_triage"]["closed_set_non_oracle_cost"]:
+            for err_k, err_v in crow["cost_by_reviewer_error"].items():
+                no_rows.append({
+                    "C_FP": crow["C_FP"],
+                    "C_review": crow["C_review"],
+                    "Tau_Accept": crow["tau_accept"],
+                    "Error_Mode": err_k,
+                    "Reviewer_Error_Rate": err_v["eps_rev"],
+                    "Untriaged_Cost": crow["untriaged_cost"],
+                    "Triaged_Cost_Per_Read": err_v["cost_per_read"],
+                    "Savings_Pct": err_v["savings_pct"],
+                })
+        pd.DataFrame(no_rows).to_csv(RESULTS_DIR / "table_non_oracle_triage.csv", index=False)
+
+        aff_rows = [
+            {"Config": k, **v}
+            for k, v in pr["hardware_benchmarks"]["cpu_affinity_scaling"].items()
+        ]
+        pd.DataFrame(aff_rows).to_csv(RESULTS_DIR / "table_cpu_affinity_benchmarks.csv", index=False)
+
+        md.extend([
+            "- `results/table_d1_grouped_cv.csv`",
+            "- `results/table_homology_comparators.csv`",
+            "- `results/table_non_oracle_triage.csv`",
+            "- `results/table_cpu_affinity_benchmarks.csv`",
+        ])
+
     (RESULTS_DIR / "benchmark_summary.md").write_text("\n".join(md) + "\n", encoding="utf-8")
     print(f"Exported CSV & Markdown benchmark summaries into {RESULTS_DIR}/")
 

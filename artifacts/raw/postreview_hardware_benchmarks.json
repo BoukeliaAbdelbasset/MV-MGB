@@ -1,0 +1,57 @@
+{
+  "cpu_affinity_scaling": {
+    "1_thread_pcore0": {
+      "fit_s": 65.78522487310693,
+      "throughput_seq_per_s": 1084.6099276255452,
+      "ms_per_seq": 0.9219904543831945,
+      "peak_rss_gb": 1.0923957824707031
+    },
+    "2_pcores_4_smt": {
+      "fit_s": 59.050251530949026,
+      "throughput_seq_per_s": 1313.707866252685,
+      "ms_per_seq": 0.7612042415887117,
+      "peak_rss_gb": 1.0928421020507812
+    },
+    "4_physical_pcores": {
+      "fit_s": 49.06728614587337,
+      "throughput_seq_per_s": 1366.7964391180967,
+      "ms_per_seq": 0.7316378440707922,
+      "peak_rss_gb": 1.0854530334472656
+    },
+    "4_efficiency_ecores": {
+      "fit_s": 87.9041672712192,
+      "throughput_seq_per_s": 665.1139593806578,
+      "ms_per_seq": 1.5035017471760512,
+      "peak_rss_gb": 1.0725135803222656
+    },
+    "unconstrained_all": {
+      "fit_s": 67.76264651911333,
+      "throughput_seq_per_s": 1422.2383918245798,
+      "ms_per_seq": 0.7031170060858131,
+      "peak_rss_gb": 1.0973243713378906
+    }
+  },
+  "foundation_models_on_cpu": {
+    "rinalmo_micro": {
+      "device": "CPU (i7-14700K)",
+      "b1_median_ms": 21.72324783168733,
+      "batch_ms_per_seq": 116.3610824936768,
+      "throughput_seq_per_s": 8.59393861392052,
+      "sample_mean_len": 139.23125
+    },
+    "rnafm": {
+      "device": "CPU (i7-14700K)",
+      "b1_median_ms": 35.52885050885379,
+      "batch_ms_per_seq": 166.4875765767647,
+      "throughput_seq_per_s": 6.006454178512931,
+      "sample_mean_len": 139.23125
+    }
+  },
+  "mmnc_matched_b1": {
+    "n_queries": 100,
+    "sample_mean_len": 134.23,
+    "sample_median_len": 116.0,
+    "b1_median_ms": 9.171450743451715,
+    "b1_mean_ms": 15.205934252589941
+  }
+}

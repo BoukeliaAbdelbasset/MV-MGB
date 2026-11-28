@@ -235,7 +235,10 @@ class MVMGBClassifier:
         view_shares: dict[str, float] = {}
         try:
             import shap
-            exp = shap.TreeExplainer(self.stacker.meta_learner_)
+            exp = getattr(self, "_treeshap_explainer_", None)
+            if exp is None:
+                exp = shap.TreeExplainer(self.stacker.meta_learner_)
+                self._treeshap_explainer_ = exp
             sv = exp.shap_values(Z)
             if isinstance(sv, list):
                 sv = np.stack(sv, axis=-1)
@@ -263,7 +266,7 @@ class MVMGBClassifier:
         for col_i, x_val in zip(nz_cols, nz_vals):
             w_val = float(coefs[col_i])
             raw_prod = float(x_val * w_val)
-            motif_str = str(feat_names[col_i])
+            motif_str = str(feat_names[col_i]).upper()
             positions = [p for p in range(len(clean_seq) - len(motif_str) + 1) if clean_seq.startswith(motif_str, p)]
             motif_items.append({
                 "motif": motif_str,
