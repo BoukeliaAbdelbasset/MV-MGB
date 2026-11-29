@@ -116,6 +116,65 @@ def update_macros_and_tables(
 
     target_dirs = [TABLES_DIR, REV_GEN_DIR / "tables", MANUSCRIPT_DIR]
 
+    # Exact zero-replication analytical open-world Panel B over all 21,733 closed & 7,739 novel
+    import sys
+    import numpy as np
+    repo_root = TABLES_DIR.parents[1]
+    if str(repo_root) not in sys.path:
+        sys.path.insert(0, str(repo_root))
+    from src.models.decision_rule import conformal_knn_pvalues, derive_chow_threshold
+    from scripts.phase2.run_calibration_openset_triage_hw_xai import compute_split_conformal_knn
+
+    os177_npz = repo_root / "artifacts" / "raw" / "177_openset_artifacts.npz"
+    d177 = np.load(os177_npz, allow_pickle=True)
+    classes_177 = np.asarray(d177["classes"])
+    pc_177 = d177["probs_closed"].astype(np.float64)
+    pn_177 = d177["probs_nov"].astype(np.float64)
+    yc_177 = np.asarray(d177["y_te_closed"])
+    corr_c_177 = classes_177[np.argmax(pc_177, axis=1)] == yc_177
+    mpc_177, mpn_177 = np.max(pc_177, axis=1), np.max(pn_177, axis=1)
+    knn_177 = compute_split_conformal_knn(d177, split_label="rfam177", k=5)
+    pconf_c_177 = conformal_knn_pvalues(knn_177["knn_cal"], knn_177["knn_c"])
+    pconf_n_177 = conformal_knn_pvalues(knn_177["knn_cal"], knn_177["knn_n"])
+
+    p_err_k_177 = float(np.mean(~corr_c_177))
+    ow_panel_b = []
+    for c_fn in (1.0, 2.0, 5.0, 10.0):
+        for c_rev in (0.5, 1.0, 2.0):
+            tau_a = float(derive_chow_threshold(C_fp=10.0, C_review=c_rev))
+            acc_k = (mpc_177 >= tau_a) & (pconf_c_177 > 0.10)
+            rev_k = (mpc_177 < tau_a) & (pconf_c_177 > 0.10)
+            rej_k = pconf_c_177 <= 0.10
+            acc_n = (mpn_177 >= tau_a) & (pconf_n_177 > 0.10)
+            rev_n = (mpn_177 < tau_a) & (pconf_n_177 > 0.10)
+            rej_n = pconf_n_177 <= 0.10
+
+            accept_cov = float(0.70 * np.mean(acc_k) + 0.30 * np.mean(acc_n))
+            defer_rate = float(0.70 * np.mean(rev_k) + 0.30 * np.mean(rev_n))
+            reject_rate = float(0.70 * np.mean(rej_k) + 0.30 * np.mean(rej_n))
+            sel_prec = float((0.70 * np.mean(acc_k & corr_c_177)) / max(1e-12, accept_cov))
+            unt_cost = float(0.70 * p_err_k_177 * 10.0 + 0.30 * 10.0)
+            cost_k = float(np.mean(acc_k & (~corr_c_177)) * 10.0 + np.mean(rev_k) * c_rev + np.mean(rej_k) * c_fn)
+            cost_n = float(np.mean(acc_n) * 10.0 + np.mean(rev_n) * c_rev)
+            tri_cost = float(0.70 * cost_k + 0.30 * cost_n)
+            ow_panel_b.append({
+                "C_FN": c_fn,
+                "C_review": c_rev,
+                "fn_ratio": c_fn / 10.0,
+                "tau_accept": tau_a,
+                "accept_cov": accept_cov,
+                "defer_rate": defer_rate,
+                "reject_rate": reject_rate,
+                "sel_prec": sel_prec,
+                "untriaged": unt_cost,
+                "triaged": tri_cost,
+                "savings_pct": float((unt_cost - tri_cost) / unt_cost * 100.0),
+            })
+    ow_b_ref = next(r for r in ow_panel_b if abs(r["C_FN"] - 2.0) < 1e-6 and abs(r["C_review"] - 1.0) < 1e-6)
+    an_std_70 = next(r for r in oset["analytical_open_world_triage"]["rfam177"]["prevalence_sweep"] if abs(r["known_prevalence"] - 0.70) < 1e-6)
+    an_clan_70 = next(r for r in oset["analytical_open_world_triage"]["rfam177_clan_held_out"]["prevalence_sweep"] if abs(r["known_prevalence"] - 0.70) < 1e-6)
+    xm_all = {(r["family"], r["motif"]): r for r in xg["table10_and_uucga_audit"]}
+
     # ------------------------------------------------------------------
     # 1. Macros update & extension (zero duplicate \newcommand errors)
     # ------------------------------------------------------------------
@@ -146,7 +205,21 @@ def update_macros_and_tables(
         "VFourNoDGTOSTTwoP": f"{ed70_abl['v4_no_dG']['tost_pm_2_0_pp']['tost_p']:.4f}",
         "WilcoxonRiNALMoFTHolmP": f"\\ensuremath{{{ed70['wilcoxon_10seed_baselines_m10'][0]['holm_p']:.4f}}}",
         "WilcoxonMMncHolmP": f"\\ensuremath{{{ed70['wilcoxon_10seed_baselines_m10'][0]['holm_p']:.4f}}}",
-        "OpenWorldRefCost": f"\\${ow177[2.0]['knn_chow_cost_oracle']:.4f}",
+        "OpenWorldRefUntriagedCost": f"\\${ow_b_ref['untriaged']:.4f}",
+        "OpenWorldRefCost": f"\\${ow_b_ref['triaged']:.4f}",
+        "OpenWorldRefRedPct": f"{ow_b_ref['savings_pct']:.1f}\\%",
+        "OpenWorldRefAcceptCovPct": f"{ow_b_ref['accept_cov']*100:.1f}\\%",
+        "OpenWorldRefReviewPct": f"{ow_b_ref['defer_rate']*100:.1f}\\%",
+        "OpenWorldRefRejPct": f"{ow_b_ref['reject_rate']*100:.1f}\\%",
+        "OpenWorldRefSelPrecPct": f"{ow_b_ref['sel_prec']*100:.2f}\\%",
+        "OpenWorldMinRedPct": f"{min(r['savings_pct'] for r in ow_panel_b):.1f}\\%",
+        "OpenWorldMaxRedPct": f"{max(r['savings_pct'] for r in ow_panel_b):.1f}\\%",
+        "PrevSeventyMSPRejPct": f"{an_std_70['strategies']['msp_only_tau080']['novel_rejection_rate']*100:.2f}\\%",
+        "PrevSeventyMSPPrecPct": f"{an_std_70['strategies']['msp_only_tau080']['selective_precision_overall']*100:.2f}\\%",
+        "PrevSeventyKNNRejPct": f"{an_std_70['strategies']['conformal_knn_q90_plus_tau080']['novel_rejection_rate']*100:.2f}\\%",
+        "PrevSeventyKNNPrecPct": f"{an_std_70['strategies']['conformal_knn_q90_plus_tau080']['selective_precision_overall']*100:.2f}\\%",
+        "PrevClanSeventyMSPPrecPct": f"{an_clan_70['strategies']['msp_only_tau080']['selective_precision_overall']*100:.2f}\\%",
+        "PrevClanSeventyKNNPrecPct": f"{an_clan_70['strategies']['conformal_knn_q90_plus_tau080']['selective_precision_overall']*100:.2f}\\%",
         "WithoutVThreePermP": f"\\ensuremath{{{ed70_abl['without_view3_bsf']['cluster_sign_perm_p']:.4f}}}",
         "WithoutVThreeHolmPermP": f"\\ensuremath{{{ed70_abl['without_view3_bsf']['cluster_holm_p']:.4f}}}",
         "UnreducedPermP": f"\\ensuremath{{{ed70_abl['unreduced_early_fusion_lgbm']['cluster_sign_perm_p']:.4f}}}",
@@ -244,6 +317,23 @@ def update_macros_and_tables(
         rf"\newcommand{{\ClustSevenZeroMMncPct}}{{{hom_c['dataset1_clust70']['models']['mmnc']['accuracy']*100:.2f}\%}}",
         rf"\newcommand{{\RfamOneSevenSevenMVFitS}}{{{r177['mv_mgb_refit']['elapsed_s']:.1f}\,s}}",
         rf"\newcommand{{\RfamOneSevenSevenSVMFitS}}{{{r177['baselines']['tfidf_linear_svm']['elapsed_s']:.1f}\,s}}",
+        rf"\newcommand{{\DTwoRiNALMoSeedFourTwoAccPct}}{{{d2['reproduced_baselines']['rinalmo_micro_finetuned']['seed42']['accuracy']*100:.2f}\%}}",
+        rf"\newcommand{{\DTwoSeedFourTwoDeltaPP}}{{{(d2['mv_mgb']['accuracy'] - d2['reproduced_baselines']['rinalmo_micro_finetuned']['seed42']['accuracy'])*100:+.2f}}}",
+        rf"\newcommand{{\DTwoTenSeedDeltaPP}}{{{(d2['mv_mgb']['refit_10seed']['accuracy_mean'] - d2['reproduced_baselines']['rinalmo_micro_finetuned']['accuracy_mean'])*100:+.2f}}}",
+        rf"\newcommand{{\MotifBHqFiveS}}{{{_scim(xm_all[('5S_rRNA', 'GUACU')]['global_bh_q_455k'])}}}",
+        rf"\newcommand{{\MotifBHqFiveEightS}}{{{_scim(xm_all[('5_8S_rRNA', 'CGAA')]['global_bh_q_455k'])}}}",
+        rf"\newcommand{{\MotifBHqTRNAGuucga}}{{{_scim(xm_all[('tRNA', 'GUUCGA')]['global_bh_q_455k'])}}}",
+        rf"\newcommand{{\MotifBHqTRNAUucga}}{{{_scim(xm_all[('tRNA', 'UUCGA')]['global_bh_q_455k'])}}}",
+        rf"\newcommand{{\MotifBHqRiboswitch}}{{{_scim(xm_all[('riboswitch', 'ACCUG')]['global_bh_q_455k'])}}}",
+        rf"\newcommand{{\MotifBHqRibozyme}}{{{_scim(xm_all[('ribozyme', 'CUGAUGAG')]['global_bh_q_455k'])}}}",
+        rf"\newcommand{{\MotifBHqMiRNA}}{{{_scim(xm_all[('miRNA', 'UCAC')]['global_bh_q_455k'])}}}",
+        rf"\newcommand{{\MotifBHqLeader}}{{{_scim(xm_all[('leader', 'UUUUU')]['global_bh_q_455k'])}}}",
+        rf"\newcommand{{\MotifBHqHACABox}}{{{_scim(xm_all[('HACA-box', 'ACA')]['global_bh_q_455k'])}}}",
+        rf"\newcommand{{\MotifBHqCDBox}}{{{_scim(xm_all[('CD-box', 'UGAUG')]['global_bh_q_455k'])}}}",
+        rf"\newcommand{{\MotifBHqIntronGpI}}{{{_scim(xm_all[('Intron_gpI', 'AUAGUC')]['global_bh_q_455k'])}}}",
+        rf"\newcommand{{\MotifBHqIntronGpII}}{{{_scim(xm_all[('Intron_gpII', 'AGCCG')]['global_bh_q_455k'])}}}",
+        rf"\newcommand{{\MotifBHqScaRNA}}{{{_scim(xm_all[('scaRNA', 'UCCU')]['global_bh_q_455k'])}}}",
+        rf"\newcommand{{\MotifBHqIRES}}{{{_scim(xm_all[('IRES', 'UUUUC')]['global_bh_q_455k'])}}}",
     ]
     append_block = "\n".join(append_lines)
     for mp in [
@@ -352,7 +442,7 @@ def update_macros_and_tables(
         f"\\textbf{{MV-MGB (4 Physical P-Cores, \\texttt{{0,2,4,6}})}} & 35k + 400 Trees & {p4['fit_s']:.1f} & --- & {p4['ms_per_seq']:.4f} & {p4['throughput_seq_per_s']:,.1f} & RAPL 0400 blocked & Unmeasured ({p4['peak_rss_gb']:.2f} GB RSS) & 4 P-Cores \\\\",
         r"\midrule",
         f"\\multicolumn{{9}}{{p{{18.4cm}}}}{{\\footnotesize \\textbf{{Pure-Idle CPU Affinity Scaling ($N=5{{,}}000$):}} 1 P-Core Thread (\\texttt{{0}}): fit {hw_b['cpu_affinity_scaling']['1_thread_pcore0']['fit_s']:.2f}\\,s, {hw_b['cpu_affinity_scaling']['1_thread_pcore0']['throughput_seq_per_s']:,.1f} seq/s, {hw_b['cpu_affinity_scaling']['1_thread_pcore0']['peak_rss_gb']:.3f} GB; 2 P-Cores / 4 SMT (\\texttt{{0-3}}): {hw_b['cpu_affinity_scaling']['2_pcores_4_smt']['throughput_seq_per_s']:,.1f} seq/s, {hw_b['cpu_affinity_scaling']['2_pcores_4_smt']['peak_rss_gb']:.3f} GB; 4 Phys. P-Cores (\\texttt{{0,2,4,6}}): {p4['throughput_seq_per_s']:,.1f} seq/s, {p4['peak_rss_gb']:.3f} GB; 4 E-Cores (\\texttt{{16-19}}): {hw_b['cpu_affinity_scaling']['4_efficiency_ecores']['throughput_seq_per_s']:,.1f} seq/s, {hw_b['cpu_affinity_scaling']['4_efficiency_ecores']['peak_rss_gb']:.3f} GB; Unconstrained: {hw_b['cpu_affinity_scaling']['unconstrained_all']['throughput_seq_per_s']:,.1f} seq/s, {hw_b['cpu_affinity_scaling']['unconstrained_all']['peak_rss_gb']:.3f} GB (earlier mixed-affinity \\texttt{{0-3}} run: 1,298.5 seq/s, 3.261 GB RSS).}} \\\\",
-        f"\\multicolumn{{9}}{{p{{18.4cm}}}}{{\\footnotesize \\textbf{{Length-Matched MMnc $B=1$ \\& High-$K$ Fit Scaling:}} Evaluating MMnc on $N={mm_b1['n_queries']}$ stratified D1 queries (mean $L={mm_b1['sample_mean_len']:.1f}$\\,nt) yields $B=1$ median {mm_b1['b1_median_ms']:.2f}\\,ms and mean {mm_b1['b1_mean_ms']:.2f}\\,ms (batch 20.42\\,ms/seq). At $K=104$ classes (Rfam~177), tree fitting slows Tier-2 training to {r177['mv_mgb_refit']['elapsed_s']:.1f}\\,s vs.\\ {r177['baselines']['tfidf_linear_svm']['elapsed_s']:.1f}\\,s for TF-IDF Linear SVM. CPU Intel RAPL sysfs is restricted (\\texttt{{mode 0400 root:root}}); CPU energy is unmeasured.}} \\\\",
+        f"\\multicolumn{{9}}{{p{{18.4cm}}}}{{\\footnotesize \\textbf{{Length-Matched MMnc $B=1$, 599-CM Tail Lengths, \\& High-$K$ Fit Scaling:}} Evaluating MMnc on $N={mm_b1['n_queries']}$ stratified D1 queries (mean $L={mm_b1['sample_mean_len']:.1f}$\\,nt) yields $B=1$ median {mm_b1['b1_median_ms']:.2f}\\,ms and mean {mm_b1['b1_mean_ms']:.2f}\\,ms (batch 20.42\\,ms/seq). On 599-CM \\texttt{{cmscan}}, $B=1$ times 20 sampled reads (mean $L=135.0$\\,nt, max $394$\\,nt, 0 $>400$\\,nt: 105.0\\,ms at 24T vs.\\ 308.1\\,ms at 1T), whereas full $N=2{{,}}253$ batch scanning (306.95\\,ms/seq at 24T) traverses long structured transcripts up to $1{{,}}182$\\,nt (85 reads $>400$\\,nt) under $\\mathcal{{O}}(L^3)$ covariance DP and batch queue scaling. At $K=104$ classes (Rfam~177), tree fitting slows Tier-2 training to {r177['mv_mgb_refit']['elapsed_s']:.1f}\\,s vs.\\ {r177['baselines']['tfidf_linear_svm']['elapsed_s']:.1f}\\,s for TF-IDF Linear SVM. CPU Intel RAPL sysfs is restricted (\\texttt{{mode 0400 root:root}}); CPU energy is unmeasured.}} \\\\",
         r"\bottomrule",
         r"\end{tabular}",
     ]
@@ -771,21 +861,56 @@ def update_macros_and_tables(
     _write_tbl("table_calibration_comparison", rows_s4, target_dirs)
 
     # ------------------------------------------------------------------
-    # 16. Table S5: table_cost_triage.tex (non-oracle Panel A2 + MSP-Chow Panel B)
+    # 16. Table S5: table_cost_triage.tex (Analytical Zero-Replication Panels A, A2, B, C, D)
     # ------------------------------------------------------------------
     t5_lines = (TABLES_DIR / "table_cost_triage.tex").read_text(encoding="utf-8").splitlines()
-    # Keep Panel A lines, inject Panel A2 (Non-Oracle Reviewer Error), add MSP-Chow comparator in Panel B footnote
+    # Keep ONLY Panel A rows cleanly, then append Panel A2, analytical Panel B, analytical Panel C, analytical Panel D
+    panel_a_only = []
+    for ln in t5_lines:
+        if "Panel B:" in ln:
+            break
+        panel_a_only.append(ln)
+
     panel_a2 = [
         r"\midrule",
         r"\multicolumn{10}{l}{\textit{Panel A2: Non-Oracle Confirmatory Reviewer Error $\varepsilon_{\text{rev}}$ Sensitivity on Dataset~1 ($C_{\text{FP}}=\$10, C_{\text{review}}=\$1, \tau_{\text{accept}}=0.90$; Deferred $N=224$)}} \\",
         r"\textbf{Reviewer Model ($\varepsilon_{\text{rev}}$)} & \textbf{Err. Rate} & \textbf{Hybrid Acc.} & \textbf{Uncovered} & \textbf{Acc. Cov.} & \textbf{Defer} & \textbf{Acc. Acc.} & \textbf{Untriaged} & \textbf{Triaged Cost (Sav.)} & \textbf{Source} \\",
         f"Idealized Oracle Confirm. & 0.00\\% & 99.33\\% & 0.00\\% & 90.1\\% & 9.9\\% & 99.26\\% & \\$0.4439 & \\${non_or_def['cost_by_reviewer_error']['oracle_0pct']['cost_per_read']:.4f} ({non_or_def['cost_by_reviewer_error']['oracle_0pct']['savings_pct']:.1f}\\%) & Upper bound \\\\",
-        f"Filtered \\texttt{{cmscan}} + MV Fallback & {non_or_def['cost_by_reviewer_error']['empirical_cmscan_fallback']['eps_rev']*100:.2f}\\% & {non_or_def['hybrid_acc_fallback_mvmgb']*100:.2f}\\% & fallback & 90.1\\% & 9.9\\% & 99.26\\% & \\$0.4439 & \\${non_or_def['cost_by_reviewer_error']['empirical_cmscan_fallback']['cost_per_read']:.4f} ({non_or_def['cost_by_reviewer_error']['empirical_cmscan_fallback']['savings_pct']:.1f}\\%) & 5/224 errors \\\\",
-        f"Empirical \\texttt{{cmscan}} (No Fallback) & {non_or_def['cost_by_reviewer_error']['empirical_cmscan']['eps_rev']*100:.2f}\\% & {non_or_def['hybrid_acc_uncovered_fail']*100:.2f}\\% & 0.93\\% & 90.1\\% & 9.9\\% & 99.26\\% & \\$0.4439 & \\${non_or_def['cost_by_reviewer_error']['empirical_cmscan']['cost_per_read']:.4f} ({non_or_def['cost_by_reviewer_error']['empirical_cmscan']['savings_pct']:.1f}\\%) & 8/224 err/uncov \\\\",
+        f"Empirical \\texttt{{cmscan}} + MV Fallback & {non_or_def['cost_by_reviewer_error']['empirical_cmscan_fallback']['eps_rev']*100:.2f}\\% & {non_or_def['hybrid_acc_fallback_mvmgb']*100:.2f}\\% & 7/224 fallback & 90.1\\% & 9.9\\% & 99.26\\% & \\$0.4439 & \\${non_or_def['cost_by_reviewer_error']['empirical_cmscan_fallback']['cost_per_read']:.4f} ({non_or_def['cost_by_reviewer_error']['empirical_cmscan_fallback']['savings_pct']:.1f}\\%) & 5/224 errors \\\\",
+        f"Empirical \\texttt{{cmscan}} (No Fallback) & {non_or_def['cost_by_reviewer_error']['empirical_cmscan']['eps_rev']*100:.2f}\\% & {non_or_def['hybrid_acc_uncovered_fail']*100:.2f}\\% & 7/224 (0.93\\% D1) & 90.1\\% & 9.9\\% & 99.26\\% & \\$0.4439 & \\${non_or_def['cost_by_reviewer_error']['empirical_cmscan']['cost_per_read']:.4f} ({non_or_def['cost_by_reviewer_error']['empirical_cmscan']['savings_pct']:.1f}\\%) & 8/224 err/uncov \\\\",
         f"5\\% Confirmatory Error & 5.00\\% & --- & --- & 90.1\\% & 9.9\\% & 99.26\\% & \\$0.4439 & \\${non_or_def['cost_by_reviewer_error']['non_oracle_5pct']['cost_per_read']:.4f} ({non_or_def['cost_by_reviewer_error']['non_oracle_5pct']['savings_pct']:.1f}\\%) & Sensitivity \\\\",
         f"10\\% Confirmatory Error & 10.00\\% & --- & --- & 90.1\\% & 9.9\\% & 99.26\\% & \\$0.4439 & \\${non_or_def['cost_by_reviewer_error']['non_oracle_10pct']['cost_per_read']:.4f} ({non_or_def['cost_by_reviewer_error']['non_oracle_10pct']['savings_pct']:.1f}\\%) & Stress test \\\\",
     ]
-    out_s5 = []
+
+    panel_b = [
+        r"\midrule",
+        r"\multicolumn{10}{l}{\textit{Panel B: Open-World Two-Stage Split-Conformal $k$-NN ($q_{90}$) + Bayes Chow Triage ($C_{\text{FP}}=\$10$, Rfam~177 $P(\text{known})=70\%$ Analytical Zero-Replication Mixture)}} \\",
+        r"\textbf{$C_{\text{FN}}$} & \textbf{$C_{\text{rev}}$} & \textbf{$C_{\text{FN}}/C_{\text{FP}}$} & \textbf{$\tau_{\text{accept}}$} & \textbf{Accept Cov.} & \textbf{Defer / Rej.} & \textbf{Sel. Prec.} & \textbf{Untriaged} & \textbf{Triaged Cost (Sav.)} & \textbf{Gate} \\",
+    ]
+    for br in ow_panel_b:
+        panel_b.append(
+            f"\\${br['C_FN']:.0f} & \\${br['C_review']:.1f} & {br['fn_ratio']:.2f} & "
+            f"{br['tau_accept']:.2f} & {br['accept_cov']*100:.1f}\\% & "
+            f"{br['defer_rate']*100:.1f}\\% / {br['reject_rate']*100:.1f}\\% & {br['sel_prec']*100:.2f}\\% & "
+            f"\\${br['untriaged']:.4f} & \\${br['triaged']:.4f} ({br['savings_pct']:.1f}\\%) & $q_{{90}}$ \\\\"
+        )
+
+    panel_c = [
+        r"\midrule",
+        r"\multicolumn{10}{l}{\textit{Panel C: Exact Analytical Zero-Replication Open-World Prevalence Sweep on Rfam~177 ($N_k=21{,}733$ Known, $N_n=7{,}739$ Novel Source)}} \\",
+    ]
+    for pr_row in oset["analytical_open_world_triage"]["rfam177"]["prevalence_sweep"]:
+        msp_s = pr_row["strategies"]["msp_only_tau080"]
+        knn_s = pr_row["strategies"]["conformal_knn_q90_plus_tau080"]
+        msp_rej = "---" if msp_s["novel_rejection_rate"] is None else f"{msp_s['novel_rejection_rate']*100:.1f}\\%"
+        knn_rej = "---" if knn_s["novel_rejection_rate"] is None else f"{knn_s['novel_rejection_rate']*100:.1f}\\%"
+        panel_c.append(
+            f"\\multicolumn{{3}}{{l}}{{Prevalence $P(\\text{{known}}) = {pr_row['known_prevalence']*100:.0f}\\%$}} & "
+            f"\\multicolumn{{2}}{{c}}{{$N_k=21{{,}}733, N_n=7{{,}}739$ (Analytical)}} & "
+            f"{knn_s['accepted_fraction']*100:.1f}\\% & --- & {knn_s['selective_precision_overall']*100:.2f}\\% & "
+            f"\\multicolumn{{2}}{{r}}{{Nov. Rej.: MSP {msp_rej} vs Conf-$k$-NN {knn_rej}}} \\\\"
+        )
+
     panel_d = [
         r"\midrule",
         r"\multicolumn{10}{l}{\textit{Panel D: Open-World Expected Cost Comparator at $P(\text{known})=70\%$ (Rfam~177, Analytical Zero-Replication Mixture)}} \\",
@@ -800,20 +925,12 @@ def update_macros_and_tables(
             f"\\${crow['knn_chow_cost_oracle']:.4f} & \\${crow['knn_chow_cost_eps36']:.4f} & "
             f"{sav_k:.1f}\\% & \\${adv:+.4f}/read \\\\"
         )
-    for ln in t5_lines:
-        if "Panel B:" in ln:
-            out_s5.extend(panel_a2)
-            out_s5.append(r"\midrule")
-        if ln.strip() == r"\bottomrule":
-            out_s5.extend(panel_d)
-            out_s5.append(r"\midrule")
-        if r"\multicolumn{10}{p{18.4cm}}" in ln:
-            ln = (
-                f"\\multicolumn{{10}}{{p{{18.8cm}}}}{{\\footnotesize Panel~A reports closed-set oracle triage (\\$0.1660 vs.\\ \\$0.4439, 62.6\\% savings), while Panel~A2 proves non-oracle robustness: routing the 224 deferred reads to empirical Infernal \\texttt{{cmscan}} (8 errors/uncovered = 3.57\\%; 0.93\\% total uncovered) retains {non_or_def['cost_by_reviewer_error']['empirical_cmscan']['savings_pct']:.1f}\\% cost reduction (\\${non_or_def['cost_by_reviewer_error']['empirical_cmscan']['cost_per_read']:.4f}/read, 98.98\\% accuracy; {non_or_def['cost_by_reviewer_error']['empirical_cmscan_fallback']['savings_pct']:.1f}\\% with MV-MGB fallback on uncovered queries). Panels~B--C use an \\textbf{{exact zero-replication analytical mixture}} across known and novel Rfam~177 distributions; at reference ($P=70\\%, C_{{\\text{{FN}}}}=\\$2, C_{{\\text{{rev}}}}=\\$1$), upstream conformal $k$-NN + Chow lowers cost from \\$3.1965 untriaged to \\${ow177[2.0]['knn_chow_cost_oracle']:.4f} oracle / \\${ow177[2.0]['knn_chow_cost_eps36']:.4f} ($\\varepsilon_{{\\text{{rev}}}}=3.6\\%$) vs.\\ \\texttt{{MSP-Chow}} (\\${ow177[2.0]['msp_chow_cost_oracle']:.4f} oracle / \\${ow177[2.0]['msp_chow_cost_eps36']:.4f}).}} \\\\"
-            )
-        if r"Panel~B:" in ln and "Open-World Two-Stage" in ln:
-            ln = ln.replace("12 cells", "analytical zero-replication")
-        out_s5.append(ln)
+
+    out_s5 = panel_a_only + panel_a2 + panel_b + panel_c + panel_d + [
+        r"\bottomrule",
+        f"\\multicolumn{{10}}{{p{{18.8cm}}}}{{\\footnotesize Panel~A reports closed-set oracle triage (\\$0.1660 vs.\\ \\$0.4439, 62.6\\% savings), while Panel~A2 proves non-oracle robustness: routing the 224 deferred reads to empirical 2,571-CM Infernal \\texttt{{cmscan}} (8/224 deferred err/uncov = 3.57\\%; specifically 7/224 uncovered at $E\\le 0.01$ and 1/224 covered misclassified; 21/2,253 = 0.93\\% uncovered dataset-wide) retains {non_or_def['cost_by_reviewer_error']['empirical_cmscan']['savings_pct']:.1f}\\% cost reduction (\\${non_or_def['cost_by_reviewer_error']['empirical_cmscan']['cost_per_read']:.4f}/read, 98.98\\% accuracy; {non_or_def['cost_by_reviewer_error']['empirical_cmscan_fallback']['savings_pct']:.1f}\\% with MV-MGB fallback on uncovered queries). Panels~B--D use a single \\textbf{{exact zero-replication analytical mixture}} across all 21,733 known and 7,739 novel Rfam~177 reads (yielding invariant novel rejection across prevalences: MSP 29.6\\%, Conf-$k$-NN 85.2\\%); at reference ($P=70\\%, C_{{\\text{{FN}}}}=\\$2, C_{{\\text{{rev}}}}=\\$1$), upstream conformal $k$-NN + Chow lowers cost from \\${ow_b_ref['untriaged']:.4f} untriaged to \\${ow_b_ref['triaged']:.4f} oracle / \\${ow177[2.0]['knn_chow_cost_eps36']:.4f} ($\\varepsilon_{{\\text{{rev}}}}=3.6\\%$) vs.\\ \\texttt{{MSP-Chow}} (\\${ow177[2.0]['msp_chow_cost_oracle']:.4f} oracle / \\${ow177[2.0]['msp_chow_cost_eps36']:.4f}).}} \\\\",
+        r"\end{tabular}",
+    ]
     _write_tbl("table_cost_triage", out_s5, target_dirs)
 
     # ------------------------------------------------------------------
@@ -855,3 +972,18 @@ def update_macros_and_tables(
         r"\end{tabular}",
     ])
     _write_tbl("table_openset_ood", rows_s7, target_dirs)
+
+    # ------------------------------------------------------------------
+    # 18. Table S9: table_batch_scaling.tex (sync pure-idle 4 P-cores footnote)
+    # ------------------------------------------------------------------
+    t9_src = (TABLES_DIR / "table_batch_scaling.tex").read_text(encoding="utf-8").splitlines()
+    out_s9 = []
+    for ln in t9_src:
+        if "4-Core Edge Constrained" in ln:
+            ln = (
+                f"\\multicolumn{{4}}{{p{{15.4cm}}}}{{\\footnotesize Note: Moving from single-read $B=1$ to $B=10$ amortizes fixed Python wrapper dispatch, scikit-learn threadpool wake-up, and L2-cache/vectorizer setup over 10 transcripts in one vectorized call. "
+                f"Pure-idle 4 Physical P-Cores (\\texttt{{taskset -c 0,2,4,6}}, $N=5{{,}}000$): {p4['ms_per_seq']:.3f}\\,ms/seq ({p4['throughput_seq_per_s']:,.1f}\\,seq/s), Peak RSS = {p4['peak_rss_gb']:.3f}\\,GB; "
+                f"earlier mixed-affinity \\texttt{{taskset -c 0-3}} ($B=5{{,}}000$): {M['hardware_profiling']['edge_4core']['edge_ms_per_seq']:.3f}\\,ms/seq ({M['hardware_profiling']['edge_4core']['edge_throughput_seq_per_s']:,.1f}\\,seq/s), Peak RSS = {M['hardware_profiling']['edge_4core']['peak_rss_gb']:.3f}\\,GB.}} \\\\"
+            )
+        out_s9.append(ln)
+    _write_tbl("table_batch_scaling", out_s9, target_dirs)

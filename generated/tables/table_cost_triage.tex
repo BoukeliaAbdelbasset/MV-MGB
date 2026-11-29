@@ -17,31 +17,31 @@
 \multicolumn{10}{l}{\textit{Panel A2: Non-Oracle Confirmatory Reviewer Error $\varepsilon_{\text{rev}}$ Sensitivity on Dataset~1 ($C_{\text{FP}}=\$10, C_{\text{review}}=\$1, \tau_{\text{accept}}=0.90$; Deferred $N=224$)}} \\
 \textbf{Reviewer Model ($\varepsilon_{\text{rev}}$)} & \textbf{Err. Rate} & \textbf{Hybrid Acc.} & \textbf{Uncovered} & \textbf{Acc. Cov.} & \textbf{Defer} & \textbf{Acc. Acc.} & \textbf{Untriaged} & \textbf{Triaged Cost (Sav.)} & \textbf{Source} \\
 Idealized Oracle Confirm. & 0.00\% & 99.33\% & 0.00\% & 90.1\% & 9.9\% & 99.26\% & \$0.4439 & \$0.1660 (62.6\%) & Upper bound \\
-Filtered \texttt{cmscan} + MV Fallback & 2.23\% & 99.11\% & fallback & 90.1\% & 9.9\% & 99.26\% & \$0.4439 & \$0.1882 (57.6\%) & 5/224 errors \\
-Empirical \texttt{cmscan} (No Fallback) & 3.57\% & 98.98\% & 0.93\% & 90.1\% & 9.9\% & 99.26\% & \$0.4439 & \$0.2015 (54.6\%) & 8/224 err/uncov \\
+Empirical \texttt{cmscan} + MV Fallback & 2.23\% & 99.11\% & 7/224 fallback & 90.1\% & 9.9\% & 99.26\% & \$0.4439 & \$0.1882 (57.6\%) & 5/224 errors \\
+Empirical \texttt{cmscan} (No Fallback) & 3.57\% & 98.98\% & 7/224 (0.93\% D1) & 90.1\% & 9.9\% & 99.26\% & \$0.4439 & \$0.2015 (54.6\%) & 8/224 err/uncov \\
 5\% Confirmatory Error & 5.00\% & --- & --- & 90.1\% & 9.9\% & 99.26\% & \$0.4439 & \$0.2157 (51.4\%) & Sensitivity \\
 10\% Confirmatory Error & 10.00\% & --- & --- & 90.1\% & 9.9\% & 99.26\% & \$0.4439 & \$0.2654 (40.2\%) & Stress test \\
 \midrule
-\multicolumn{10}{l}{\textit{Panel B: Open-World Two-Stage Split-Conformal $k$-NN ($q_{90}$) + Bayes Chow Triage ($C_{\text{FP}}=\$10$, Rfam~177 $P(\text{known})=70\%$)}} \\
+\multicolumn{10}{l}{\textit{Panel B: Open-World Two-Stage Split-Conformal $k$-NN ($q_{90}$) + Bayes Chow Triage ($C_{\text{FP}}=\$10$, Rfam~177 $P(\text{known})=70\%$ Analytical Zero-Replication Mixture)}} \\
 \textbf{$C_{\text{FN}}$} & \textbf{$C_{\text{rev}}$} & \textbf{$C_{\text{FN}}/C_{\text{FP}}$} & \textbf{$\tau_{\text{accept}}$} & \textbf{Accept Cov.} & \textbf{Defer / Rej.} & \textbf{Sel. Prec.} & \textbf{Untriaged} & \textbf{Triaged Cost (Sav.)} & \textbf{Gate} \\
-\$1 & \$0.5 & 0.10 & 0.95 & 51.7\% & 2.8\% / 45.5\% & 95.65\% & \$3.1964 & \$0.4396 (86.2\%) & $q_{90}$ \\
-\$1 & \$1.0 & 0.10 & 0.90 & 52.3\% & 2.2\% / 45.5\% & 94.68\% & \$3.1964 & \$0.5010 (84.3\%) & $q_{90}$ \\
-\$1 & \$2.0 & 0.10 & 0.80 & 53.0\% & 1.6\% / 45.5\% & 93.60\% & \$3.1964 & \$0.5704 (82.2\%) & $q_{90}$ \\
-\$2 & \$0.5 & 0.20 & 0.95 & 51.7\% & 2.8\% / 45.5\% & 95.65\% & \$3.1964 & \$0.6400 (80.0\%) & $q_{90}$ \\
-\$2 & \$1.0 & 0.20 & 0.90 & 52.3\% & 2.2\% / 45.5\% & 94.68\% & \$3.1964 & \$0.7014 (78.1\%) & $q_{90}$ \\
-\$2 & \$2.0 & 0.20 & 0.80 & 53.0\% & 1.6\% / 45.5\% & 93.60\% & \$3.1964 & \$0.7708 (75.9\%) & $q_{90}$ \\
-\$5 & \$0.5 & 0.50 & 0.95 & 51.7\% & 2.8\% / 45.5\% & 95.65\% & \$3.1964 & \$1.2411 (61.2\%) & $q_{90}$ \\
-\$5 & \$1.0 & 0.50 & 0.90 & 52.3\% & 2.2\% / 45.5\% & 94.68\% & \$3.1964 & \$1.3025 (59.3\%) & $q_{90}$ \\
-\$5 & \$2.0 & 0.50 & 0.80 & 53.0\% & 1.6\% / 45.5\% & 93.60\% & \$3.1964 & \$1.3719 (57.1\%) & $q_{90}$ \\
-\$10 & \$0.5 & 1.00 & 0.95 & 51.7\% & 2.8\% / 45.5\% & 95.65\% & \$3.1964 & \$2.2430 (29.8\%) & $q_{90}$ \\
-\$10 & \$1.0 & 1.00 & 0.90 & 52.3\% & 2.2\% / 45.5\% & 94.68\% & \$3.1964 & \$2.3044 (27.9\%) & $q_{90}$ \\
-\$10 & \$2.0 & 1.00 & 0.80 & 53.0\% & 1.6\% / 45.5\% & 93.60\% & \$3.1964 & \$2.3738 (25.7\%) & $q_{90}$ \\
+\$1 & \$0.5 & 0.10 & 0.95 & 51.7\% & 2.7\% / 45.6\% & 95.70\% & \$3.1965 & \$0.4361 (86.4\%) & $q_{90}$ \\
+\$1 & \$1.0 & 0.10 & 0.90 & 52.3\% & 2.1\% / 45.6\% & 94.69\% & \$3.1965 & \$0.4994 (84.4\%) & $q_{90}$ \\
+\$1 & \$2.0 & 0.10 & 0.80 & 52.9\% & 1.4\% / 45.6\% & 93.62\% & \$3.1965 & \$0.5673 (82.3\%) & $q_{90}$ \\
+\$2 & \$0.5 & 0.20 & 0.95 & 51.7\% & 2.7\% / 45.6\% & 95.70\% & \$3.1965 & \$0.6365 (80.1\%) & $q_{90}$ \\
+\$2 & \$1.0 & 0.20 & 0.90 & 52.3\% & 2.1\% / 45.6\% & 94.69\% & \$3.1965 & \$0.6997 (78.1\%) & $q_{90}$ \\
+\$2 & \$2.0 & 0.20 & 0.80 & 52.9\% & 1.4\% / 45.6\% & 93.62\% & \$3.1965 & \$0.7677 (76.0\%) & $q_{90}$ \\
+\$5 & \$0.5 & 0.50 & 0.95 & 51.7\% & 2.7\% / 45.6\% & 95.70\% & \$3.1965 & \$1.2376 (61.3\%) & $q_{90}$ \\
+\$5 & \$1.0 & 0.50 & 0.90 & 52.3\% & 2.1\% / 45.6\% & 94.69\% & \$3.1965 & \$1.3008 (59.3\%) & $q_{90}$ \\
+\$5 & \$2.0 & 0.50 & 0.80 & 52.9\% & 1.4\% / 45.6\% & 93.62\% & \$3.1965 & \$1.3688 (57.2\%) & $q_{90}$ \\
+\$10 & \$0.5 & 1.00 & 0.95 & 51.7\% & 2.7\% / 45.6\% & 95.70\% & \$3.1965 & \$2.2395 (29.9\%) & $q_{90}$ \\
+\$10 & \$1.0 & 1.00 & 0.90 & 52.3\% & 2.1\% / 45.6\% & 94.69\% & \$3.1965 & \$2.3027 (28.0\%) & $q_{90}$ \\
+\$10 & \$2.0 & 1.00 & 0.80 & 52.9\% & 1.4\% / 45.6\% & 93.62\% & \$3.1965 & \$2.3707 (25.8\%) & $q_{90}$ \\
 \midrule
-\multicolumn{10}{l}{\textit{Panel C: Single-Corpus Open-World Prevalence Sweep on Rfam~177 ($N_k=21{,}733$ Closed / 73 Novel Families)}} \\
-\multicolumn{3}{l}{Prevalence $P(\text{known}) = 100\%$} & \multicolumn{2}{c}{$N_k=21,733, N_n=0$} & 71.2\% & --- & 99.46\% & \multicolumn{2}{r}{Nov. Rej.: MSP --- vs Conf-$k$-NN ---} \\
-\multicolumn{3}{l}{Prevalence $P(\text{known}) = 85\%$} & \multicolumn{2}{c}{$N_k=21,733, N_n=3,835$} & 62.1\% & --- & 97.00\% & \multicolumn{2}{r}{Nov. Rej.: MSP 29.6\% vs Conf-$k$-NN 84.8\%} \\
-\multicolumn{3}{l}{Prevalence $P(\text{known}) = 70\%$} & \multicolumn{2}{c}{$N_k=21,733, N_n=9,314$} & 52.9\% & --- & 93.66\% & \multicolumn{2}{r}{Nov. Rej.: MSP 30.2\% vs Conf-$k$-NN 85.0\%} \\
-\multicolumn{3}{l}{Prevalence $P(\text{known}) = 50\%$} & \multicolumn{2}{c}{$N_k=21,733, N_n=21,733$} & 40.7\% & --- & 86.88\% & \multicolumn{2}{r}{Nov. Rej.: MSP 29.4\% vs Conf-$k$-NN 85.3\%} \\
+\multicolumn{10}{l}{\textit{Panel C: Exact Analytical Zero-Replication Open-World Prevalence Sweep on Rfam~177 ($N_k=21{,}733$ Known, $N_n=7{,}739$ Novel Source)}} \\
+\multicolumn{3}{l}{Prevalence $P(\text{known}) = 100\%$} & \multicolumn{2}{c}{$N_k=21{,}733, N_n=7{,}739$ (Analytical)} & 71.2\% & --- & 99.46\% & \multicolumn{2}{r}{Nov. Rej.: MSP --- vs Conf-$k$-NN ---} \\
+\multicolumn{3}{l}{Prevalence $P(\text{known}) = 85\%$} & \multicolumn{2}{c}{$N_k=21{,}733, N_n=7{,}739$ (Analytical)} & 62.1\% & --- & 96.97\% & \multicolumn{2}{r}{Nov. Rej.: MSP 29.6\% vs Conf-$k$-NN 85.2\%} \\
+\multicolumn{3}{l}{Prevalence $P(\text{known}) = 70\%$} & \multicolumn{2}{c}{$N_k=21{,}733, N_n=7{,}739$ (Analytical)} & 52.9\% & --- & 93.62\% & \multicolumn{2}{r}{Nov. Rej.: MSP 29.6\% vs Conf-$k$-NN 85.2\%} \\
+\multicolumn{3}{l}{Prevalence $P(\text{known}) = 50\%$} & \multicolumn{2}{c}{$N_k=21{,}733, N_n=7{,}739$ (Analytical)} & 40.8\% & --- & 86.81\% & \multicolumn{2}{r}{Nov. Rej.: MSP 29.6\% vs Conf-$k$-NN 85.2\%} \\
 \midrule
 \multicolumn{10}{l}{\textit{Panel D: Open-World Expected Cost Comparator at $P(\text{known})=70\%$ (Rfam~177, Analytical Zero-Replication Mixture)}} \\
 \textbf{$C_{\text{FN}}$} & \textbf{$C_{\text{rev}}$} & \textbf{$\tau_{\text{accept}}$} & \textbf{Untriaged} & \textbf{MSP-Chow (Oracle)} & \textbf{MSP-Chow ($\varepsilon=3.6\%$)} & \textbf{$k$-NN+Chow (Oracle)} & \textbf{$k$-NN+Chow ($\varepsilon=3.6\%$)} & \textbf{Savings ($k$-NN $\varepsilon=3.6\%$)} & \textbf{Advantage vs MSP} \\
@@ -49,7 +49,6 @@ Empirical \texttt{cmscan} (No Fallback) & 3.57\% & 98.98\% & 0.93\% & 90.1\% & 9
 \$2 & \$1.0 & 0.90 & \$3.1965 & \$1.9967 & \$2.0364 & \$0.6997 & \$0.7074 & 77.9\% & \$+1.3290/read \\
 \$5 & \$1.0 & 0.90 & \$3.1965 & \$2.0021 & \$2.0418 & \$1.3008 & \$1.3085 & 59.1\% & \$+0.7333/read \\
 \$10 & \$1.0 & 0.90 & \$3.1965 & \$2.0112 & \$2.0508 & \$2.3027 & \$2.3104 & 27.7\% & \$-0.2595/read \\
-\midrule
 \bottomrule
-\multicolumn{10}{p{18.8cm}}{\footnotesize Panel~A reports closed-set oracle triage (\$0.1660 vs.\ \$0.4439, 62.6\% savings), while Panel~A2 proves non-oracle robustness: routing the 224 deferred reads to empirical Infernal \texttt{cmscan} (8 errors/uncovered = 3.57\%; 0.93\% total uncovered) retains 54.6\% cost reduction (\$0.2015/read, 98.98\% accuracy; 57.6\% with MV-MGB fallback on uncovered queries). Panels~B--C use an \textbf{exact zero-replication analytical mixture} across known and novel Rfam~177 distributions; at reference ($P=70\%, C_{\text{FN}}=\$2, C_{\text{rev}}=\$1$), upstream conformal $k$-NN + Chow lowers cost from \$3.1965 untriaged to \$0.6997 oracle / \$0.7074 ($\varepsilon_{\text{rev}}=3.6\%$) vs.\ \texttt{MSP-Chow} (\$1.9967 oracle / \$2.0364).} \\
+\multicolumn{10}{p{18.8cm}}{\footnotesize Panel~A reports closed-set oracle triage (\$0.1660 vs.\ \$0.4439, 62.6\% savings), while Panel~A2 proves non-oracle robustness: routing the 224 deferred reads to empirical 2,571-CM Infernal \texttt{cmscan} (8/224 deferred err/uncov = 3.57\%; specifically 7/224 uncovered at $E\le 0.01$ and 1/224 covered misclassified; 21/2,253 = 0.93\% uncovered dataset-wide) retains 54.6\% cost reduction (\$0.2015/read, 98.98\% accuracy; 57.6\% with MV-MGB fallback on uncovered queries). Panels~B--D use a single \textbf{exact zero-replication analytical mixture} across all 21,733 known and 7,739 novel Rfam~177 reads (yielding invariant novel rejection across prevalences: MSP 29.6\%, Conf-$k$-NN 85.2\%); at reference ($P=70\%, C_{\text{FN}}=\$2, C_{\text{rev}}=\$1$), upstream conformal $k$-NN + Chow lowers cost from \$3.1965 untriaged to \$0.6997 oracle / \$0.7074 ($\varepsilon_{\text{rev}}=3.6\%$) vs.\ \texttt{MSP-Chow} (\$1.9967 oracle / \$2.0364).} \\
 \end{tabular}
