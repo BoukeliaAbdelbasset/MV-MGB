@@ -270,3 +270,11 @@ def test_4_cross_document_pdf_consistency():
 
     # Item 14: Cover letter marks both Rabah Lebsir (1,*) and Abdelbasset Boukelia (2,*)
     assert "Rabah Lebsir1,* and Abdelbasset Boukelia2,*" in cov
+
+    # Item 15: Table 6 footnote points to Table S11 for RF01734, not Table S9
+    assert re.search(r"RF01734.{1,100}Table\s*S11", ms, re.DOTALL), "RF01734 footnote must cite Table S11 in manuscript.pdf"
+    assert not re.search(r"RF01734.{1,100}Table\s*S9", ms, re.DOTALL), "RF01734 footnote must NOT cite Table S9 in manuscript.pdf"
+
+    # Item 16: Supplement Section S3 Constant-dG parallel structure (grammar splice removed)
+    assert "zeroing Channel 4 B-spline coefficients" in sup, "Missing clean zeroing phrasing in supplement.pdf"
+    assert "clamping Turner energies is replaced by" not in sup, "Grammar splice still present in supplement.pdf"
