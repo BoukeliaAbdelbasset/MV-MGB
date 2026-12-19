@@ -1,0 +1,241 @@
+{
+  "nested_mv_mgb_audit": {
+    "T_existing_tier2_oof": 1.8142694493305225,
+    "T_strict_nested_outer_5fold": 1.801994569504003,
+    "strict_nested_calibrated_ece": 0.010998603493993155,
+    "strict_nested_calibrated_brier": 0.06558647349987275,
+    "strict_nested_calibrated_nll": 0.14628445552841968
+  },
+  "models": [
+    {
+      "model": "mv_mgb_refit",
+      "temperature_T": 1.8142694493305225,
+      "raw_ece_15bin": null,
+      "raw_ece_ci95": [
+        0.021269580589116596,
+        0.03602112518994134
+      ],
+      "post_ts_ece_15bin": null,
+      "post_ts_ece_ci95": [
+        0.008616424878091857,
+        0.019931687079106888
+      ],
+      "raw_brier_sum": null,
+      "post_ts_brier_sum": null,
+      "raw_nll": null,
+      "post_ts_nll": null
+    },
+    {
+      "model": "tfidf_linear_svm",
+      "temperature_T": 0.42559277085160163,
+      "raw_ece_15bin": null,
+      "raw_ece_ci95": [
+        0.08121079348273239,
+        0.09507601440002296
+      ],
+      "post_ts_ece_15bin": null,
+      "post_ts_ece_ci95": [
+        0.021091487469289988,
+        0.03786101372843918
+      ],
+      "raw_brier_sum": null,
+      "post_ts_brier_sum": null,
+      "raw_nll": null,
+      "post_ts_nll": null
+    },
+    {
+      "model": "ncrna_deep",
+      "temperature_T": 1.73554580149774,
+      "raw_ece_15bin": null,
+      "raw_ece_ci95": [
+        0.05321900536642808,
+        0.07421693982499167
+      ],
+      "post_ts_ece_15bin": null,
+      "post_ts_ece_ci95": [
+        0.03458682122611536,
+        0.053968909365964615
+      ],
+      "raw_brier_sum": null,
+      "post_ts_brier_sum": null,
+      "raw_nll": null,
+      "post_ts_nll": null
+    },
+    {
+      "model": "ncrdeep",
+      "temperature_T": 1.682956342450073,
+      "raw_ece_15bin": null,
+      "raw_ece_ci95": [
+        0.08327791151990716,
+        0.11085747824702442
+      ],
+      "post_ts_ece_15bin": null,
+      "post_ts_ece_ci95": [
+        0.02645641579098775,
+        0.051678888991748384
+      ],
+      "raw_brier_sum": null,
+      "post_ts_brier_sum": null,
+      "raw_nll": null,
+      "post_ts_nll": null
+    },
+    {
+      "model": "bilstm",
+      "temperature_T": 3.0477617206300662,
+      "raw_ece_15bin": null,
+      "raw_ece_ci95": [
+        0.09169281175446405,
+        0.11769847403765338
+      ],
+      "post_ts_ece_15bin": null,
+      "post_ts_ece_ci95": [
+        0.012620318207461364,
+        0.028971454037472904
+      ],
+      "raw_brier_sum": null,
+      "post_ts_brier_sum": null,
+      "raw_nll": null,
+      "post_ts_nll": null
+    },
+    {
+      "model": "cnn_bilstm_attn",
+      "temperature_T": 1.6420369124446548,
+      "raw_ece_15bin": null,
+      "raw_ece_ci95": [
+        0.03920741790735051,
+        0.06105026517763966
+      ],
+      "post_ts_ece_15bin": null,
+      "post_ts_ece_ci95": [
+        0.019056555710047364,
+        0.037579826897065585
+      ],
+      "raw_brier_sum": null,
+      "post_ts_brier_sum": null,
+      "raw_nll": null,
+      "post_ts_nll": null
+    },
+    {
+      "model": "transformer",
+      "temperature_T": 1.4544153245417502,
+      "raw_ece_15bin": null,
+      "raw_ece_ci95": [
+        0.04522203997388215,
+        0.07039081021223809
+      ],
+      "post_ts_ece_15bin": null,
+      "post_ts_ece_ci95": [
+        0.027970203888373735,
+        0.04987499915252886
+      ],
+      "raw_brier_sum": null,
+      "post_ts_brier_sum": null,
+      "raw_nll": null,
+      "post_ts_nll": null
+    },
+    {
+      "model": "mmnc",
+      "temperature_T": 2.087023186627629,
+      "raw_ece_15bin": null,
+      "raw_ece_ci95": [
+        0.032267069271169374,
+        0.04908965160824067
+      ],
+      "post_ts_ece_15bin": null,
+      "post_ts_ece_ci95": [
+        0.008854901361292446,
+        0.0200727377469591
+      ],
+      "raw_brier_sum": null,
+      "post_ts_brier_sum": null,
+      "raw_nll": null,
+      "post_ts_nll": null
+    },
+    {
+      "model": "rinalmo_micro_frozen",
+      "temperature_T": 1.0210442310809382,
+      "raw_ece_15bin": null,
+      "raw_ece_ci95": [
+        0.01724873989259548,
+        0.034534377757540105
+      ],
+      "post_ts_ece_15bin": null,
+      "post_ts_ece_ci95": [
+        0.017836701583884968,
+        0.035450687363968336
+      ],
+      "raw_brier_sum": null,
+      "post_ts_brier_sum": null,
+      "raw_nll": null,
+      "post_ts_nll": null
+    },
+    {
+      "model": "rinalmo_micro_finetuned",
+      "temperature_T": 1.706713367573099,
+      "raw_ece_15bin": null,
+      "raw_ece_ci95": [
+        0.03928328886280504,
+        0.05618443563510617
+      ],
+      "post_ts_ece_15bin": null,
+      "post_ts_ece_ci95": [
+        0.011502805090619477,
+        0.024727059857951324
+      ],
+      "raw_brier_sum": null,
+      "post_ts_brier_sum": null,
+      "raw_nll": null,
+      "post_ts_nll": null
+    },
+    {
+      "model": "rnafm_frozen",
+      "temperature_T": 0.9697873176282538,
+      "raw_ece_15bin": null,
+      "raw_ece_ci95": [
+        0.009811237005132813,
+        0.020590105704036243
+      ],
+      "post_ts_ece_15bin": null,
+      "post_ts_ece_ci95": [
+        0.008725119461450166,
+        0.02001127705965138
+      ],
+      "raw_brier_sum": null,
+      "post_ts_brier_sum": null,
+      "raw_nll": null,
+      "post_ts_nll": null
+    },
+    {
+      "model": "rnafm_finetuned",
+      "temperature_T": 1.2624715250956517,
+      "raw_ece_15bin": null,
+      "raw_ece_ci95": [
+        0.016099660134503622,
+        0.031204144625282357
+      ],
+      "post_ts_ece_15bin": null,
+      "post_ts_ece_ci95": [
+        0.012276226471752753,
+        0.025721286847683534
+      ],
+      "raw_brier_sum": null,
+      "post_ts_brier_sum": null,
+      "raw_nll": null,
+      "post_ts_nll": null
+    },
+    {
+      "model": "unreduced_early_fusion_lgbm_35103d",
+      "temperature_T": null,
+      "raw_ece_15bin": 0.024772595623738722,
+      "raw_ece_ci95": null,
+      "post_ts_ece_15bin": null,
+      "post_ts_ece_ci95": null,
+      "raw_brier_sum": 0.08259246640443449,
+      "post_ts_brier_sum": null,
+      "raw_nll": 0.2045376773978484,
+      "post_ts_nll": null,
+      "note": "Raw uncalibrated seed-42 probabilities; no saved inner-CV OOF logits for TS."
+    }
+  ],
+  "interpretation_note": "Post-temperature-scaling ECE is lowest for MMnc (GIN) (0.0098) and RNA-FM Frozen (0.0112), slightly below MV-MGB (0.0113; strict nested 0.0110) with strongly overlapping 95% bootstrap CIs. By contrast, MV-MGB achieves lower strictly proper scoring rules (Brier sum-reduction and NLL) than all 12 compared parametric baselines, separating marginal bin-reliability calibration (ECE) from overall probabilistic sharpness and accuracy (Brier/NLL)."
+}

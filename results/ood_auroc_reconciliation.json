@@ -1,0 +1,256 @@
+{
+  "initial_submission_0_8546": {
+    "reported_auroc": 0.8546,
+    "n_known_evaluated": 1856,
+    "n_novel_evaluated": 644,
+    "root_cause": "Initial submission applied a max_test=2500 cap (1,856 seen + 644 novel sequences out of 29,472 total test reads; documented in scripts/phase1_build_splits_and_audits.py:480), paired with an inconsistent operating point (reported FPR 0.11 at 98% known retention, mathematically incompatible with AUROC 0.8546 because AUROC >= TPR*(1-FPR) = 0.98*(1-0.11) = 0.8722).",
+    "mathematical_bound_violation": "0.98 * (1 - 0.11) = 0.8722 > 0.8546"
+  },
+  "full_corpus_0_9420": {
+    "reported_auroc_msp": 0.942,
+    "n_known_evaluated": 21733,
+    "n_novel_evaluated": 7739,
+    "positive_class": "novel_unseen_family",
+    "score_direction": "higher score = more likely novel (1 - max_c p_c)",
+    "root_cause_fix": "Removed max_test=2500 subsampling; evaluated 100% of 29,472 Rfam 177 test transcripts with explicit ROC orientation and invariant bound checking."
+  },
+  "matched_retention_msp_vs_conformal_knn": {
+    "rfam177": {
+      "n_known_test": 21733,
+      "n_novel_test": 7739,
+      "edlib_max_identity_auroc": 0.9943335457477158,
+      "msp_auroc": 0.942,
+      "knn_auroc": 0.8642,
+      "msp_fpr95": 0.1645,
+      "knn_fpr95": 0.5184,
+      "conformal_knn_q90_threshold": 0.1925,
+      "conformal_knn_q90_known_retention": 0.7138,
+      "conformal_knn_q90_novel_rejection": 0.8523,
+      "msp_at_matched_knn_q90_retention": {
+        "threshold": 0.0,
+        "empirical_known_retention": 0.7153,
+        "novel_rejection_rate": 0.962
+      },
+      "matched_retention_comparison": {
+        "85pct": {
+          "msp": {
+            "threshold": 4.231929779052734e-06,
+            "empirical_known_retention": 0.8505038420834675,
+            "novel_rejection_rate": 0.9461170693888099
+          },
+          "conformal_knn": {
+            "threshold": 0.26068609952926636,
+            "empirical_known_retention": 0.849997699351217,
+            "novel_rejection_rate": 0.7033208424861093
+          },
+          "msp_minus_knn_rej_pp": 24.28
+        },
+        "90pct": {
+          "msp": {
+            "threshold": 2.484321594238277e-05,
+            "empirical_known_retention": 0.8999677909170386,
+            "novel_rejection_rate": 0.9194986432355602
+          },
+          "conformal_knn": {
+            "threshold": 0.302774441242218,
+            "empirical_known_retention": 0.8999677909170386,
+            "novel_rejection_rate": 0.5991730197699962
+          },
+          "msp_minus_knn_rej_pp": 32.03
+        },
+        "95pct": {
+          "msp": {
+            "threshold": 0.002589964866638133,
+            "empirical_known_retention": 0.9499838954585194,
+            "novel_rejection_rate": 0.7626308308566998
+          },
+          "conformal_knn": {
+            "threshold": 0.36993545293807983,
+            "empirical_known_retention": 0.9499838954585194,
+            "novel_rejection_rate": 0.4215014859801008
+          },
+          "msp_minus_knn_rej_pp": 34.11
+        }
+      },
+      "msp_wins_matched_retention_all_3_points": true
+    },
+    "rfam177_cdhit80": {
+      "n_known_test": 42831,
+      "n_novel_test": 6955,
+      "edlib_max_identity_auroc": 0.9982092174716872,
+      "msp_auroc": 0.9538,
+      "knn_auroc": 0.9229,
+      "msp_fpr95": 0.2482,
+      "knn_fpr95": 0.3246,
+      "conformal_knn_q90_threshold": 0.2017,
+      "conformal_knn_q90_known_retention": 0.8654,
+      "conformal_knn_q90_novel_rejection": 0.8188,
+      "msp_at_matched_knn_q90_retention": {
+        "threshold": 0.0,
+        "empirical_known_retention": 0.8724,
+        "novel_rejection_rate": 0.9413
+      },
+      "matched_retention_comparison": {
+        "85pct": {
+          "msp": {
+            "threshold": 1.0728836059570312e-06,
+            "empirical_known_retention": 0.8525600616375989,
+            "novel_rejection_rate": 0.9424874191229331
+          },
+          "conformal_knn": {
+            "threshold": 0.19286391139030457,
+            "empirical_known_retention": 0.849991828348626,
+            "novel_rejection_rate": 0.8355140186915888
+          },
+          "msp_minus_knn_rej_pp": 10.7
+        },
+        "90pct": {
+          "msp": {
+            "threshold": 1.430511474609375e-06,
+            "empirical_known_retention": 0.9018234456351708,
+            "novel_rejection_rate": 0.9391804457225018
+          },
+          "conformal_knn": {
+            "threshold": 0.2262592911720276,
+            "empirical_known_retention": 0.9000023347575354,
+            "novel_rejection_rate": 0.7667864845434939
+          },
+          "msp_minus_knn_rej_pp": 17.24
+        },
+        "95pct": {
+          "msp": {
+            "threshold": 4.827976226806641e-06,
+            "empirical_known_retention": 0.9501295790432164,
+            "novel_rejection_rate": 0.9181883537023724
+          },
+          "conformal_knn": {
+            "threshold": 0.2840985059738159,
+            "empirical_known_retention": 0.9499894935910905,
+            "novel_rejection_rate": 0.61294033069734
+          },
+          "msp_minus_knn_rej_pp": 30.52
+        }
+      },
+      "msp_wins_matched_retention_all_3_points": true
+    },
+    "rfam177_clust70": {
+      "n_known_test": 24499,
+      "n_novel_test": 7739,
+      "edlib_max_identity_auroc": 0.9948703138957427,
+      "msp_auroc": 0.9256,
+      "knn_auroc": 0.8861,
+      "msp_fpr95": 0.2578,
+      "knn_fpr95": 0.4422,
+      "conformal_knn_q90_threshold": 0.1934,
+      "conformal_knn_q90_known_retention": 0.6792,
+      "conformal_knn_q90_novel_rejection": 0.9101,
+      "msp_at_matched_knn_q90_retention": {
+        "threshold": 0.0,
+        "empirical_known_retention": 0.6878,
+        "novel_rejection_rate": 0.9555
+      },
+      "matched_retention_comparison": {
+        "85pct": {
+          "msp": {
+            "threshold": 4.76837158203125e-06,
+            "empirical_known_retention": 0.8502796032491122,
+            "novel_rejection_rate": 0.9202739372011888
+          },
+          "conformal_knn": {
+            "threshold": 0.2611808001995087,
+            "empirical_known_retention": 0.8499938773011143,
+            "novel_rejection_rate": 0.766507300684843
+          },
+          "msp_minus_knn_rej_pp": 15.38
+        },
+        "90pct": {
+          "msp": {
+            "threshold": 2.6118755340576215e-05,
+            "empirical_known_retention": 0.8999959182007429,
+            "novel_rejection_rate": 0.8612223801524744
+          },
+          "conformal_knn": {
+            "threshold": 0.30116294622421264,
+            "empirical_known_retention": 0.8999959182007429,
+            "novel_rejection_rate": 0.6440108541155188
+          },
+          "msp_minus_knn_rej_pp": 21.72
+        },
+        "95pct": {
+          "msp": {
+            "threshold": 0.0016538619995117108,
+            "empirical_known_retention": 0.9499979591003714,
+            "novel_rejection_rate": 0.6526683033983719
+          },
+          "conformal_knn": {
+            "threshold": 0.3556480765342712,
+            "empirical_known_retention": 0.9499979591003714,
+            "novel_rejection_rate": 0.45135030365680323
+          },
+          "msp_minus_knn_rej_pp": 20.13
+        }
+      },
+      "msp_wins_matched_retention_all_3_points": true
+    },
+    "rfam177_clan_held_out": {
+      "n_known_test": 35807,
+      "n_novel_test": 69659,
+      "edlib_max_identity_auroc": 0.9986242233200482,
+      "msp_auroc": 0.9201,
+      "knn_auroc": 0.8648,
+      "msp_fpr95": 0.9355,
+      "knn_fpr95": 0.3021,
+      "conformal_knn_q90_threshold": 0.2057,
+      "conformal_knn_q90_known_retention": 0.8987,
+      "conformal_knn_q90_novel_rejection": 0.4309,
+      "msp_at_matched_knn_q90_retention": {
+        "threshold": 0.0,
+        "empirical_known_retention": 0.8988,
+        "novel_rejection_rate": 0.9007
+      },
+      "matched_retention_comparison": {
+        "85pct": {
+          "msp": {
+            "threshold": 1.1920928955078125e-06,
+            "empirical_known_retention": 0.8504203088781523,
+            "novel_rejection_rate": 0.9082243500480914
+          },
+          "conformal_knn": {
+            "threshold": 0.17771994471549987,
+            "empirical_known_retention": 0.8500013963750105,
+            "novel_rejection_rate": 0.620278786660733
+          },
+          "msp_minus_knn_rej_pp": 28.79
+        },
+        "90pct": {
+          "msp": {
+            "threshold": 1.7285346984863281e-06,
+            "empirical_known_retention": 0.9013321417599911,
+            "novel_rejection_rate": 0.8997114514994473
+          },
+          "conformal_knn": {
+            "threshold": 0.20653297901153572,
+            "empirical_known_retention": 0.8999916217499372,
+            "novel_rejection_rate": 0.4257597726065548
+          },
+          "msp_minus_knn_rej_pp": 47.4
+        },
+        "95pct": {
+          "msp": {
+            "threshold": 3.993511199951172e-06,
+            "empirical_known_retention": 0.9500377021252827,
+            "novel_rejection_rate": 0.8796709685754892
+          },
+          "conformal_knn": {
+            "threshold": 0.2508842349052427,
+            "empirical_known_retention": 0.9499818471248639,
+            "novel_rejection_rate": 0.19361460830617724
+          },
+          "msp_minus_knn_rej_pp": 68.61
+        }
+      },
+      "msp_wins_matched_retention_all_3_points": true
+    }
+  },
+  "honest_conclusion": "Plain MSP (1 - max p) outperforms split-conformal k-NN (103D + 4K) on BOTH AUROC (all 4 splits: 0.920-0.954 vs 0.864-0.923) and matched-retention novel rejection at 85%, 90%, and 95% known retention on all 4 splits. Conformal k-NN does NOT beat MSP as a novelty detector; its sole theoretical property is distribution-free finite-sample marginal coverage (1-alpha=90%) under exchangeability (achieved on held-out clans: 90.02% retention, but violated on standard/CD-HIT/Cluster-70 splits where retention drops to 68%-71% due to label-prior/cluster shift). Furthermore, exact Edlib max-identity achieves 0.9943-0.9986 AUROC, showing alignment identity dominates alignment-free scoring."
+}

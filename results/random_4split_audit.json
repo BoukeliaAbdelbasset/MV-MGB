@@ -1,0 +1,30 @@
+{
+  "gap_pp_mean": 5.8189,
+  "gap_pp_seed42": 4.5717,
+  "random_subset_stacking_87_93": {
+    "source_file": "scripts/phase2/run_ablations_confounders_stats.py",
+    "artifact": "artifacts/raw/d1_arch_partB_rand.json",
+    "accuracy_mean": 0.8793164669329782,
+    "accuracy_std": 0.006080223189439529,
+    "seed42_accuracy": 0.8872614292055038,
+    "feature_partitioning": "Per-seed random permutation of 35,000 TF-IDF cols split into 4 (~8,750 each) + per-seed random permutation of 103 physical cols split into 4 (~25-26 each, separately StandardScaled).",
+    "tier1_base_learners": "HOMOGENEOUS: 4x LogisticRegression(C=1.0, max_iter=500, tol=1e-3, n_jobs=1)",
+    "tier2_meta_learner": "Default MultiViewStacking HistGradientBoostingClassifier(lr=0.05, max_iter=400, max_depth=6, l2=0.1)",
+    "cv_protocol": "5-fold StratifiedKFold OOF, inference_mode='refit', 10 seeds [42..51]",
+    "tuning_settings": "None (fixed defaults)",
+    "key_reason_for_lower_score": "Homogeneous linear LR learners on 1/4 TF-IDF shards discard non-linear tree/MLP diversity AND dilute TF-IDF vocabulary capacity across 4 weak linear models instead of matching MV-MGB's heterogeneous Tier-1 learners."
+  },
+  "m4_random_4way_hetero_stack_93_75": {
+    "source_file": "scripts/phase2/run_forensic_cpu_controls.py",
+    "artifact": "artifacts/raw/postreview_calib_m4_v4.json",
+    "accuracy_mean": 0.9375055481580116,
+    "accuracy_std": 0.002694168874706934,
+    "seed42_accuracy": 0.9329782512205947,
+    "feature_partitioning": "Fixed seed=42 random permutation of concatenated 35,103D matrix (TF-IDF float32 + StandardScaled 103D physical) split into 4 equal shards (~8,776 cols each).",
+    "tier1_base_learners": "HETEROGENEOUS (matching MV-MGB learner families): l1=LR(C=1.0, max_iter=1000), l2=SVD(128)+HistGBDT(max_iter=200, lr=0.1), l3=RF(n_estimators=200, max_features='sqrt'), l4=SVD(128)+MLP((128,64), max_iter=300, early_stopping=True)",
+    "tier2_meta_learner": "Default MultiViewStacking HistGradientBoostingClassifier(lr=0.05, max_iter=400, max_depth=6, l2=0.1)",
+    "cv_protocol": "5-fold StratifiedKFold OOF, inference_mode='refit', 10 seeds [42..51]",
+    "tuning_settings": "None (fixed canonical MV-MGB hyperparameters)",
+    "note_on_shard_permutation": "Used fixed seed=42 permutation across all 10 model seeds, so std (0.27%) reflects learner stochasticity rather than shard variance."
+  }
+}

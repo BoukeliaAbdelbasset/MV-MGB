@@ -1,0 +1,134 @@
+{
+  "n_eval": 400,
+  "n_bootstrap": 2000,
+  "top_m_motifs": [
+    0,
+    1,
+    2,
+    3,
+    5,
+    10
+  ],
+  "cached_point_estimates": {
+    "au_del_topk_xai_mvmgb": 0.6345593451332807,
+    "au_del_topk_rand_mvmgb": 0.6860369600806248,
+    "au_ins_topk_xai_mvmgb": 0.32255324996559187,
+    "au_ins_topk_rand_mvmgb": 0.24208972103752635,
+    "au_del_topk_xai_view1": 0.27341580450162584,
+    "au_del_topk_rand_view1": 0.3397742218538032
+  },
+  "mvmgb_deletion": {
+    "xai": {
+      "mean": 0.63456,
+      "percentile_ci95": [
+        0.6045,
+        0.66718
+      ],
+      "bca_ci95": [
+        0.60445,
+        0.66718
+      ],
+      "se_boot": 0.01616
+    },
+    "random": {
+      "mean": 0.68604,
+      "percentile_ci95": [
+        0.65933,
+        0.71265
+      ],
+      "bca_ci95": [
+        0.66043,
+        0.71348
+      ],
+      "se_boot": 0.01379
+    },
+    "paired_diff_xai_minus_rand": {
+      "mean": -0.05148,
+      "percentile_ci95": [
+        -0.07556,
+        -0.02742
+      ],
+      "bca_ci95": [
+        -0.07592,
+        -0.02779
+      ],
+      "se_boot": 0.01222
+    }
+  },
+  "mvmgb_insertion": {
+    "xai": {
+      "mean": 0.32255,
+      "percentile_ci95": [
+        0.29275,
+        0.35043
+      ],
+      "bca_ci95": [
+        0.29312,
+        0.35067
+      ],
+      "se_boot": 0.01497
+    },
+    "random": {
+      "mean": 0.24209,
+      "percentile_ci95": [
+        0.21678,
+        0.26869
+      ],
+      "bca_ci95": [
+        0.21698,
+        0.26897
+      ],
+      "se_boot": 0.01331
+    },
+    "paired_diff_xai_minus_rand": {
+      "mean": 0.08046,
+      "percentile_ci95": [
+        0.05867,
+        0.10275
+      ],
+      "bca_ci95": [
+        0.0592,
+        0.10402
+      ],
+      "se_boot": 0.01129
+    }
+  },
+  "view1_deletion": {
+    "xai": {
+      "mean": 0.27342,
+      "percentile_ci95": [
+        0.25503,
+        0.2923
+      ],
+      "bca_ci95": [
+        0.25573,
+        0.29309
+      ],
+      "se_boot": 0.00971
+    },
+    "random": {
+      "mean": 0.33977,
+      "percentile_ci95": [
+        0.31921,
+        0.36088
+      ],
+      "bca_ci95": [
+        0.31958,
+        0.36161
+      ],
+      "se_boot": 0.01073
+    },
+    "paired_diff_xai_minus_rand": {
+      "mean": -0.06636,
+      "percentile_ci95": [
+        -0.07719,
+        -0.05506
+      ],
+      "bca_ci95": [
+        -0.0775,
+        -0.05526
+      ],
+      "se_boot": 0.00552
+    }
+  }
+}

@@ -1,0 +1,66 @@
+{
+  "timestamp": "2026-11-29 10:06:34",
+  "hardware": {
+    "cpu_model": "Intel Core i7-14700K",
+    "rapl_domain": "package-0",
+    "idle_baseline": {
+      "duration_s": 3.0000905408523977,
+      "idle_package_w": 33.82842138196427,
+      "idle_core_w": 32.24414286260679,
+      "idle_uncore_w": 0.2441122992881139
+    }
+  },
+  "benchmarks": {
+    "unconstrained_cpu_10k": {
+      "configuration": "MV-MGB (Unconstrained Multi-Thread CPU)",
+      "n_sequences": 10000,
+      "elapsed_seconds": 7.0763,
+      "throughput_seq_per_sec": 1413.17,
+      "amortized_latency_ms": 0.7076,
+      "package_energy_joules": 455.6229,
+      "core_energy_joules": 444.4519,
+      "uncore_energy_joules": 1.7709,
+      "mean_package_power_watts": 64.39,
+      "mean_core_power_watts": 62.81,
+      "dynamic_power_watts_above_idle": 30.56,
+      "energy_microjoules_per_seq": 45562.29,
+      "energy_joules_per_seq": 0.045562,
+      "total_energy_kwh_per_100k_seqs": 0.001266,
+      "dynamic_energy_kwh_per_100k_seqs": 0.000601
+    },
+    "four_pcore_phys_5k": {
+      "configuration": "MV-MGB (4 Physical P-Cores: 0,2,4,6)",
+      "n_sequences": 5000,
+      "elapsed_seconds": 3.5425,
+      "throughput_seq_per_sec": 1411.42,
+      "amortized_latency_ms": 0.7085,
+      "package_energy_joules": 221.4008,
+      "core_energy_joules": 214.9086,
+      "uncore_energy_joules": 1.8422,
+      "mean_package_power_watts": 62.5,
+      "mean_core_power_watts": 60.67,
+      "dynamic_power_watts_above_idle": 28.67,
+      "energy_microjoules_per_seq": 44280.16,
+      "energy_joules_per_seq": 0.04428,
+      "total_energy_kwh_per_100k_seqs": 0.00123,
+      "dynamic_energy_kwh_per_100k_seqs": 0.000564
+    },
+    "one_pcore_thread_2k": {
+      "configuration": "MV-MGB (1 Physical P-Core: 0)",
+      "n_sequences": 2000,
+      "elapsed_seconds": 1.5781,
+      "throughput_seq_per_sec": 1267.34,
+      "amortized_latency_ms": 0.7891,
+      "package_energy_joules": 104.2114,
+      "core_energy_joules": 101.4235,
+      "uncore_energy_joules": 0.6499,
+      "mean_package_power_watts": 66.04,
+      "mean_core_power_watts": 64.27,
+      "dynamic_power_watts_above_idle": 32.21,
+      "energy_microjoules_per_seq": 52105.7,
+      "energy_joules_per_seq": 0.052106,
+      "total_energy_kwh_per_100k_seqs": 0.001447,
+      "dynamic_energy_kwh_per_100k_seqs": 0.000706
+    }
+  }
+}

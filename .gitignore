@@ -1,0 +1,30 @@
+# Python & bytecode
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Large binary caches & local models
+*.pt
+*.pth
+*.ckpt
+*.joblib
+results/mmnc_cache/
+datasets/raw/
+
+# OS & editor artifacts
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+.vscode/
+.idea/
+

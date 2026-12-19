@@ -1,0 +1,194 @@
+{
+  "assumed_illustrative_costs": {
+    "C_FP_usd": 10.0,
+    "C_FN_usd": 2.0,
+    "C_review_usd": 1.0,
+    "implied_tau_accept": 0.9,
+    "physical_process_note": "C_review = $1.00 is an illustrative unit cost representing secondary covariance-model alignment (Infernal cmscan against 2,571 Rfam CMs, ~0.52 s/read amortized on 24 CPU threads) plus brief analyst triage of ambiguous/uncovered alignments (e.g., E > 0.01), while C_FP = $10.00 represents an illustrative downstream annotation error/follow-up cost and C_FN = $2.00 represents a missed known-class assignment. These parameters are assumed decision-analytic inputs\u2014not measured billing rates\u2014and jointly induce tau_accept = 1 - C_review/C_FP = 0.90."
+  },
+  "closed_set_dataset1_reference": {
+    "n_test": 2253,
+    "mvmgb_error_rate": 0.04439,
+    "defer_rate_tau090": 0.09942,
+    "n_deferred": 224,
+    "cmscan_e001_coverage": 0.99068,
+    "cmscan_e001_overall_accuracy": 0.98668,
+    "cmscan_e001_classified_accuracy": 0.99597,
+    "empirical_deferred_error_cmscan": 0.03571,
+    "cost_mvmgb_forced_choice_usd": 0.4439,
+    "cost_cmscan_alone_overall_usd": 1.1332,
+    "cost_cmscan_alone_classified_usd": 1.0403,
+    "cost_hybrid_non_oracle_usd": 0.2015,
+    "cost_hybrid_oracle_usd": 0.166,
+    "hybrid_savings_vs_mvmgb_non_oracle_pct": 54.6,
+    "hybrid_savings_vs_cmscan_alone_non_oracle_pct": 82.22,
+    "hybrid_savings_vs_mvmgb_oracle_pct": 62.6
+  },
+  "closed_set_cost_ratio_grid": [
+    {
+      "C_FP": 5.0,
+      "C_review": 1.0,
+      "ratio_C_FP_over_C_rev": 5.0,
+      "tau_accept_fixed": 0.9,
+      "cost_mvmgb_forced_choice": 0.2219,
+      "cost_cmscan_alone": 1.0666,
+      "cost_hybrid_mvmgb_chow_cmscan": 0.1505,
+      "savings_vs_mvmgb_pct": 32.2,
+      "savings_vs_cmscan_pct": 85.89
+    },
+    {
+      "C_FP": 10.0,
+      "C_review": 1.0,
+      "ratio_C_FP_over_C_rev": 10.0,
+      "tau_accept_fixed": 0.9,
+      "cost_mvmgb_forced_choice": 0.4439,
+      "cost_cmscan_alone": 1.1332,
+      "cost_hybrid_mvmgb_chow_cmscan": 0.2015,
+      "savings_vs_mvmgb_pct": 54.6,
+      "savings_vs_cmscan_pct": 82.22
+    },
+    {
+      "C_FP": 20.0,
+      "C_review": 1.0,
+      "ratio_C_FP_over_C_rev": 20.0,
+      "tau_accept_fixed": 0.9,
+      "cost_mvmgb_forced_choice": 0.8877,
+      "cost_cmscan_alone": 1.2663,
+      "cost_hybrid_mvmgb_chow_cmscan": 0.3036,
+      "savings_vs_mvmgb_pct": 65.8,
+      "savings_vs_cmscan_pct": 76.03
+    },
+    {
+      "C_FP": 50.0,
+      "C_review": 1.0,
+      "ratio_C_FP_over_C_rev": 50.0,
+      "tau_accept_fixed": 0.9,
+      "cost_mvmgb_forced_choice": 2.2193,
+      "cost_cmscan_alone": 1.6658,
+      "cost_hybrid_mvmgb_chow_cmscan": 0.6099,
+      "savings_vs_mvmgb_pct": 72.52,
+      "savings_vs_cmscan_pct": 63.39
+    },
+    {
+      "C_FP": 10.0,
+      "C_review": 0.5,
+      "ratio_C_FP_over_C_rev": 20.0,
+      "tau_accept_fixed": 0.9,
+      "cost_mvmgb_forced_choice": 0.4439,
+      "cost_cmscan_alone": 0.6332,
+      "cost_hybrid_mvmgb_chow_cmscan": 0.1518,
+      "savings_vs_mvmgb_pct": 65.8,
+      "savings_vs_cmscan_pct": 76.03
+    },
+    {
+      "C_FP": 10.0,
+      "C_review": 2.0,
+      "ratio_C_FP_over_C_rev": 5.0,
+      "tau_accept_fixed": 0.9,
+      "cost_mvmgb_forced_choice": 0.4439,
+      "cost_cmscan_alone": 2.1332,
+      "cost_hybrid_mvmgb_chow_cmscan": 0.3009,
+      "savings_vs_mvmgb_pct": 32.2,
+      "savings_vs_cmscan_pct": 85.89
+    }
+  ],
+  "open_world_rfam177_prevalence_sweep": [
+    {
+      "known_prevalence_pi": 0.1,
+      "novel_prevalence": 0.9,
+      "cost_mvmgb_forced_choice": 9.0281,
+      "cost_cmscan_alone_oracle_novel": 1.0133,
+      "cost_cmscan_alone_d1_err": 1.1332,
+      "cost_msp_chow_non_oracle": 5.7106,
+      "cost_knn_chow_non_oracle": 0.8999,
+      "cost_knn_chow_oracle": 0.8795,
+      "knn_chow_savings_vs_mvmgb_pct": 90.03,
+      "knn_chow_savings_vs_cmscan_oracle_novel_pct": 11.2,
+      "msp_chow_savings_vs_cmscan_oracle_novel_pct": -463.56
+    },
+    {
+      "known_prevalence_pi": 0.3,
+      "novel_prevalence": 0.7,
+      "cost_mvmgb_forced_choice": 7.0842,
+      "cost_cmscan_alone_oracle_novel": 1.0399,
+      "cost_cmscan_alone_d1_err": 1.1332,
+      "cost_msp_chow_non_oracle": 4.4858,
+      "cost_knn_chow_non_oracle": 0.8357,
+      "cost_knn_chow_oracle": 0.8196,
+      "knn_chow_savings_vs_mvmgb_pct": 88.2,
+      "knn_chow_savings_vs_cmscan_oracle_novel_pct": 19.64,
+      "msp_chow_savings_vs_cmscan_oracle_novel_pct": -331.35
+    },
+    {
+      "known_prevalence_pi": 0.5,
+      "novel_prevalence": 0.5,
+      "cost_mvmgb_forced_choice": 5.1403,
+      "cost_cmscan_alone_oracle_novel": 1.0666,
+      "cost_cmscan_alone_d1_err": 1.1332,
+      "cost_msp_chow_non_oracle": 3.2609,
+      "cost_knn_chow_non_oracle": 0.7715,
+      "cost_knn_chow_oracle": 0.7596,
+      "knn_chow_savings_vs_mvmgb_pct": 84.99,
+      "knn_chow_savings_vs_cmscan_oracle_novel_pct": 27.67,
+      "msp_chow_savings_vs_cmscan_oracle_novel_pct": -205.74
+    },
+    {
+      "known_prevalence_pi": 0.7,
+      "novel_prevalence": 0.3,
+      "cost_mvmgb_forced_choice": 3.1965,
+      "cost_cmscan_alone_oracle_novel": 1.0932,
+      "cost_cmscan_alone_d1_err": 1.1332,
+      "cost_msp_chow_non_oracle": 2.0361,
+      "cost_knn_chow_non_oracle": 0.7073,
+      "cost_knn_chow_oracle": 0.6997,
+      "knn_chow_savings_vs_mvmgb_pct": 77.87,
+      "knn_chow_savings_vs_cmscan_oracle_novel_pct": 35.3,
+      "msp_chow_savings_vs_cmscan_oracle_novel_pct": -86.25
+    },
+    {
+      "known_prevalence_pi": 0.9,
+      "novel_prevalence": 0.1,
+      "cost_mvmgb_forced_choice": 1.2526,
+      "cost_cmscan_alone_oracle_novel": 1.1198,
+      "cost_cmscan_alone_d1_err": 1.1332,
+      "cost_msp_chow_non_oracle": 0.8113,
+      "cost_knn_chow_non_oracle": 0.6431,
+      "cost_knn_chow_oracle": 0.6398,
+      "knn_chow_savings_vs_mvmgb_pct": 48.66,
+      "knn_chow_savings_vs_cmscan_oracle_novel_pct": 42.57,
+      "msp_chow_savings_vs_cmscan_oracle_novel_pct": 27.56
+    },
+    {
+      "known_prevalence_pi": 1.0,
+      "novel_prevalence": 0.0,
+      "cost_mvmgb_forced_choice": 0.2807,
+      "cost_cmscan_alone_oracle_novel": 1.1332,
+      "cost_cmscan_alone_d1_err": 1.1332,
+      "cost_msp_chow_non_oracle": 0.1988,
+      "cost_knn_chow_non_oracle": 0.611,
+      "cost_knn_chow_oracle": 0.6099,
+      "knn_chow_savings_vs_mvmgb_pct": -117.7,
+      "knn_chow_savings_vs_cmscan_oracle_novel_pct": 46.08,
+      "msp_chow_savings_vs_cmscan_oracle_novel_pct": 82.45
+    }
+  ],
+  "open_world_exact_conditional_rates": {
+    "known_forced_choice_err": 0.02807,
+    "msp_chow_tau090_rej050": {
+      "known_accept_err": 0.01679,
+      "known_defer": 0.01896,
+      "known_reject_fn": 0.00258,
+      "novel_accept_fp": 0.58845,
+      "novel_defer": 0.32317,
+      "novel_reject_ok": 0.08838
+    },
+    "knn_q90_chow_tau090": {
+      "known_accept_err": 0.0034,
+      "known_defer": 0.00331,
+      "known_reject_fn": 0.28625,
+      "novel_accept_fp": 0.08464,
+      "novel_defer": 0.06306,
+      "novel_reject_ok": 0.85231
+    }
+  }
+}

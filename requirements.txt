@@ -1,0 +1,20 @@
+# Core scientific & ML stack (verified on Python 3.13.7)
+numpy==2.2.6
+scipy==1.15.3
+pandas==2.3.3
+scikit-learn==1.6.1
+lightgbm==4.6.0
+shap==0.52.0
+joblib>=1.4.2
+PyYAML>=6.0.2
+matplotlib==3.10.0
+seaborn==0.13.2
+edlib>=1.3.9
+pytest>=8.3.0
+
+# Optional deep learning & structure folding baselines
+torch==2.12.1
+torch-geometric==2.8.0.post1
+ViennaRNA==2.7.2
+mxfold2==1.0.0
+
